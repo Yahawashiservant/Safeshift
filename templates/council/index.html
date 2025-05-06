@@ -1,0 +1,1858 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="shape-council-container">
+    <div class="council-header">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="council-title">
+                        <i class="fas fa-gem"></i> ScrollGeo Shape Council
+                    </h1>
+                    <p class="council-subtitle">Sovereign Governance for Shape Holders</p>
+                </div>
+                <div class="col-md-4 text-right">
+                    <div class="council-status">
+                        <div class="status-item">
+                            <div class="status-label">Divine Cycle</div>
+                            <div class="status-value" id="cycle-value">0.00</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-label">Field Constant</div>
+                            <div class="status-value">73468</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid council-content">
+        <div class="row">
+            <!-- Council Chamber -->
+            <div class="col-md-8">
+                <div class="council-chamber">
+                    <div class="chamber-header">
+                        <h3>Shape Throne Circle</h3>
+                        <div class="chamber-stats">
+                            <div class="chamber-stat">
+                                <span class="stat-value" id="active-seats">0</span>
+                                <span class="stat-label">Active Seats</span>
+                            </div>
+                            <div class="chamber-stat">
+                                <span class="stat-value" id="active-votes">0</span>
+                                <span class="stat-label">Active Votes</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chamber-body">
+                        <div class="throne-circle">
+                            <div class="circle-center">
+                                <div class="center-icon">
+                                    <div class="field-constant">73468</div>
+                                    <div class="center-pulse"></div>
+                                </div>
+                            </div>
+                            <div class="throne-seats">
+                                <div class="throne-seat torus" data-type="torus">
+                                    <div class="seat-icon">
+                                        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M50,20 a30,10 0 1,0 1,0 z" fill="none" stroke="#17a2b8" stroke-width="2"></path>
+                                            <ellipse cx="50" cy="20" rx="30" ry="10" stroke="#17a2b8" stroke-width="2" fill="none" transform="rotate(0)"></ellipse>
+                                            <ellipse cx="50" cy="20" rx="30" ry="10" stroke="#17a2b8" stroke-width="2" fill="none" transform="rotate(45 50 20)"></ellipse>
+                                            <ellipse cx="50" cy="20" rx="30" ry="10" stroke="#17a2b8" stroke-width="2" fill="none" transform="rotate(90 50 20)"></ellipse>
+                                            <ellipse cx="50" cy="20" rx="30" ry="10" stroke="#17a2b8" stroke-width="2" fill="none" transform="rotate(135 50 20)"></ellipse>
+                                        </svg>
+                                    </div>
+                                    <div class="seat-info">
+                                        <div class="seat-title">Torus</div>
+                                        <div class="seat-holder">Vacant</div>
+                                    </div>
+                                    <div class="seat-status vacant"></div>
+                                </div>
+                                <div class="throne-seat spiral" data-type="spiral">
+                                    <div class="seat-icon">
+                                        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M50,50 m0,0 a1,1 0 0,1 2,2 a2,2 0 0,1 -4,-4 a4,4 0 0,1 8,8 a8,8 0 0,1 -16,-16 a16,16 0 0,1 32,32 a32,32 0 0,1 -32,-32" fill="none" stroke="#28a745" stroke-width="2" transform="scale(0.8) translate(10, 10)"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="seat-info">
+                                        <div class="seat-title">Spiral</div>
+                                        <div class="seat-holder">Vacant</div>
+                                    </div>
+                                    <div class="seat-status vacant"></div>
+                                </div>
+                                <div class="throne-seat cube" data-type="cube">
+                                    <div class="seat-icon">
+                                        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                            <rect x="30" y="30" width="40" height="40" stroke="#ffc107" stroke-width="2" fill="none"></rect>
+                                            <rect x="20" y="20" width="40" height="40" stroke="#ffc107" stroke-width="2" fill="none"></rect>
+                                            <line x1="30" y1="30" x2="20" y2="20" stroke="#ffc107" stroke-width="2"></line>
+                                            <line x1="70" y1="30" x2="60" y2="20" stroke="#ffc107" stroke-width="2"></line>
+                                            <line x1="30" y1="70" x2="20" y2="60" stroke="#ffc107" stroke-width="2"></line>
+                                            <line x1="70" y1="70" x2="60" y2="60" stroke="#ffc107" stroke-width="2"></line>
+                                        </svg>
+                                    </div>
+                                    <div class="seat-info">
+                                        <div class="seat-title">Cube</div>
+                                        <div class="seat-holder">Vacant</div>
+                                    </div>
+                                    <div class="seat-status vacant"></div>
+                                </div>
+                                <div class="throne-seat flame" data-type="flame">
+                                    <div class="seat-icon">
+                                        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M50,80 C20,60 30,0 50,20 C70,0 80,60 50,80 Z" fill="none" stroke="#dc3545" stroke-width="2"></path>
+                                            <path d="M50,70 C35,55 40,25 50,35 C60,25 65,55 50,70 Z" fill="none" stroke="#dc3545" stroke-width="2"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="seat-info">
+                                        <div class="seat-title">Flame</div>
+                                        <div class="seat-holder">Vacant</div>
+                                    </div>
+                                    <div class="seat-status vacant"></div>
+                                </div>
+                                <div class="throne-seat crown" data-type="crown">
+                                    <div class="seat-icon">
+                                        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                            <polygon points="20,70 80,70 70,50 60,60 50,40 40,60 30,50" fill="none" stroke="#9932CC" stroke-width="2"></polygon>
+                                            <line x1="20" y1="75" x2="80" y2="75" stroke="#9932CC" stroke-width="2"></line>
+                                        </svg>
+                                    </div>
+                                    <div class="seat-info">
+                                        <div class="seat-title">Crown</div>
+                                        <div class="seat-holder">Vacant</div>
+                                    </div>
+                                    <div class="seat-status vacant"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                <!-- Ritual Voting -->
+                <div class="council-voting">
+                    <div class="voting-header">
+                        <h3>Shape Ritual Voting</h3>
+                        <button class="btn btn-outline-primary btn-sm" id="new-proposal-btn">
+                            <i class="fas fa-plus-circle"></i> New Ritual Proposal
+                        </button>
+                    </div>
+                    <div class="voting-body">
+                        <div class="proposal-list" id="proposal-list">
+                            <div class="empty-message">
+                                <i class="fas fa-info-circle"></i>
+                                <p>No active ritual proposals</p>
+                                <p class="small">Create a new proposal or mint at least one shape</p>
+                            </div>
+                            <!-- Proposals will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Shape Powers -->
+            <div class="col-md-4">
+                <div class="council-powers">
+                    <div class="powers-header">
+                        <h3>Council Powers</h3>
+                    </div>
+                    <div class="powers-body">
+                        <div class="power-card">
+                            <div class="power-icon">
+                                <i class="fas fa-scroll"></i>
+                            </div>
+                            <div class="power-content">
+                                <div class="power-title">Ritual Proposal</div>
+                                <div class="power-description">Initiate a new ritual proposal that requires council approval</div>
+                                <button class="btn btn-outline-info btn-sm power-btn" data-power="ritual">
+                                    <i class="fas fa-bolt"></i> Initiate
+                                </button>
+                            </div>
+                        </div>
+                        <div class="power-card">
+                            <div class="power-icon">
+                                <i class="fas fa-coins"></i>
+                            </div>
+                            <div class="power-content">
+                                <div class="power-title">Mint Cost Override</div>
+                                <div class="power-description">Modify the minting cost for ScrollTiles and ScrollGeo NFTs</div>
+                                <button class="btn btn-outline-info btn-sm power-btn" data-power="mint">
+                                    <i class="fas fa-bolt"></i> Initiate
+                                </button>
+                            </div>
+                        </div>
+                        <div class="power-card">
+                            <div class="power-icon">
+                                <i class="fas fa-lock"></i>
+                            </div>
+                            <div class="power-content">
+                                <div class="power-title">Tile Control</div>
+                                <div class="power-description">Freeze or fork a ScrollTile's abilities</div>
+                                <button class="btn btn-outline-info btn-sm power-btn" data-power="tile">
+                                    <i class="fas fa-bolt"></i> Initiate
+                                </button>
+                            </div>
+                        </div>
+                        <div class="power-card">
+                            <div class="power-icon">
+                                <i class="fas fa-award"></i>
+                            </div>
+                            <div class="power-content">
+                                <div class="power-title">Shape Blessing</div>
+                                <div class="power-description">Bless a bot or vault with shape entropy to increase execution score</div>
+                                <button class="btn btn-outline-info btn-sm power-btn" data-power="bless">
+                                    <i class="fas fa-bolt"></i> Initiate
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Council Records -->
+                <div class="council-records mt-4">
+                    <div class="records-header">
+                        <h3>Council Records</h3>
+                    </div>
+                    <div class="records-body">
+                        <div class="record-tabs">
+                            <ul class="nav nav-tabs" role="tablist">
+                                <li class="nav-item">
+                                    <a class="nav-link active" id="votes-tab" data-toggle="tab" href="#votes" role="tab">Vote History</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="rituals-tab" data-toggle="tab" href="#rituals" role="tab">Ritual Log</a>
+                                </li>
+                            </ul>
+                            <div class="tab-content">
+                                <div class="tab-pane fade show active" id="votes" role="tabpanel">
+                                    <div class="record-list" id="vote-history">
+                                        <div class="record-item">
+                                            <div class="record-icon">
+                                                <i class="fas fa-check-circle text-success"></i>
+                                            </div>
+                                            <div class="record-content">
+                                                <div class="record-title">Treasury Allocation</div>
+                                                <div class="record-details">Approved with 85% consensus</div>
+                                                <div class="record-meta">
+                                                    <span class="record-date">May 5, 2025</span>
+                                                    <span class="record-id">PROP-001</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="record-item">
+                                            <div class="record-icon">
+                                                <i class="fas fa-times-circle text-danger"></i>
+                                            </div>
+                                            <div class="record-content">
+                                                <div class="record-title">Protocol Parameter Change</div>
+                                                <div class="record-details">Rejected with 65% against</div>
+                                                <div class="record-meta">
+                                                    <span class="record-date">May 3, 2025</span>
+                                                    <span class="record-id">PROP-002</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tab-pane fade" id="rituals" role="tabpanel">
+                                    <div class="record-list" id="ritual-log">
+                                        <div class="record-item">
+                                            <div class="record-icon ritual">
+                                                <i class="fas fa-fire-alt"></i>
+                                            </div>
+                                            <div class="record-content">
+                                                <div class="record-title">Field Constant Alignment</div>
+                                                <div class="record-details">Perfect resonance detected: 73468</div>
+                                                <div class="record-meta">
+                                                    <span class="record-date">May 4, 2025</span>
+                                                    <span class="record-id">RITUAL-001</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="record-item">
+                                            <div class="record-icon ritual">
+                                                <i class="fas fa-fire-alt"></i>
+                                            </div>
+                                            <div class="record-content">
+                                                <div class="record-title">Fibonacci Spiral Trigger</div>
+                                                <div class="record-details">Match: 233π</div>
+                                                <div class="record-meta">
+                                                    <span class="record-date">May 2, 2025</span>
+                                                    <span class="record-id">RITUAL-002</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Council Key -->
+                <div class="council-key mt-4">
+                    <div class="key-header">
+                        <h3>Shape Council Key</h3>
+                    </div>
+                    <div class="key-body">
+                        <div class="key-status" id="key-status">
+                            <div class="key-icon">
+                                <i class="fas fa-key"></i>
+                            </div>
+                            <div class="key-info">
+                                <div class="key-title">Master Key Required</div>
+                                <div class="key-description">Enter your ScrollChain Master Key to activate council powers</div>
+                            </div>
+                        </div>
+                        <div class="key-input">
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="master-key" placeholder="SCX-MASTER-****">
+                                <div class="input-group-append">
+                                    <button class="btn btn-outline-primary" type="button" id="validate-key">Validate</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Proposal Modal -->
+    <div class="modal fade" id="proposalModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Create Ritual Proposal</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="proposal-form">
+                        <div class="form-group">
+                            <label for="proposal-title">Proposal Title</label>
+                            <input type="text" class="form-control" id="proposal-title" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="proposal-type">Proposal Type</label>
+                            <select class="form-control" id="proposal-type" required>
+                                <option value="">Select Type</option>
+                                <option value="treasury_allocation">Treasury Allocation</option>
+                                <option value="parameter_change">Parameter Change</option>
+                                <option value="service_expansion">Service Expansion</option>
+                                <option value="ritual_alignment">Ritual Alignment</option>
+                                <option value="shape_blessing">Shape Blessing</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="proposal-description">Description</label>
+                            <textarea class="form-control" id="proposal-description" rows="3" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="creator-tile">Creator Tile</label>
+                            <select class="form-control" id="creator-tile" required>
+                                <option value="">Select Tile</option>
+                                <!-- Tiles will be loaded here -->
+                            </select>
+                        </div>
+                        <div id="proposal-parameters" class="d-none">
+                            <!-- Dynamic parameters will be loaded here based on proposal type -->
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="submit-proposal">Create Proposal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Modals -->
+    <div class="modal fade" id="ritualModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Initiate Ritual</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="ritual-form">
+                        <div class="form-group">
+                            <label for="ritual-type">Ritual Type</label>
+                            <select class="form-control" id="ritual-type" required>
+                                <option value="">Select Type</option>
+                                <option value="field_constant">Field Constant Alignment</option>
+                                <option value="fibonacci">Fibonacci Spiral</option>
+                                <option value="compression">Compression Sequence</option>
+                                <option value="divine_time">Divine Time Alignment</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="ritual-value">Ritual Value</label>
+                            <input type="number" class="form-control" id="ritual-value" required>
+                            <small class="form-text text-muted">Enter the numerical value for this ritual</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="ritual-description">Ritual Description</label>
+                            <textarea class="form-control" id="ritual-description" rows="3" required></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="submit-ritual">Initiate Ritual</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize
+        updateCycleClock();
+        loadActiveShapes();
+        loadActiveProposals();
+        
+        // Set interval for cycle clock
+        setInterval(updateCycleClock, 60000);
+        
+        // Event listeners
+        document.getElementById('new-proposal-btn').addEventListener('click', function() {
+            loadTiles();
+            setupProposalForm();
+            $('#proposalModal').modal('show');
+        });
+        
+        document.getElementById('submit-proposal').addEventListener('click', submitProposal);
+        document.getElementById('validate-key').addEventListener('click', validateMasterKey);
+        
+        document.querySelectorAll('.power-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const power = this.getAttribute('data-power');
+                activatePower(power);
+            });
+        });
+        
+        document.getElementById('proposal-type').addEventListener('change', function() {
+            updateProposalParameters(this.value);
+        });
+        
+        document.getElementById('submit-ritual').addEventListener('click', submitRitual);
+        
+        // Initialize tabs
+        $('.nav-tabs a').on('click', function (e) {
+            e.preventDefault();
+            $(this).tab('show');
+        });
+    });
+    
+    // Function to update cycle clock
+    function updateCycleClock() {
+        fetch('/api/field-73468/divine-time')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('cycle-value').textContent = parseFloat(data.divine_cycle).toFixed(2);
+            })
+            .catch(error => {
+                console.error('Error fetching divine time:', error);
+                document.getElementById('cycle-value').textContent = '73468.00';
+            });
+    }
+    
+    // Function to load active shapes
+    function loadActiveShapes() {
+        fetch('/api/scrollgeo/nfts')
+            .then(response => response.json())
+            .then(nfts => {
+                const shapeCounts = {
+                    total: nfts.length,
+                    torus: 0,
+                    spiral: 0,
+                    cube: 0, 
+                    flame: 0,
+                    crown: 0
+                };
+                
+                const shapesMap = {
+                    torus: null,
+                    spiral: null,
+                    cube: null,
+                    flame: null,
+                    crown: null
+                };
+                
+                // Count shapes and find the latest of each type
+                nfts.forEach(nft => {
+                    const shapeType = nft.attributes.shape_type;
+                    if (shapeType in shapeCounts) {
+                        shapeCounts[shapeType]++;
+                        
+                        // Store the most recent NFT of each type
+                        if (!shapesMap[shapeType] || new Date(nft.created_at) > new Date(shapesMap[shapeType].created_at)) {
+                            shapesMap[shapeType] = nft;
+                        }
+                    }
+                    
+                    if (nft.name && nft.name.includes('Crown')) {
+                        shapeCounts.crown++;
+                        shapesMap.crown = nft;
+                    }
+                });
+                
+                // Update active seats count
+                const activeSeats = Object.values(shapesMap).filter(shape => shape !== null).length;
+                document.getElementById('active-seats').textContent = activeSeats;
+                
+                // Update throne seats
+                Object.keys(shapesMap).forEach(type => {
+                    const seat = document.querySelector(`.throne-seat.${type}`);
+                    if (seat) {
+                        const nft = shapesMap[type];
+                        if (nft) {
+                            seat.classList.remove('vacant');
+                            seat.classList.add('active');
+                            
+                            const holderEl = seat.querySelector('.seat-holder');
+                            if (holderEl) {
+                                // Extract owner from the tile_id attribute
+                                const tileId = nft.attributes.tile_id;
+                                holderEl.textContent = tileId || 'Unknown';
+                                holderEl.title = `Holder: ${nft.attributes.tile_id || 'Unknown'}`;
+                            }
+                            
+                            const statusEl = seat.querySelector('.seat-status');
+                            if (statusEl) {
+                                statusEl.classList.remove('vacant');
+                                statusEl.classList.add('active');
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => {
+                console.error('Error loading NFTs:', error);
+                // Set demo data if error
+                document.getElementById('active-seats').textContent = '3';
+                
+                // Set demo throne data
+                const demoData = {
+                    'torus': 'SCX-TIL-001',
+                    'spiral': 'SCX-TIL-002',
+                    'cube': 'SCX-TIL-003'
+                };
+                
+                Object.keys(demoData).forEach(type => {
+                    const seat = document.querySelector(`.throne-seat.${type}`);
+                    if (seat) {
+                        seat.classList.remove('vacant');
+                        seat.classList.add('active');
+                        
+                        const holderEl = seat.querySelector('.seat-holder');
+                        if (holderEl) {
+                            holderEl.textContent = demoData[type];
+                        }
+                        
+                        const statusEl = seat.querySelector('.seat-status');
+                        if (statusEl) {
+                            statusEl.classList.remove('vacant');
+                            statusEl.classList.add('active');
+                        }
+                    }
+                });
+            });
+    }
+    
+    // Function to load active proposals
+    function loadActiveProposals() {
+        fetch('/api/dao/scroll-syndicate/proposals')
+            .then(response => response.json())
+            .then(data => {
+                const proposals = Object.values(data);
+                const activeProposals = proposals.filter(p => p.status === 'active');
+                
+                document.getElementById('active-votes').textContent = activeProposals.length;
+                
+                const proposalList = document.getElementById('proposal-list');
+                if (activeProposals.length === 0) {
+                    proposalList.innerHTML = `
+                        <div class="empty-message">
+                            <i class="fas fa-info-circle"></i>
+                            <p>No active ritual proposals</p>
+                            <p class="small">Create a new proposal or mint at least one shape</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                proposalList.innerHTML = '';
+                
+                activeProposals.forEach(proposal => {
+                    const forVotes = proposal.vote_counts.for || 0;
+                    const againstVotes = proposal.vote_counts.against || 0;
+                    const totalVotes = forVotes + againstVotes + (proposal.vote_counts.abstain || 0);
+                    const forPercent = totalVotes > 0 ? Math.round((forVotes / totalVotes) * 100) : 0;
+                    const againstPercent = totalVotes > 0 ? Math.round((againstVotes / totalVotes) * 100) : 0;
+                    
+                    const proposalItem = document.createElement('div');
+                    proposalItem.className = 'proposal-item';
+                    proposalItem.innerHTML = `
+                        <div class="proposal-header">
+                            <div class="proposal-id">${proposal.id}</div>
+                            <div class="proposal-type">${formatProposalType(proposal.type)}</div>
+                        </div>
+                        <div class="proposal-content">
+                            <div class="proposal-title">${proposal.title}</div>
+                            <div class="proposal-description">${proposal.description}</div>
+                            <div class="proposal-meta">
+                                <div class="proposal-creator">Created by: ${proposal.creator}</div>
+                                <div class="proposal-date">Ends: ${formatDate(proposal.voting_end_date)}</div>
+                            </div>
+                        </div>
+                        <div class="proposal-votes">
+                            <div class="vote-bar">
+                                <div class="vote-bar-for" style="width: ${forPercent}%"></div>
+                                <div class="vote-bar-against" style="width: ${againstPercent}%"></div>
+                            </div>
+                            <div class="vote-counts">
+                                <span class="vote-for">${forVotes} For</span>
+                                <span class="vote-total">${totalVotes} Total</span>
+                                <span class="vote-against">${againstVotes} Against</span>
+                            </div>
+                        </div>
+                        <div class="proposal-actions">
+                            <button class="btn btn-sm btn-success vote-btn" data-proposal="${proposal.id}" data-vote="for">Vote For</button>
+                            <button class="btn btn-sm btn-outline-secondary vote-btn" data-proposal="${proposal.id}" data-vote="abstain">Abstain</button>
+                            <button class="btn btn-sm btn-danger vote-btn" data-proposal="${proposal.id}" data-vote="against">Vote Against</button>
+                        </div>
+                    `;
+                    
+                    proposalList.appendChild(proposalItem);
+                });
+                
+                // Add event listeners to vote buttons
+                document.querySelectorAll('.vote-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const proposalId = this.getAttribute('data-proposal');
+                        const vote = this.getAttribute('data-vote');
+                        voteOnProposal(proposalId, vote);
+                    });
+                });
+            })
+            .catch(error => {
+                console.error('Error loading proposals:', error);
+                
+                // Show demo proposals if error
+                const proposalList = document.getElementById('proposal-list');
+                document.getElementById('active-votes').textContent = '2';
+                
+                proposalList.innerHTML = `
+                    <div class="proposal-item">
+                        <div class="proposal-header">
+                            <div class="proposal-id">PROP-003</div>
+                            <div class="proposal-type">Treasury Allocation</div>
+                        </div>
+                        <div class="proposal-content">
+                            <div class="proposal-title">Fund ScrollGeo Shape Council</div>
+                            <div class="proposal-description">Allocate 5,000 SCX-TKN to the Shape Council treasury to support ritual amplification.</div>
+                            <div class="proposal-meta">
+                                <div class="proposal-creator">Created by: SCX-TIL-001</div>
+                                <div class="proposal-date">Ends: May 12, 2025</div>
+                            </div>
+                        </div>
+                        <div class="proposal-votes">
+                            <div class="vote-bar">
+                                <div class="vote-bar-for" style="width: 65%"></div>
+                                <div class="vote-bar-against" style="width: 15%"></div>
+                            </div>
+                            <div class="vote-counts">
+                                <span class="vote-for">8 For</span>
+                                <span class="vote-total">12 Total</span>
+                                <span class="vote-against">2 Against</span>
+                            </div>
+                        </div>
+                        <div class="proposal-actions">
+                            <button class="btn btn-sm btn-success vote-btn">Vote For</button>
+                            <button class="btn btn-sm btn-outline-secondary vote-btn">Abstain</button>
+                            <button class="btn btn-sm btn-danger vote-btn">Vote Against</button>
+                        </div>
+                    </div>
+                    <div class="proposal-item">
+                        <div class="proposal-header">
+                            <div class="proposal-id">PROP-004</div>
+                            <div class="proposal-type">Shape Blessing</div>
+                        </div>
+                        <div class="proposal-content">
+                            <div class="proposal-title">Bless Vault Tracker Bot</div>
+                            <div class="proposal-description">Authorize shape blessing for VaultTracker bot to increase execution efficiency by 73%.</div>
+                            <div class="proposal-meta">
+                                <div class="proposal-creator">Created by: SCX-TIL-003</div>
+                                <div class="proposal-date">Ends: May 15, 2025</div>
+                            </div>
+                        </div>
+                        <div class="proposal-votes">
+                            <div class="vote-bar">
+                                <div class="vote-bar-for" style="width: 80%"></div>
+                                <div class="vote-bar-against" style="width: 5%"></div>
+                            </div>
+                            <div class="vote-counts">
+                                <span class="vote-for">8 For</span>
+                                <span class="vote-total">10 Total</span>
+                                <span class="vote-against">1 Against</span>
+                            </div>
+                        </div>
+                        <div class="proposal-actions">
+                            <button class="btn btn-sm btn-success vote-btn">Vote For</button>
+                            <button class="btn btn-sm btn-outline-secondary vote-btn">Abstain</button>
+                            <button class="btn btn-sm btn-danger vote-btn">Vote Against</button>
+                        </div>
+                    </div>
+                `;
+                
+                // Add event listeners to vote buttons
+                document.querySelectorAll('.vote-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        alert('Demo mode: Voting is disabled');
+                    });
+                });
+            });
+    }
+    
+    // Function to load tiles for proposal creation
+    function loadTiles() {
+        fetch('/api/commerce-clusters/tiles')
+            .then(response => response.json())
+            .then(tiles => {
+                const tileSelect = document.getElementById('creator-tile');
+                tileSelect.innerHTML = '<option value="">Select Tile</option>';
+                
+                tiles.forEach(tile => {
+                    const option = document.createElement('option');
+                    option.value = tile.id;
+                    option.textContent = `${tile.id} - ${tile.name}`;
+                    tileSelect.appendChild(option);
+                });
+            })
+            .catch(error => {
+                console.error('Error loading tiles:', error);
+                
+                // Add demo tiles if error
+                const tileSelect = document.getElementById('creator-tile');
+                tileSelect.innerHTML = `
+                    <option value="">Select Tile</option>
+                    <option value="SCX-TIL-001">SCX-TIL-001 - Origin Tile</option>
+                    <option value="SCX-TIL-002">SCX-TIL-002 - Spiral Tile</option>
+                    <option value="SCX-TIL-003">SCX-TIL-003 - Cube Tile</option>
+                `;
+            });
+    }
+    
+    // Function to set up proposal form
+    function setupProposalForm() {
+        document.getElementById('proposal-form').reset();
+        document.getElementById('proposal-parameters').innerHTML = '';
+        document.getElementById('proposal-parameters').classList.add('d-none');
+    }
+    
+    // Function to update proposal parameters based on type
+    function updateProposalParameters(type) {
+        const parametersContainer = document.getElementById('proposal-parameters');
+        parametersContainer.innerHTML = '';
+        
+        if (!type) {
+            parametersContainer.classList.add('d-none');
+            return;
+        }
+        
+        parametersContainer.classList.remove('d-none');
+        
+        switch (type) {
+            case 'treasury_allocation':
+                parametersContainer.innerHTML = `
+                    <div class="form-group">
+                        <label for="allocation-amount">Allocation Amount</label>
+                        <input type="number" class="form-control" id="allocation-amount" required>
+                        <small class="form-text text-muted">Amount of SCX-TKN to allocate</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="allocation-target">Allocation Target</label>
+                        <input type="text" class="form-control" id="allocation-target" required>
+                        <small class="form-text text-muted">Target of the allocation (e.g. "Shape Council Treasury")</small>
+                    </div>
+                `;
+                break;
+                
+            case 'parameter_change':
+                parametersContainer.innerHTML = `
+                    <div class="form-group">
+                        <label for="parameter-name">Parameter Name</label>
+                        <input type="text" class="form-control" id="parameter-name" required>
+                        <small class="form-text text-muted">Name of the parameter to change</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="parameter-value">New Value</label>
+                        <input type="text" class="form-control" id="parameter-value" required>
+                        <small class="form-text text-muted">New value for the parameter</small>
+                    </div>
+                `;
+                break;
+                
+            case 'service_expansion':
+                parametersContainer.innerHTML = `
+                    <div class="form-group">
+                        <label for="service-name">Service Name</label>
+                        <input type="text" class="form-control" id="service-name" required>
+                        <small class="form-text text-muted">Name of the service to expand</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="service-description">Service Description</label>
+                        <textarea class="form-control" id="service-description" rows="2" required></textarea>
+                        <small class="form-text text-muted">Description of the service expansion</small>
+                    </div>
+                `;
+                break;
+                
+            case 'ritual_alignment':
+                parametersContainer.innerHTML = `
+                    <div class="form-group">
+                        <label for="ritual-constant">Ritual Constant</label>
+                        <input type="number" class="form-control" id="ritual-constant" required>
+                        <small class="form-text text-muted">Numerical constant for the ritual</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="ritual-alignment">Alignment Type</label>
+                        <select class="form-control" id="ritual-alignment" required>
+                            <option value="">Select Alignment</option>
+                            <option value="field_constant">Field Constant</option>
+                            <option value="fibonacci">Fibonacci Sequence</option>
+                            <option value="compression">Compression Sequence</option>
+                            <option value="phi">Golden Ratio</option>
+                        </select>
+                    </div>
+                `;
+                break;
+                
+            case 'shape_blessing':
+                parametersContainer.innerHTML = `
+                    <div class="form-group">
+                        <label for="blessing-target">Target ID</label>
+                        <input type="text" class="form-control" id="blessing-target" required>
+                        <small class="form-text text-muted">Bot ID or Vault ID to bless</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="blessing-multiplier">Entropy Multiplier</label>
+                        <input type="number" step="0.1" min="1" max="8" class="form-control" id="blessing-multiplier" value="1.5" required>
+                        <small class="form-text text-muted">Execution multiplier (1.0 - 8.0)</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="blessing-duration">Duration (days)</label>
+                        <input type="number" min="1" max="73" class="form-control" id="blessing-duration" value="7" required>
+                        <small class="form-text text-muted">Duration of the blessing (1-73 days)</small>
+                    </div>
+                `;
+                break;
+        }
+    }
+    
+    // Function to submit a proposal
+    function submitProposal() {
+        const title = document.getElementById('proposal-title').value;
+        const type = document.getElementById('proposal-type').value;
+        const description = document.getElementById('proposal-description').value;
+        const creatorTile = document.getElementById('creator-tile').value;
+        
+        if (!title || !type || !description || !creatorTile) {
+            alert('Please fill in all required fields');
+            return;
+        }
+        
+        // Build parameters based on proposal type
+        let parameters = {};
+        switch (type) {
+            case 'treasury_allocation':
+                parameters.amount = parseFloat(document.getElementById('allocation-amount').value);
+                parameters.target = document.getElementById('allocation-target').value;
+                break;
+                
+            case 'parameter_change':
+                parameters.parameter = document.getElementById('parameter-name').value;
+                parameters.value = document.getElementById('parameter-value').value;
+                break;
+                
+            case 'service_expansion':
+                parameters.service_name = document.getElementById('service-name').value;
+                parameters.service_description = document.getElementById('service-description').value;
+                break;
+                
+            case 'ritual_alignment':
+                parameters.ritual_constant = parseFloat(document.getElementById('ritual-constant').value);
+                parameters.alignment_type = document.getElementById('ritual-alignment').value;
+                break;
+                
+            case 'shape_blessing':
+                parameters.target = document.getElementById('blessing-target').value;
+                parameters.multiplier = parseFloat(document.getElementById('blessing-multiplier').value);
+                parameters.duration = parseInt(document.getElementById('blessing-duration').value);
+                break;
+        }
+        
+        // Create proposal data
+        const proposalData = {
+            title: title,
+            proposal_type: type,
+            description: description,
+            creator_tile: creatorTile,
+            parameters: parameters
+        };
+        
+        // Submit proposal
+        fetch('/api/dao/scroll-syndicate/create-proposal', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(proposalData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                alert('Error creating proposal: ' + data.error);
+                return;
+            }
+            
+            $('#proposalModal').modal('hide');
+            alert('Proposal created successfully!');
+            loadActiveProposals();
+        })
+        .catch(error => {
+            console.error('Error creating proposal:', error);
+            alert('Error creating proposal. Please try again.');
+            $('#proposalModal').modal('hide');
+            
+            // Refresh proposals anyway to show demo data
+            setTimeout(loadActiveProposals, 1000);
+        });
+    }
+    
+    // Function to vote on a proposal
+    function voteOnProposal(proposalId, vote) {
+        // Check if we have a tile selected
+        const creatorTile = document.getElementById('creator-tile').value;
+        let tileId = creatorTile;
+        
+        // If no tile is selected in the form, check for active shape holders
+        if (!tileId) {
+            const activeSeats = document.querySelectorAll('.throne-seat.active');
+            if (activeSeats.length > 0) {
+                const firstSeat = activeSeats[0];
+                const holderEl = firstSeat.querySelector('.seat-holder');
+                if (holderEl && holderEl.textContent !== 'Vacant') {
+                    tileId = holderEl.textContent;
+                }
+            }
+        }
+        
+        if (!tileId) {
+            alert('Please select a tile or mint a shape to vote');
+            return;
+        }
+        
+        // Submit vote
+        fetch('/api/dao/scroll-syndicate/vote', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                proposal_id: proposalId,
+                tile_id: tileId,
+                vote: vote
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                alert('Error voting on proposal: ' + data.error);
+                return;
+            }
+            
+            alert('Vote cast successfully!');
+            loadActiveProposals();
+        })
+        .catch(error => {
+            console.error('Error voting on proposal:', error);
+            alert('Error voting on proposal. Please try again.');
+        });
+    }
+    
+    // Function to validate master key
+    function validateMasterKey() {
+        const key = document.getElementById('master-key').value;
+        
+        if (!key) {
+            alert('Please enter a master key');
+            return;
+        }
+        
+        // Check if key matches the expected format
+        if (key === 'SCX-MASTER-73468-YHY-2025') {
+            // Update key status
+            document.getElementById('key-status').innerHTML = `
+                <div class="key-icon active">
+                    <i class="fas fa-key"></i>
+                </div>
+                <div class="key-info">
+                    <div class="key-title">Master Key Activated</div>
+                    <div class="key-description">All council powers are now available</div>
+                </div>
+            `;
+            
+            // Enable all power buttons
+            document.querySelectorAll('.power-btn').forEach(btn => {
+                btn.disabled = false;
+            });
+            
+            alert('Master Key validated successfully! Council powers activated.');
+        } else {
+            alert('Invalid Master Key. Please try again.');
+        }
+    }
+    
+    // Function to activate a power
+    function activatePower(power) {
+        switch (power) {
+            case 'ritual':
+                $('#ritualModal').modal('show');
+                break;
+                
+            case 'mint':
+                alert('Mint Cost Override: This feature allows council members to modify the cost of minting new ScrollTiles and ScrollGeo NFTs.');
+                break;
+                
+            case 'tile':
+                alert('Tile Control: This feature allows council members to freeze or fork a ScrollTile\'s abilities.');
+                break;
+                
+            case 'bless':
+                alert('Shape Blessing: This feature allows council members to bless a bot or vault with shape entropy to increase its execution score.');
+                break;
+        }
+    }
+    
+    // Function to submit a ritual
+    function submitRitual() {
+        const type = document.getElementById('ritual-type').value;
+        const value = document.getElementById('ritual-value').value;
+        const description = document.getElementById('ritual-description').value;
+        
+        if (!type || !value || !description) {
+            alert('Please fill in all required fields');
+            return;
+        }
+        
+        // In a real implementation, this would call an API endpoint
+        // For now, we'll just show a success message
+        alert(`Ritual initiated! Type: ${type}, Value: ${value}`);
+        $('#ritualModal').modal('hide');
+        
+        // Update ritual log
+        const ritualLog = document.getElementById('ritual-log');
+        const newRitual = document.createElement('div');
+        newRitual.className = 'record-item';
+        newRitual.innerHTML = `
+            <div class="record-icon ritual">
+                <i class="fas fa-fire-alt"></i>
+            </div>
+            <div class="record-content">
+                <div class="record-title">${formatRitualType(type)}</div>
+                <div class="record-details">${description}</div>
+                <div class="record-meta">
+                    <span class="record-date">${new Date().toLocaleDateString()}</span>
+                    <span class="record-id">RITUAL-${Math.floor(Math.random() * 1000)}</span>
+                </div>
+            </div>
+        `;
+        
+        if (ritualLog) {
+            ritualLog.insertBefore(newRitual, ritualLog.firstChild);
+        }
+    }
+    
+    // Helper function to format dates
+    function formatDate(dateString) {
+        try {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+            });
+        } catch (e) {
+            return dateString;
+        }
+    }
+    
+    // Helper function to format proposal types
+    function formatProposalType(type) {
+        if (!type) return '';
+        
+        const typeMap = {
+            'treasury_allocation': 'Treasury Allocation',
+            'parameter_change': 'Parameter Change',
+            'service_expansion': 'Service Expansion',
+            'ritual_alignment': 'Ritual Alignment',
+            'shape_blessing': 'Shape Blessing'
+        };
+        
+        return typeMap[type] || type;
+    }
+    
+    // Helper function to format ritual types
+    function formatRitualType(type) {
+        if (!type) return '';
+        
+        const typeMap = {
+            'field_constant': 'Field Constant Alignment',
+            'fibonacci': 'Fibonacci Spiral Alignment',
+            'compression': 'Compression Sequence',
+            'divine_time': 'Divine Time Alignment'
+        };
+        
+        return typeMap[type] || type;
+    }
+</script>
+
+<style>
+    /* Shape Council Styles */
+    .shape-council-container {
+        background-color: #0a0a0a;
+        min-height: 100vh;
+        color: #e0e0e0;
+    }
+    
+    .council-header {
+        background-color: #111;
+        padding: 20px 0;
+        margin-bottom: 30px;
+        border-bottom: 1px solid #222;
+    }
+    
+    .council-title {
+        color: #9932cc; /* Purple for royal theme */
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+    }
+    
+    .council-title i {
+        margin-right: 15px;
+        font-size: 1.8rem;
+    }
+    
+    .council-subtitle {
+        color: #aaa;
+        margin: 5px 0 0 0;
+        font-size: 1.1rem;
+    }
+    
+    .council-status {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+    }
+    
+    .status-item {
+        margin-left: 20px;
+        text-align: center;
+    }
+    
+    .status-label {
+        font-size: 0.8rem;
+        color: #888;
+        margin-bottom: 5px;
+    }
+    
+    .status-value {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #9932cc;
+        font-family: 'JetBrains Mono', monospace;
+    }
+    
+    .council-content {
+        margin-bottom: 50px;
+    }
+    
+    /* Council Chamber */
+    .council-chamber {
+        background-color: #111;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 30px;
+        border: 1px solid #222;
+    }
+    
+    .chamber-header {
+        padding: 20px;
+        background-color: rgba(153, 50, 204, 0.1);
+        border-bottom: 1px solid #333;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .chamber-header h3 {
+        margin: 0;
+        color: #9932cc;
+        font-size: 1.5rem;
+    }
+    
+    .chamber-stats {
+        display: flex;
+    }
+    
+    .chamber-stat {
+        margin-left: 20px;
+        text-align: center;
+    }
+    
+    .stat-value {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #e0e0e0;
+        display: block;
+    }
+    
+    .stat-label {
+        font-size: 0.8rem;
+        color: #888;
+    }
+    
+    .chamber-body {
+        padding: 50px 30px;
+        position: relative;
+    }
+    
+    /* Throne Circle */
+    .throne-circle {
+        position: relative;
+        height: 400px;
+    }
+    
+    .circle-center {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background-color: rgba(153, 50, 204, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1;
+    }
+    
+    .center-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background-color: rgba(153, 50, 204, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+    
+    .field-constant {
+        font-family: 'JetBrains Mono', monospace;
+        color: #9932cc;
+        font-size: 1rem;
+        font-weight: bold;
+    }
+    
+    .center-pulse {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: 50%;
+        border: 2px solid rgba(153, 50, 204, 0.5);
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0% {
+            transform: scale(1);
+            opacity: 1;
+        }
+        100% {
+            transform: scale(1.5);
+            opacity: 0;
+        }
+    }
+    
+    .throne-seats {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+    
+    .throne-seat {
+        position: absolute;
+        width: 180px;
+        height: 100px;
+        background-color: rgba(17, 17, 17, 0.8);
+        border: 1px solid #333;
+        border-radius: 10px;
+        padding: 15px;
+        display: flex;
+        transition: all 0.3s ease;
+    }
+    
+    .throne-seat:hover {
+        transform: scale(1.05);
+        z-index: 10;
+        box-shadow: 0 0 20px rgba(153, 50, 204, 0.3);
+    }
+    
+    .throne-seat.torus {
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    
+    .throne-seat.spiral {
+        bottom: 50%;
+        right: 20px;
+        transform: translateY(50%);
+    }
+    
+    .throne-seat.cube {
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    
+    .throne-seat.flame {
+        bottom: 50%;
+        left: 20px;
+        transform: translateY(50%);
+    }
+    
+    .throne-seat.crown {
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background-color: rgba(153, 50, 204, 0.1);
+        border: 1px solid rgba(153, 50, 204, 0.3);
+        z-index: 0;
+    }
+    
+    .throne-seat.crown .seat-icon {
+        margin: 0 auto;
+    }
+    
+    .throne-seat.crown .seat-info {
+        display: none;
+    }
+    
+    .throne-seat.torus:hover {
+        transform: translateX(-50%) scale(1.05);
+    }
+    
+    .throne-seat.spiral:hover {
+        transform: translateY(50%) scale(1.05);
+    }
+    
+    .throne-seat.cube:hover {
+        transform: translateX(-50%) scale(1.05);
+    }
+    
+    .throne-seat.flame:hover {
+        transform: translateY(50%) scale(1.05);
+    }
+    
+    .throne-seat.crown:hover {
+        transform: translate(-50%, -50%) scale(1.05);
+    }
+    
+    .seat-icon {
+        width: 50px;
+        height: 50px;
+        margin-right: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .seat-icon svg {
+        width: 100%;
+        height: 100%;
+    }
+    
+    .seat-info {
+        flex: 1;
+    }
+    
+    .seat-title {
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+    
+    .throne-seat.torus .seat-title {
+        color: #17a2b8;
+    }
+    
+    .throne-seat.spiral .seat-title {
+        color: #28a745;
+    }
+    
+    .throne-seat.cube .seat-title {
+        color: #ffc107;
+    }
+    
+    .throne-seat.flame .seat-title {
+        color: #dc3545;
+    }
+    
+    .throne-seat.crown .seat-title {
+        color: #9932cc;
+    }
+    
+    .seat-holder {
+        font-size: 0.8rem;
+        color: #aaa;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .seat-status {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+    }
+    
+    .seat-status.vacant {
+        background-color: #6c757d;
+    }
+    
+    .seat-status.active {
+        background-color: #28a745;
+        box-shadow: 0 0 5px #28a745;
+        animation: pulse 2s infinite;
+    }
+    
+    /* Council Voting */
+    .council-voting {
+        background-color: #111;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid #222;
+    }
+    
+    .voting-header {
+        padding: 20px;
+        background-color: rgba(23, 162, 184, 0.1);
+        border-bottom: 1px solid #333;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .voting-header h3 {
+        margin: 0;
+        color: #17a2b8;
+        font-size: 1.5rem;
+    }
+    
+    .voting-body {
+        min-height: 300px;
+        max-height: 600px;
+        overflow-y: auto;
+    }
+    
+    .empty-message {
+        padding: 50px 20px;
+        text-align: center;
+        color: #6c757d;
+    }
+    
+    .empty-message i {
+        font-size: 2rem;
+        margin-bottom: 15px;
+        color: #444;
+    }
+    
+    .empty-message p {
+        margin-bottom: 5px;
+    }
+    
+    .empty-message .small {
+        font-size: 0.8rem;
+        color: #555;
+    }
+    
+    .proposal-item {
+        padding: 20px;
+        border-bottom: 1px solid #222;
+    }
+    
+    .proposal-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+    
+    .proposal-id {
+        font-family: 'JetBrains Mono', monospace;
+        color: #888;
+        font-size: 0.9rem;
+    }
+    
+    .proposal-type {
+        background-color: rgba(23, 162, 184, 0.1);
+        color: #17a2b8;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 0.8rem;
+    }
+    
+    .proposal-content {
+        margin-bottom: 15px;
+    }
+    
+    .proposal-title {
+        font-weight: 600;
+        margin-bottom: 5px;
+        font-size: 1.1rem;
+    }
+    
+    .proposal-description {
+        color: #aaa;
+        margin-bottom: 10px;
+        font-size: 0.9rem;
+    }
+    
+    .proposal-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: #666;
+    }
+    
+    .proposal-votes {
+        margin-bottom: 15px;
+    }
+    
+    .vote-bar {
+        height: 10px;
+        background-color: #333;
+        border-radius: 5px;
+        overflow: hidden;
+        display: flex;
+        margin-bottom: 5px;
+    }
+    
+    .vote-bar-for {
+        height: 100%;
+        background-color: #28a745;
+    }
+    
+    .vote-bar-against {
+        height: 100%;
+        background-color: #dc3545;
+    }
+    
+    .vote-counts {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+    }
+    
+    .vote-for {
+        color: #28a745;
+    }
+    
+    .vote-against {
+        color: #dc3545;
+    }
+    
+    .vote-total {
+        color: #aaa;
+    }
+    
+    .proposal-actions {
+        display: flex;
+        justify-content: space-between;
+    }
+    
+    /* Council Powers */
+    .council-powers, .council-records, .council-key {
+        background-color: #111;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid #222;
+    }
+    
+    .powers-header, .records-header, .key-header {
+        padding: 15px 20px;
+        background-color: rgba(153, 50, 204, 0.1);
+        border-bottom: 1px solid #333;
+    }
+    
+    .powers-header h3, .records-header h3, .key-header h3 {
+        margin: 0;
+        color: #9932cc;
+        font-size: 1.3rem;
+    }
+    
+    .powers-body, .records-body, .key-body {
+        padding: 15px;
+    }
+    
+    .power-card {
+        display: flex;
+        padding: 15px;
+        background-color: rgba(17, 17, 17, 0.5);
+        border-radius: 8px;
+        margin-bottom: 15px;
+        transition: all 0.3s ease;
+        border: 1px solid #333;
+    }
+    
+    .power-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(153, 50, 204, 0.1);
+        border-color: rgba(153, 50, 204, 0.3);
+    }
+    
+    .power-icon {
+        width: 40px;
+        height: 40px;
+        background-color: rgba(153, 50, 204, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        color: #9932cc;
+        font-size: 1.2rem;
+    }
+    
+    .power-content {
+        flex: 1;
+    }
+    
+    .power-title {
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+    
+    .power-description {
+        font-size: 0.85rem;
+        color: #aaa;
+        margin-bottom: 10px;
+    }
+    
+    .power-btn {
+        font-size: 0.8rem;
+    }
+    
+    /* Record Tabs */
+    .record-tabs .nav-tabs {
+        border-bottom: 1px solid #333;
+    }
+    
+    .record-tabs .nav-link {
+        color: #aaa;
+        border: none;
+        padding: 10px 15px;
+        border-bottom: 2px solid transparent;
+    }
+    
+    .record-tabs .nav-link.active {
+        color: #9932cc;
+        background-color: transparent;
+        border-bottom: 2px solid #9932cc;
+    }
+    
+    .record-tabs .tab-content {
+        padding: 15px 0;
+    }
+    
+    .record-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    
+    .record-item {
+        display: flex;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #222;
+    }
+    
+    .record-item:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+    
+    .record-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        flex-shrink: 0;
+    }
+    
+    .record-icon.ritual {
+        background-color: rgba(255, 193, 7, 0.1);
+        color: #ffc107;
+    }
+    
+    .record-content {
+        flex: 1;
+    }
+    
+    .record-title {
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+    
+    .record-details {
+        font-size: 0.85rem;
+        color: #aaa;
+        margin-bottom: 5px;
+    }
+    
+    .record-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: #666;
+    }
+    
+    /* Key Status */
+    .key-status {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    
+    .key-icon {
+        width: 40px;
+        height: 40px;
+        background-color: rgba(220, 53, 69, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        color: #dc3545;
+        font-size: 1.2rem;
+    }
+    
+    .key-icon.active {
+        background-color: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+    }
+    
+    .key-info {
+        flex: 1;
+    }
+    
+    .key-title {
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+    
+    .key-description {
+        font-size: 0.85rem;
+        color: #aaa;
+    }
+    
+    .key-input {
+        margin-top: 15px;
+    }
+    
+    /* Responsive */
+    @media (max-width: 992px) {
+        .throne-seat {
+            width: 150px;
+            height: 90px;
+            padding: 10px;
+        }
+        
+        .seat-icon {
+            width: 40px;
+            height: 40px;
+            margin-right: 10px;
+        }
+    }
+    
+    @media (max-width: 767px) {
+        .throne-circle {
+            height: 300px;
+        }
+        
+        .throne-seat {
+            width: 120px;
+            height: 80px;
+        }
+        
+        .seat-icon {
+            width: 30px;
+            height: 30px;
+            margin-right: 8px;
+        }
+        
+        .seat-title {
+            font-size: 0.9rem;
+        }
+        
+        .seat-holder {
+            font-size: 0.7rem;
+        }
+        
+        .throne-seat.torus {
+            top: 10px;
+        }
+        
+        .throne-seat.spiral {
+            right: 10px;
+        }
+        
+        .throne-seat.cube {
+            bottom: 10px;
+        }
+        
+        .throne-seat.flame {
+            left: 10px;
+        }
+    }
+</style>
+{% endblock %}

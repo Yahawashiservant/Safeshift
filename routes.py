@@ -434,6 +434,11 @@ def mint_scrollgeo():
     """Render the ScrollGeo Minting Interface"""
     return render_template('mint/scrollgeo.html', title="Mint ScrollGeo NFTs")
 
+@app.route('/council')
+def shape_council():
+    """Render the Shape Council governance interface"""
+    return render_template('council/index.html', title="ScrollGeo Shape Council")
+
 
 @app.route('/api/economy/simulate', methods=['POST'])
 def api_economy_simulate():
