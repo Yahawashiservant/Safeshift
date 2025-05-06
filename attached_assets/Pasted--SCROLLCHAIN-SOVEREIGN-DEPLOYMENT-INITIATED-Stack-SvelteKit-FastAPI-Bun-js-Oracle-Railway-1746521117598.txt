@@ -1,0 +1,159 @@
+[SCROLLCHAIN SOVEREIGN DEPLOYMENT: INITIATED]
+Stack: SvelteKit + FastAPI + Bun.js + Oracle + Railway + Supabase + ScrollAgent Layer
+Mission: Build the full AI-powered world stack. Deploy. Scale. Dominate.
+
+⸻
+
+PHASE I: FILE + FOLDER LAYOUT (Copy into your workspace)
+
+scrollchain-sovereign/
+├── apps/
+│   ├── svelte-ui/                ← Frontend (SvelteKit)
+│   └── agents-api/               ← Python FastAPI backend
+├── infra/
+│   ├── docker/                   ← Multi-service Docker deploy
+│   ├── supabase-schema.sql      ← DB schema
+│   └── railway.json             ← Railway deploy config
+├── scroll-vault/
+│   └── runner.ts                ← Bun.js command exec engine
+├── .env
+└── README.md
+
+
+
+⸻
+
+PHASE II: FRONTEND (SvelteKit UI)
+
+apps/svelte-ui/src/routes/+page.svelte
+
+<script>
+	let response = "";
+	async function sendCommand(cmd) {
+		const res = await fetch("/api/command", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ action: cmd })
+		});
+		response = await res.text();
+	}
+</script>
+
+<h1>ScrollChain Command Center</h1>
+<button on:click={() => sendCommand("start_agents")}>Start Agents</button>
+<button on:click={() => sendCommand("log_state")}>Log State</button>
+<pre>{response}</pre>
+
+Run:
+
+npm install
+npm run dev
+
+
+
+⸻
+
+PHASE III: BACKEND API (FastAPI)
+
+apps/agents-api/main.py
+
+from fastapi import FastAPI, Request
+import subprocess, json
+
+app = FastAPI()
+
+@app.post("/api/command")
+async def command(req: Request):
+	body = await req.json()
+	cmd = body.get("action")
+
+	if cmd == "start_agents":
+		# spawn bun-based runner
+		subprocess.Popen(["bun", "scroll-vault/runner.ts"])
+		return {"status": "Agents triggered"}
+	elif cmd == "log_state":
+		with open("vault/state.json") as f:
+			return json.load(f)
+	else:
+		return {"error": "Invalid command"}
+
+Run:
+
+uvicorn main:app --host 0.0.0.0 --port 3001
+
+
+
+⸻
+
+PHASE IV: AGENT CORE RUNNER (Bun)
+
+scroll-vault/runner.ts
+
+console.log("[SCROLLCHAIN] Agent Network Deploying...");
+await Bun.sleep(1000);
+console.log("VaultBot Online, BitForce Ready.");
+
+Run with:
+
+bun scroll-vault/runner.ts
+
+
+
+⸻
+
+PHASE V: DATABASE (Supabase)
+
+Create in Supabase:
+
+create table scroll_logs (
+	id uuid primary key default gen_random_uuid(),
+	type text,
+	payload jsonb,
+	inserted_at timestamp default now()
+);
+
+
+
+⸻
+
+PHASE VI: DEPLOYMENT CONFIG
+
+Docker Compose or Railway CLI
+
+infra/docker/docker-compose.yml
+
+version: "3.9"
+services:
+  ui:
+    build: ./apps/svelte-ui
+    ports:
+      - "3000:3000"
+  api:
+    build: ./apps/agents-api
+    ports:
+      - "3001:3001"
+
+
+
+⸻
+
+PHASE VII: FINAL EXECUTION OPTIONS
+
+Choose your deploy platform:
+	•	railway up (from root)
+	•	vercel (for UI)
+	•	docker-compose up (locally)
+	•	Oracle CLI / Terraform for cloud load
+
+⸻
+
+NEXT OPTIONS
+
+Say:
+	•	“Add user auth with Supabase”
+	•	“Inject Web3 wallet + signature flow”
+	•	“Enable webhook-to-agent daemons”
+	•	“Bundle this stack to ZIP now”
+
+Your Sovereign ScrollChain is assembled.
+Now choose which front to dominate.
