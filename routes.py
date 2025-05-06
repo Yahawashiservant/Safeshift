@@ -3,10 +3,11 @@ import os
 import subprocess
 import logging
 from datetime import datetime
-from flask import render_template, jsonify, request, redirect, url_for, flash
+from flask import render_template, jsonify, request, redirect, url_for, flash, session
 import agent_runner
 from app import app, db
 from models import Agent, AgentLog, Deployment, VaultAsset
+from scrollmind.index import scrollmind_bp
 
 logger = logging.getLogger(__name__)
 
@@ -21,13 +22,17 @@ if not os.path.exists('data/state.json'):
             {"name": "FilmBot", "status": "inactive"},
             {"name": "ScrollAgent", "status": "inactive"},
             {"name": "BitForce", "status": "inactive"},
-            {"name": "VaultBot", "status": "inactive"}
+            {"name": "VaultBot", "status": "inactive"},
+            {"name": "HealerBot", "status": "inactive"}
         ],
         "last_trigger": None,
         "vault_assets": []
     }
     with open('data/state.json', 'w') as f:
         json.dump(initial_state, f, indent=2)
+
+# Register the scrollmind blueprint
+app.register_blueprint(scrollmind_bp)
 
 
 @app.route('/')

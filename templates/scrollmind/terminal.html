@@ -1,0 +1,431 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="terminal-container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card dark-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title">ScrollMind.AI Terminal</h5>
+                    <div class="header-actions">
+                        <span class="quantum-time">73468.4902 <small>QT</small></span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="terminal-screen" id="terminal-screen">
+                        <div class="line">
+                            <span class="prompt">ScrollMind@Scrollchain $</span> <span class="text">Terminal v1.0 initialized</span>
+                        </div>
+                        <div class="line">
+                            <span class="prompt">ScrollMind@Scrollchain $</span> <span class="text">Loading Layer 41: Self-Healing Network...</span>
+                        </div>
+                        <div class="line">
+                            <span class="prompt">ScrollMind@Scrollchain $</span> <span class="text">Loading Layer 42: Monetization DNA...</span>
+                        </div>
+                        <div class="line">
+                            <span class="prompt">ScrollMind@Scrollchain $</span> <span class="text">Loading Layer 43: Economic Grid...</span>
+                        </div>
+                        <div class="line">
+                            <span class="prompt">ScrollMind@Scrollchain $</span> <span class="text">Loading Layer 44: Personality Matrix...</span>
+                        </div>
+                        <div class="line">
+                            <span class="prompt">ScrollMind@Scrollchain $</span> <span class="text">Loading Layer 45: Temporal DAO Simulation...</span>
+                        </div>
+                        <div class="line">
+                            <span class="prompt">ScrollMind@Scrollchain $</span> <span class="text">All systems loaded. Ready for commands.</span>
+                        </div>
+                        <div class="line">
+                            <span class="prompt">ScrollMind@Scrollchain $</span> <span class="text">Type 'help' for available commands.</span>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group mt-3">
+                        <span class="input-group-text terminal-prompt">$</span>
+                        <input type="text" id="terminal-input" class="form-control terminal-input" placeholder="Enter command...">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- System Status Panel -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card dark-card">
+                <div class="card-header">
+                    <h5 class="card-title">System Status</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <!-- Layer Status -->
+                            <h6 class="mb-3">Layer Status</h6>
+                            <table class="table table-dark table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Layer</th>
+                                        <th>Status</th>
+                                        <th>Memory</th>
+                                        <th>Load</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>L41: Self-Healing Network</td>
+                                        <td><span class="badge bg-success">Active</span></td>
+                                        <td>183.4 MB</td>
+                                        <td>
+                                            <div class="progress" style="height: 6px;">
+                                                <div class="progress-bar" role="progressbar" style="width: 25%;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>L42: Monetization DNA</td>
+                                        <td><span class="badge bg-success">Active</span></td>
+                                        <td>97.2 MB</td>
+                                        <td>
+                                            <div class="progress" style="height: 6px;">
+                                                <div class="progress-bar" role="progressbar" style="width: 15%;" aria-valuenow="15" aria-valuemin="0" aria-valuemax="100"></div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>L43: Economic Grid</td>
+                                        <td><span class="badge bg-success">Active</span></td>
+                                        <td>142.7 MB</td>
+                                        <td>
+                                            <div class="progress" style="height: 6px;">
+                                                <div class="progress-bar" role="progressbar" style="width: 20%;" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100"></div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>L44: Personality Matrix</td>
+                                        <td><span class="badge bg-success">Active</span></td>
+                                        <td>208.9 MB</td>
+                                        <td>
+                                            <div class="progress" style="height: 6px;">
+                                                <div class="progress-bar" role="progressbar" style="width: 30%;" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"></div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>L45: Temporal DAO</td>
+                                        <td><span class="badge bg-success">Active</span></td>
+                                        <td>126.3 MB</td>
+                                        <td>
+                                            <div class="progress" style="height: 6px;">
+                                                <div class="progress-bar" role="progressbar" style="width: 18%;" aria-valuenow="18" aria-valuemin="0" aria-valuemax="100"></div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <!-- Agent Status -->
+                            <h6 class="mb-3">Agent Status</h6>
+                            <table class="table table-dark table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Agent</th>
+                                        <th>Type</th>
+                                        <th>Status</th>
+                                        <th>Load</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>FilmBot</td>
+                                        <td>Content</td>
+                                        <td><span class="badge bg-success">Active</span></td>
+                                        <td>
+                                            <div class="progress" style="height: 6px;">
+                                                <div class="progress-bar" role="progressbar" style="width: 15%;" aria-valuenow="15" aria-valuemin="0" aria-valuemax="100"></div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>ScrollAgent</td>
+                                        <td>Market</td>
+                                        <td><span class="badge bg-success">Active</span></td>
+                                        <td>
+                                            <div class="progress" style="height: 6px;">
+                                                <div class="progress-bar" role="progressbar" style="width: 22%;" aria-valuenow="22" aria-valuemin="0" aria-valuemax="100"></div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>BitForce</td>
+                                        <td>Security</td>
+                                        <td><span class="badge bg-success">Active</span></td>
+                                        <td>
+                                            <div class="progress" style="height: 6px;">
+                                                <div class="progress-bar" role="progressbar" style="width: 28%;" aria-valuenow="28" aria-valuemin="0" aria-valuemax="100"></div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>VaultBot</td>
+                                        <td>Assets</td>
+                                        <td><span class="badge bg-success">Active</span></td>
+                                        <td>
+                                            <div class="progress" style="height: 6px;">
+                                                <div class="progress-bar" role="progressbar" style="width: 18%;" aria-valuenow="18" aria-valuemin="0" aria-valuemax="100"></div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>HealerBot</td>
+                                        <td>Health</td>
+                                        <td><span class="badge bg-success">Active</span></td>
+                                        <td>
+                                            <div class="progress" style="height: 6px;">
+                                                <div class="progress-bar" role="progressbar" style="width: 12%;" aria-valuenow="12" aria-valuemin="0" aria-valuemax="100"></div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const terminalScreen = document.getElementById('terminal-screen');
+    const inputField = document.getElementById('terminal-input');
+    
+    // Focus input field on load
+    inputField.focus();
+    
+    // Input handling
+    inputField.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            const command = this.value.trim();
+            processCommand(command);
+            this.value = '';
+        }
+    });
+    
+    function processCommand(command) {
+        // Add command to terminal
+        appendLine(`<span class="prompt">ScrollMind@Scrollchain $</span> <span class="text command">${command}</span>`);
+        
+        // Process commands
+        if (command === 'help') {
+            appendLine('<span class="prompt">System:</span> <span class="text">Available commands:</span>');
+            appendLine('<span class="prompt"></span> <span class="text">- help: Display this help message</span>');
+            appendLine('<span class="prompt"></span> <span class="text">- status: Show system status</span>');
+            appendLine('<span class="prompt"></span> <span class="text">- agents: List all agents</span>');
+            appendLine('<span class="prompt"></span> <span class="text">- deploy [type]: Deploy a service</span>');
+            appendLine('<span class="prompt"></span> <span class="text">- mint [name]: Mint an NFT or token</span>');
+            appendLine('<span class="prompt"></span> <span class="text">- simulate [days]: Run economic simulation</span>');
+            appendLine('<span class="prompt"></span> <span class="text">- clear: Clear terminal screen</span>');
+        }
+        else if (command === 'status') {
+            appendLine('<span class="prompt">System:</span> <span class="text">ScrollChain Layers Status:</span>');
+            appendLine('<span class="prompt"></span> <span class="text">- Layer 41 (Self-Healing Network): <span class="status-active">Active</span></span>');
+            appendLine('<span class="prompt"></span> <span class="text">- Layer 42 (Monetization DNA): <span class="status-active">Active</span></span>');
+            appendLine('<span class="prompt"></span> <span class="text">- Layer 43 (Economic Grid): <span class="status-active">Active</span></span>');
+            appendLine('<span class="prompt"></span> <span class="text">- Layer 44 (Personality Matrix): <span class="status-active">Active</span></span>');
+            appendLine('<span class="prompt"></span> <span class="text">- Layer 45 (Temporal DAO): <span class="status-active">Active</span></span>');
+            appendLine('<span class="prompt"></span> <span class="text">All systems operational.</span>');
+        }
+        else if (command === 'agents') {
+            appendLine('<span class="prompt">System:</span> <span class="text">Active Agents:</span>');
+            appendLine('<span class="prompt"></span> <span class="text">- FilmBot (Content): <span class="status-active">Active</span></span>');
+            appendLine('<span class="prompt"></span> <span class="text">- ScrollAgent (Market): <span class="status-active">Active</span></span>');
+            appendLine('<span class="prompt"></span> <span class="text">- BitForce (Security): <span class="status-active">Active</span></span>');
+            appendLine('<span class="prompt"></span> <span class="text">- VaultBot (Assets): <span class="status-active">Active</span></span>');
+            appendLine('<span class="prompt"></span> <span class="text">- HealerBot (Health): <span class="status-active">Active</span></span>');
+        }
+        else if (command === 'clear') {
+            terminalScreen.innerHTML = '';
+        }
+        else if (command.startsWith('deploy')) {
+            const parts = command.split(' ');
+            const deployType = parts.length > 1 ? parts[1] : 'standard';
+            appendLine(`<span class="prompt">System:</span> <span class="text">Deploying ${deployType} service...</span>`);
+            
+            // Simulate progress
+            setTimeout(() => {
+                appendLine('<span class="prompt"></span> <span class="text">Initializing deployment environment...</span>');
+            }, 500);
+            
+            setTimeout(() => {
+                appendLine('<span class="prompt"></span> <span class="text">Setting up service configuration...</span>');
+            }, 1000);
+            
+            setTimeout(() => {
+                appendLine('<span class="prompt"></span> <span class="text">Allocating resources...</span>');
+            }, 1500);
+            
+            setTimeout(() => {
+                appendLine(`<span class="prompt"></span> <span class="text">Deployment complete: ${deployType}-service-${Math.floor(Math.random() * 1000)}</span>`);
+            }, 2000);
+        }
+        else if (command.startsWith('mint')) {
+            const parts = command.split(' ');
+            const assetName = parts.length > 1 ? parts[1] : 'Asset' + Math.floor(Math.random() * 1000);
+            appendLine(`<span class="prompt">System:</span> <span class="text">Minting ${assetName}...</span>`);
+            
+            // Simulate progress
+            setTimeout(() => {
+                appendLine('<span class="prompt"></span> <span class="text">Generating asset metadata...</span>');
+            }, 500);
+            
+            setTimeout(() => {
+                appendLine('<span class="prompt"></span> <span class="text">Embedding monetization DNA...</span>');
+            }, 1000);
+            
+            setTimeout(() => {
+                appendLine('<span class="prompt"></span> <span class="text">Registering asset in vault...</span>');
+            }, 1500);
+            
+            setTimeout(() => {
+                appendLine(`<span class="prompt"></span> <span class="text">Asset minted successfully: ${assetName}-${Math.floor(Math.random() * 10000)}</span>`);
+            }, 2000);
+        }
+        else if (command.startsWith('simulate')) {
+            const parts = command.split(' ');
+            const days = parts.length > 1 && !isNaN(parts[1]) ? parseInt(parts[1]) : 30;
+            appendLine(`<span class="prompt">System:</span> <span class="text">Running economic simulation for ${days} days...</span>`);
+            
+            // Simulate progress
+            setTimeout(() => {
+                appendLine('<span class="prompt"></span> <span class="text">Initializing market conditions...</span>');
+            }, 500);
+            
+            setTimeout(() => {
+                appendLine('<span class="prompt"></span> <span class="text">Calculating token movements...</span>');
+            }, 1000);
+            
+            setTimeout(() => {
+                appendLine('<span class="prompt"></span> <span class="text">Simulating yield generation...</span>');
+            }, 1500);
+            
+            setTimeout(() => {
+                const changePercent = (Math.random() * 20 - 5).toFixed(2);
+                appendLine(`<span class="prompt"></span> <span class="text">Simulation complete: Market ${changePercent > 0 ? 'up' : 'down'} ${Math.abs(changePercent)}% over ${days} days</span>`);
+            }, 2000);
+        }
+        else {
+            appendLine(`<span class="prompt">System:</span> <span class="text error">Command not recognized: ${command}</span>`);
+            appendLine('<span class="prompt"></span> <span class="text">Type \'help\' for available commands.</span>');
+        }
+        
+        // Scroll to bottom
+        terminalScreen.scrollTop = terminalScreen.scrollHeight;
+    }
+    
+    function appendLine(html) {
+        const line = document.createElement('div');
+        line.className = 'line';
+        line.innerHTML = html;
+        terminalScreen.appendChild(line);
+    }
+    
+    // Update the quantum time counter
+    function updateQuantumTime() {
+        const quantumTimeElement = document.querySelector('.quantum-time');
+        if (quantumTimeElement) {
+            let baseValue = parseFloat(quantumTimeElement.innerText);
+            if (isNaN(baseValue)) baseValue = 73468.0;
+            
+            baseValue += Math.random() * 0.01;
+            quantumTimeElement.innerHTML = baseValue.toFixed(4) + ' <small>QT</small>';
+        }
+    }
+    
+    // Update quantum time every 3 seconds
+    setInterval(updateQuantumTime, 3000);
+});
+</script>
+{% endblock %}
+
+{% block styles %}
+<style>
+.terminal-container {
+    padding: 20px 0;
+}
+
+.terminal-screen {
+    background-color: #0a0e14;
+    border-radius: 6px;
+    padding: 15px;
+    font-family: monospace;
+    height: 400px;
+    overflow-y: auto;
+    color: #a9b7c6;
+}
+
+.terminal-screen .line {
+    margin-bottom: 5px;
+    display: flex;
+}
+
+.terminal-screen .prompt {
+    color: #61dafb;
+    margin-right: 8px;
+    white-space: nowrap;
+}
+
+.terminal-screen .text {
+    word-break: break-word;
+}
+
+.terminal-screen .text.command {
+    color: #fff;
+}
+
+.terminal-screen .text.error {
+    color: #ff5252;
+}
+
+.status-active {
+    color: #4caf50;
+}
+
+.status-inactive {
+    color: #9e9e9e;
+}
+
+.status-error {
+    color: #f44336;
+}
+
+.terminal-input {
+    background-color: #0a0e14;
+    color: #fff;
+    border: none;
+    font-family: monospace;
+}
+
+.terminal-prompt {
+    background-color: #0a0e14;
+    color: #61dafb;
+    border: none;
+    font-family: monospace;
+}
+
+.table-dark {
+    background-color: transparent;
+}
+
+.progress {
+    background-color: #1e2433;
+}
+
+.progress-bar {
+    background-color: #61dafb;
+}
+</style>
+{% endblock %}

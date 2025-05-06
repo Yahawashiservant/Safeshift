@@ -582,13 +582,17 @@ class TemporalDAOService:
                 token_price = max(0.01, token_price * (1 + daily_growth))
                 
                 # Record daily data
+                days_since_event = None
+                if event_triggered and event_day is not None and day > event_day:
+                    days_since_event = day - event_day
+                
                 day_data = {
                     "day": day,
                     "date": current_date.isoformat(),
                     "token_price": token_price,
                     "daily_growth": daily_growth,
                     "prophecy_event": prophecy_effect,
-                    "days_since_event": day - event_day if event_triggered and day > event_day else None
+                    "days_since_event": days_since_event
                 }
                 
                 daily_data.append(day_data)

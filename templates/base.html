@@ -3,105 +3,217 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% if title %}{{ title }} - {% endif %}ScrollChain Command Center</title>
-    <!-- Bootstrap CDN -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Font Awesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <title>{{ title|default('ScrollChain Command Center') }}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #0f1319;
+            --bg-darker: #0a0e14;
+            --bg-card: #161d29;
+            --text-light: #e1e6ee;
+            --text-muted: #8e9299;
+            --primary: #61dafb;
+            --secondary: #bb5dff;
+            --accent: #2979ff;
+        }
+        
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+        
+        .navbar {
+            background-color: var(--bg-darker);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--primary) !important;
+        }
+        
+        .nav-link {
+            color: var(--text-light) !important;
+        }
+        
+        .nav-link:hover, .nav-link:focus {
+            color: var(--primary) !important;
+        }
+        
+        .nav-link.active {
+            color: var(--primary) !important;
+            font-weight: 500;
+        }
+        
+        .dark-card {
+            background-color: var(--bg-card);
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card-header {
+            background-color: rgba(0, 0, 0, 0.15);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .card-title {
+            margin-bottom: 0;
+            color: var(--primary);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: var(--bg-darker);
+        }
+        
+        .btn-primary:hover, .btn-primary:focus {
+            background-color: var(--primary);
+            filter: brightness(1.1);
+            border-color: var(--primary);
+        }
+        
+        .btn-outline-primary {
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .btn-outline-primary:hover {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: var(--bg-darker);
+        }
+        
+        .scrollchain-footer {
+            margin-top: 4rem;
+            padding: 2rem 0;
+            background-color: var(--bg-darker);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        /* Table styling */
+        .table {
+            color: var(--text-light);
+        }
+        
+        .table-dark {
+            background-color: var(--bg-card);
+        }
+        
+        .table-dark th {
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .table-dark td {
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        /* Form controls */
+        .form-control {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+        }
+        
+        .form-control:focus {
+            background-color: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.25rem rgba(97, 218, 251, 0.25);
+            color: var(--text-light);
+        }
+        
+        /* Custom page-specific styles */
+        {% block styles %}{% endblock %}
+    </style>
 </head>
 <body>
-    <div class="container-fluid">
-        <div class="row">
-            <!-- Sidebar Navigation -->
-            <div class="col-md-2 sidebar">
-                <div class="logo-container">
-                    <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="ScrollChain Logo" class="logo">
-                    <h4 class="text-center mt-2">ScrollChain</h4>
-                </div>
-                
-                <nav class="mt-4">
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">
-                                <i class="fas fa-tachometer-alt"></i> Command Center
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'view_agents' %}active{% endif %}" href="{{ url_for('view_agents') }}">
-                                <i class="fas fa-robot"></i> Agents
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'view_logs' %}active{% endif %}" href="{{ url_for('view_logs') }}">
-                                <i class="fas fa-clipboard-list"></i> Logs
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'view_deployment' %}active{% endif %}" href="{{ url_for('view_deployment') }}">
-                                <i class="fas fa-rocket"></i> Deployment
-                            </a>
-                        </li>
-                    </ul>
-                </nav>
-                
-                <div class="system-info mt-5 pt-3">
-                    <h6>SYSTEM STATUS</h6>
-                    <div class="d-flex justify-content-between small">
-                        <span>Network</span>
-                        <span class="online"><i class="fas fa-circle"></i> Online</span>
-                    </div>
-                    <div class="d-flex justify-content-between small mt-1">
-                        <span>API</span>
-                        <span class="online"><i class="fas fa-circle"></i> Ready</span>
-                    </div>
-                    <div class="d-flex justify-content-between small mt-1">
-                        <span>Vault</span>
-                        <span class="online"><i class="fas fa-circle"></i> Secure</span>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Main Content Area -->
-            <div class="col-md-10 main-content ms-auto">
-                <header class="d-flex justify-content-between align-items-center py-3">
-                    <h2 class="page-title">{% if title %}{{ title }}{% else %}ScrollChain Command Center{% endif %}</h2>
-                    <div class="header-actions">
-                        <span class="quantum-time">73468.4902 <small>QT</small></span>
-                        <button class="btn btn-dark ms-3">
-                            <i class="fas fa-sync-alt"></i> Sync
-                        </button>
-                    </div>
-                </header>
-                
-                {% if error_message %}
-                <div class="alert alert-danger">
-                    {{ error_message }}
-                </div>
-                {% endif %}
-                
-                {% with messages = get_flashed_messages(with_categories=true) %}
-                    {% if messages %}
-                        {% for category, message in messages %}
-                            <div class="alert alert-{{ category }}">
-                                {{ message }}
-                            </div>
-                        {% endfor %}
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-scroll me-2"></i>ScrollChain
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.path == '/' }}" href="/">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if '/agents' in request.path }}" href="/agents">Agents</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if '/logs' in request.path }}" href="/logs">Logs</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if '/deployment' in request.path }}" href="/deployment">Deployment</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if '/scrollmind' in request.path }}" href="/scrollmind">ScrollMind.AI</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/scrollmind/terminal">
+                            <i class="fas fa-terminal me-1"></i>Terminal
+                        </a>
+                    </li>
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user-circle me-1"></i>{{ current_user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" href="/profile">Profile</a></li>
+                            <li><a class="dropdown-item" href="/settings">Settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/login">Login</a>
+                    </li>
                     {% endif %}
-                {% endwith %}
-                
-                {% block content %}{% endblock %}
+                </ul>
             </div>
         </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <div class="container">
+        {% block content %}{% endblock %}
     </div>
     
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- Chart.js for visualizations -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Custom JS -->
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <!-- Footer -->
+    <footer class="scrollchain-footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="text-primary mb-3">ScrollChain Command Center</h5>
+                    <p class="text-muted">Advanced agent management and deployment platform for the ScrollChain ecosystem.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="text-muted">© 2025 ScrollChain</p>
+                    <p class="text-muted">Layer 41-45 Activated</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Page-specific scripts -->
     {% block scripts %}{% endblock %}
 </body>
 </html>

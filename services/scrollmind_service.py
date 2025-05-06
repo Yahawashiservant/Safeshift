@@ -13,6 +13,7 @@ from services.agent_personality_service import agent_personality_service
 from services.self_healing_service import self_healing_service
 from services.economic_grid_service import economic_grid_service
 from services.temporal_dao_service import temporal_dao_service
+from services.monetization_service import monetization_service
 
 logger = logging.getLogger(__name__)
 
@@ -183,7 +184,21 @@ simulate scenarios, and manage the ScrollChain ecosystem."""
         """Get a session by ID"""
         if session_id in self.sessions:
             return self.sessions[session_id]
-        return None
+        
+        # Return a default session structure if not found
+        return {
+            "id": None,
+            "user_id": None,
+            "vertical": None,
+            "created_at": datetime.utcnow().isoformat(),
+            "last_interaction": datetime.utcnow().isoformat(),
+            "conversation_history": [],
+            "context": {
+                "current_vertical": None,
+                "last_command": None,
+                "last_response": None
+            }
+        }
     
     def _detect_vertical(self, query):
         """Detect the vertical from a query"""
@@ -620,10 +635,11 @@ simulate scenarios, and manage the ScrollChain ecosystem."""
         # Determine simulation type
         simulation_type = None
         days = 30  # Default to 30 days
+        token_type = vertical.capitalize() + "Token"  # Default token type
+        prophecy_type = "technological_breakthrough"  # Default prophecy type
         
         if "token" in query_lower or "price" in query_lower:
             simulation_type = "token_growth"
-            token_type = vertical.capitalize() + "Token"
             
         elif "yield" in query_lower or "returns" in query_lower:
             simulation_type = "yield_path"
@@ -640,9 +656,6 @@ simulate scenarios, and manage the ScrollChain ecosystem."""
                 prophecy_type = "regulatory_change"
             elif "partnership" in query_lower or "announcement" in query_lower:
                 prophecy_type = "partnership_announcement"
-            else:
-                # Default prophecy type
-                prophecy_type = "technological_breakthrough"
         
         # Extract days if mentioned
         for word in query_lower.split():
