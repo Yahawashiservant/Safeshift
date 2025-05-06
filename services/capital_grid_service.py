@@ -2,219 +2,371 @@
 ScrollChain Reputation-Backed Autonomous Capital Grid (Layer 45)
 Implements reputation-weighted capital allocation, NFT-gated access, and DAO integration
 """
-
 import os
 import json
 import logging
+import random
 import uuid
-from datetime import datetime
+import math
+from datetime import datetime, timedelta
 
+# Configure logging
+logging.basicConfig(level=logging.DEBUG, 
+                   format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
-
-# Ensure directories exist
-GRID_DIR = os.path.join("grid")
-VAULT_DIR = os.path.join("vaults", "realm-nft")
-FLOW_DIR = os.path.join("grid", "flow")
-NFT_DIR = os.path.join("vaults", "nft")
-REPUTATION_DIR = os.path.join("vaults", "reputation")
-
-os.makedirs(GRID_DIR, exist_ok=True)
-os.makedirs(VAULT_DIR, exist_ok=True)
-os.makedirs(FLOW_DIR, exist_ok=True)
-os.makedirs(NFT_DIR, exist_ok=True)
-os.makedirs(REPUTATION_DIR, exist_ok=True)
-
-# Configuration files
-GRID_CONFIG = os.path.join(GRID_DIR, "grid_config.json")
-REPUTATION_INDEX = os.path.join(REPUTATION_DIR, "reputation_index.json")
-FLOW_CONFIG = os.path.join(FLOW_DIR, "flow_config.json")
-NFT_REGISTRY = os.path.join(VAULT_DIR, "nft_registry.json")
-DAO_WEIGHTS = os.path.join(GRID_DIR, "dao_weights.json")
 
 class CapitalGridService:
     """Layer 45: Reputation-Backed Autonomous Capital Grid Service"""
     
     def __init__(self):
-        self.config = self._load_config()
-        self.reputation_index = self._load_reputation_index()
-        self.flow_config = self._load_flow_config()
-        self.nft_registry = self._load_nft_registry()
-        self.dao_weights = self._load_dao_weights()
+        """Initialize the capital grid service"""
+        self.grid_dir = os.path.join("grid")
+        self.vaults_dir = os.path.join("vaults")
+        self.config = {}
+        self.reputation_index = {}
+        self.flow_config = {}
+        self.nft_registry = {}
+        self.dao_weights = {}
         
-        # Import required services (lazy import to avoid circular dependencies)
-        try:
-            from services.monetization_service import monetization_service
-            self.monetization_service = monetization_service
-        except ImportError:
-            logger.warning("Monetization service not available")
-            self.monetization_service = None
+        # Ensure directory structure exists
+        self._ensure_directories()
+        
+        # Load configuration files
+        self._load_config()
+        self._load_reputation_index()
+        self._load_flow_config()
+        self._load_nft_registry()
+        self._load_dao_weights()
+        
+        logger.info("Reputation-Backed Autonomous Capital Grid initialized.")
+    
+    def _ensure_directories(self):
+        """Ensure required directories exist"""
+        os.makedirs(self.grid_dir, exist_ok=True)
+        os.makedirs(self.vaults_dir, exist_ok=True)
+        os.makedirs(os.path.join(self.vaults_dir, "dao"), exist_ok=True)
+        os.makedirs(os.path.join(self.vaults_dir, "proposals"), exist_ok=True)
+        os.makedirs(os.path.join(self.vaults_dir, "realm-nft"), exist_ok=True)
+        
+        # Create subdirectories for each realm
+        for realm in ["realm-solar", "realm-construction", "realm-finance", 
+                     "realm-health", "realm-mint", "realm-core"]:
+            os.makedirs(os.path.join(self.vaults_dir, realm), exist_ok=True)
     
     def _load_config(self):
         """Load grid configuration or create if it doesn't exist"""
-        try:
-            if os.path.exists(GRID_CONFIG):
-                with open(GRID_CONFIG, 'r') as f:
-                    config = json.load(f)
-                logger.info("Loaded capital grid configuration")
-                return config
-        except Exception as e:
-            logger.error(f"Error loading capital grid configuration: {e}")
+        config_file = os.path.join(self.grid_dir, "config.json")
         
-        # Create default configuration
-        config = {
+        if os.path.exists(config_file):
+            try:
+                with open(config_file, 'r') as f:
+                    self.config = json.load(f)
+                logger.info("Loaded capital grid configuration")
+            except Exception as e:
+                logger.error(f"Error loading capital grid configuration: {str(e)}")
+                self._create_default_config()
+        else:
+            self._create_default_config()
+    
+    def _create_default_config(self):
+        """Create default grid configuration"""
+        self.config = {
             "version": "1.0",
             "created_at": datetime.utcnow().isoformat(),
             "updated_at": datetime.utcnow().isoformat(),
-            "grid_settings": {
-                "default_reputation_threshold": 50,  # 0-100 scale
-                "capital_multiplier": 2.5,  # multiplier based on reputation
-                "nft_gate_required": True,  # require NFT for access
-                "auto_mint": True,  # auto-mint NFTs for qualified vaults
-                "dao_integration": True  # enable DAO voting and weights
-            },
-            "reputation_factors": {
-                "vault_activity": 0.3,  # 30% weight
-                "wallet_actions": 0.2,  # 20% weight
-                "token_behaviors": 0.2,  # 20% weight
-                "dao_participation": 0.15,  # 15% weight
-                "time_factor": 0.15  # 15% weight
+            "reputation_weights": {
+                "transaction_history": 0.25,
+                "nft_holdings": 0.20,
+                "dao_participation": 0.30,
+                "community_contribution": 0.15,
+                "age_of_account": 0.10
             },
             "nft_tiers": {
                 "pioneer": {
-                    "min_reputation": 80,
-                    "capital_multiplier": 3.0,
-                    "access_level": "full"
+                    "weight": 1.5,
+                    "access_level": "full",
+                    "yield_multiplier": 1.5
                 },
                 "contributor": {
-                    "min_reputation": 60,
-                    "capital_multiplier": 2.0,
-                    "access_level": "standard"
+                    "weight": 1.25,
+                    "access_level": "high",
+                    "yield_multiplier": 1.25
                 },
                 "member": {
-                    "min_reputation": 40,
-                    "capital_multiplier": 1.5,
-                    "access_level": "basic"
+                    "weight": 1.0,
+                    "access_level": "standard",
+                    "yield_multiplier": 1.0
                 },
                 "observer": {
-                    "min_reputation": 20,
-                    "capital_multiplier": 1.0,
-                    "access_level": "limited"
+                    "weight": 0.75,
+                    "access_level": "limited",
+                    "yield_multiplier": 0.75
+                },
+                "none": {
+                    "weight": 0.5,
+                    "access_level": "basic",
+                    "yield_multiplier": 0.5
                 }
             },
-            "capital_channels": {
-                "vault_lending": True,
-                "nft_backed_loans": True,
-                "dao_approved_capital": True,
-                "automated_liquidity": True
+            "capital_thresholds": {
+                "tier_1": 10000,
+                "tier_2": 50000,
+                "tier_3": 100000,
+                "tier_4": 500000,
+                "tier_5": 1000000
+            },
+            "flow_settings": {
+                "min_reputation_score": 20,
+                "min_flow_amount": 100,
+                "max_flow_amount": 1000000,
+                "approval_threshold": 0.6,
+                "emergency_threshold": 0.8
             }
         }
         
-        # Save configuration
+        # Save config
+        config_file = os.path.join(self.grid_dir, "config.json")
         try:
-            with open(GRID_CONFIG, 'w') as f:
-                json.dump(config, f, indent=2)
-            logger.info("Created new capital grid configuration")
+            with open(config_file, 'w') as f:
+                json.dump(self.config, f, indent=2)
+            logger.info("Created default capital grid configuration")
         except Exception as e:
-            logger.error(f"Error creating capital grid configuration: {e}")
-        
-        return config
+            logger.error(f"Error saving default configuration: {str(e)}")
     
     def _load_reputation_index(self):
         """Load reputation index or create if it doesn't exist"""
-        try:
-            if os.path.exists(REPUTATION_INDEX):
-                with open(REPUTATION_INDEX, 'r') as f:
-                    reputation_index = json.load(f)
-                logger.info("Loaded reputation index")
-                return reputation_index
-        except Exception as e:
-            logger.error(f"Error loading reputation index: {e}")
+        reputation_file = os.path.join(self.grid_dir, "reputation_index.json")
         
-        # Create default reputation index
-        reputation_index = {
+        if os.path.exists(reputation_file):
+            try:
+                with open(reputation_file, 'r') as f:
+                    self.reputation_index = json.load(f)
+                logger.info(f"Loaded reputation index with {len(self.reputation_index.get('entities', {}))} entities")
+            except Exception as e:
+                logger.error(f"Error loading reputation index: {str(e)}")
+                self._create_default_reputation_index()
+        else:
+            self._create_default_reputation_index()
+    
+    def _create_default_reputation_index(self):
+        """Create default reputation index"""
+        self.reputation_index = {
             "version": "1.0",
             "created_at": datetime.utcnow().isoformat(),
             "updated_at": datetime.utcnow().isoformat(),
-            "entities": {}
+            "entities": {
+                "entity1": {
+                    "name": "Solar Innovations Corp",
+                    "type": "corporate",
+                    "created_at": datetime.utcnow().isoformat(),
+                    "reputation_score": 85,
+                    "nft_tier": "pioneer",
+                    "realm_access": ["realm-solar", "realm-construction", "realm-core"],
+                    "voting_weight": 1.5,
+                    "components": {
+                        "transaction_history": 90,
+                        "nft_holdings": 85,
+                        "dao_participation": 80,
+                        "community_contribution": 85,
+                        "age_of_account": 90
+                    }
+                },
+                "entity2": {
+                    "name": "GreenBuild Partners",
+                    "type": "partner",
+                    "created_at": datetime.utcnow().isoformat(),
+                    "reputation_score": 75,
+                    "nft_tier": "contributor",
+                    "realm_access": ["realm-construction", "realm-solar"],
+                    "voting_weight": 1.25,
+                    "components": {
+                        "transaction_history": 70,
+                        "nft_holdings": 75,
+                        "dao_participation": 80,
+                        "community_contribution": 70,
+                        "age_of_account": 75
+                    }
+                },
+                "entity3": {
+                    "name": "HealthTech Solutions",
+                    "type": "corporate",
+                    "created_at": datetime.utcnow().isoformat(),
+                    "reputation_score": 65,
+                    "nft_tier": "member",
+                    "realm_access": ["realm-health", "realm-core"],
+                    "voting_weight": 1.0,
+                    "components": {
+                        "transaction_history": 60,
+                        "nft_holdings": 65,
+                        "dao_participation": 70,
+                        "community_contribution": 65,
+                        "age_of_account": 60
+                    }
+                },
+                "entity4": {
+                    "name": "Finance Innovations",
+                    "type": "partner",
+                    "created_at": datetime.utcnow().isoformat(),
+                    "reputation_score": 55,
+                    "nft_tier": "member",
+                    "realm_access": ["realm-finance", "realm-core"],
+                    "voting_weight": 1.0,
+                    "components": {
+                        "transaction_history": 60,
+                        "nft_holdings": 50,
+                        "dao_participation": 60,
+                        "community_contribution": 45,
+                        "age_of_account": 65
+                    }
+                },
+                "entity5": {
+                    "name": "NFT Creators Guild",
+                    "type": "community",
+                    "created_at": datetime.utcnow().isoformat(),
+                    "reputation_score": 60,
+                    "nft_tier": "contributor",
+                    "realm_access": ["realm-mint", "realm-core"],
+                    "voting_weight": 1.25,
+                    "components": {
+                        "transaction_history": 55,
+                        "nft_holdings": 95,
+                        "dao_participation": 60,
+                        "community_contribution": 80,
+                        "age_of_account": 45
+                    }
+                }
+            }
         }
         
         # Save reputation index
+        reputation_file = os.path.join(self.grid_dir, "reputation_index.json")
         try:
-            with open(REPUTATION_INDEX, 'w') as f:
-                json.dump(reputation_index, f, indent=2)
-            logger.info("Created new reputation index")
+            with open(reputation_file, 'w') as f:
+                json.dump(self.reputation_index, f, indent=2)
+            logger.info("Created default reputation index")
         except Exception as e:
-            logger.error(f"Error creating reputation index: {e}")
-        
-        return reputation_index
+            logger.error(f"Error saving default reputation index: {str(e)}")
     
     def _load_flow_config(self):
         """Load flow configuration or create if it doesn't exist"""
-        try:
-            if os.path.exists(FLOW_CONFIG):
-                with open(FLOW_CONFIG, 'r') as f:
-                    flow_config = json.load(f)
-                logger.info("Loaded flow configuration")
-                return flow_config
-        except Exception as e:
-            logger.error(f"Error loading flow configuration: {e}")
+        flow_file = os.path.join(self.grid_dir, "flow_config.json")
         
-        # Create default flow configuration
-        flow_config = {
+        if os.path.exists(flow_file):
+            try:
+                with open(flow_file, 'r') as f:
+                    self.flow_config = json.load(f)
+                logger.info(f"Loaded flow configuration with {len(self.flow_config.get('flows', {}))} flows")
+            except Exception as e:
+                logger.error(f"Error loading flow configuration: {str(e)}")
+                self._create_default_flow_config()
+        else:
+            self._create_default_flow_config()
+    
+    def _create_default_flow_config(self):
+        """Create default flow configuration"""
+        self.flow_config = {
             "version": "1.0",
             "created_at": datetime.utcnow().isoformat(),
             "updated_at": datetime.utcnow().isoformat(),
-            "flows": {
-                "vault_to_vault": {
-                    "enabled": True,
-                    "fee": 0.1  # 0.1%
+            "flows": {},
+            "templates": {
+                "standard": {
+                    "approval_threshold": 0.6,
+                    "execution_delay": 24,  # hours
+                    "minimum_votes": 3,
+                    "vote_duration": 72     # hours
                 },
-                "nft_backed": {
-                    "enabled": True,
-                    "collateral_ratio": 1.5,
-                    "max_loan_duration_days": 30
+                "expedited": {
+                    "approval_threshold": 0.75,
+                    "execution_delay": 4,   # hours
+                    "minimum_votes": 2,
+                    "vote_duration": 24     # hours
                 },
-                "reputation_based": {
-                    "enabled": True,
-                    "min_reputation": 70,
-                    "max_capital_percent": 20
-                },
-                "dao_governed": {
-                    "enabled": True,
-                    "approval_threshold": 0.66  # 66% approval required
+                "emergency": {
+                    "approval_threshold": 0.8,
+                    "execution_delay": 1,   # hour
+                    "minimum_votes": 2,
+                    "vote_duration": 12     # hours
                 }
             },
-            "channels": {},
-            "active_flows": []
+            "statistics": {
+                "total_flows": 0,
+                "completed_flows": 0,
+                "pending_flows": 0,
+                "rejected_flows": 0,
+                "total_capital": 0,
+                "average_approval_time": 0
+            }
         }
         
-        # Save flow configuration
+        # Save flow config
+        flow_file = os.path.join(self.grid_dir, "flow_config.json")
         try:
-            with open(FLOW_CONFIG, 'w') as f:
-                json.dump(flow_config, f, indent=2)
-            logger.info("Created new flow configuration")
+            with open(flow_file, 'w') as f:
+                json.dump(self.flow_config, f, indent=2)
+            logger.info("Created default flow configuration")
         except Exception as e:
-            logger.error(f"Error creating flow configuration: {e}")
-        
-        return flow_config
+            logger.error(f"Error saving default flow configuration: {str(e)}")
     
     def _load_nft_registry(self):
         """Load NFT registry or create if it doesn't exist"""
-        try:
-            if os.path.exists(NFT_REGISTRY):
-                with open(NFT_REGISTRY, 'r') as f:
-                    nft_registry = json.load(f)
-                logger.info("Loaded NFT registry")
-                return nft_registry
-        except Exception as e:
-            logger.error(f"Error loading NFT registry: {e}")
+        registry_file = os.path.join(self.vaults_dir, "realm-nft", "nft_registry.json")
         
-        # Create default NFT registry
-        nft_registry = {
+        if os.path.exists(registry_file):
+            try:
+                with open(registry_file, 'r') as f:
+                    self.nft_registry = json.load(f)
+                logger.info(f"Loaded NFT registry with {len(self.nft_registry.get('nfts', {}))} NFTs")
+            except Exception as e:
+                logger.error(f"Error loading NFT registry: {str(e)}")
+                self._create_default_nft_registry()
+        else:
+            self._create_default_nft_registry()
+    
+    def _create_default_nft_registry(self):
+        """Create default NFT registry"""
+        self.nft_registry = {
             "version": "1.0",
             "created_at": datetime.utcnow().isoformat(),
             "updated_at": datetime.utcnow().isoformat(),
-            "nfts": {},
+            "nfts": {
+                "solarvault-token-001": {
+                    "id": "solarvault-token-001",
+                    "name": "SolarVault Token",
+                    "realm": "realm-solar",
+                    "purpose": "Represents verified lead vault",
+                    "cid": "QmSolarNFT123456789",
+                    "created_at": datetime.utcnow().isoformat(),
+                    "metadata_path": "vaults/realm-nft/solarvault_token.json"
+                },
+                "roofingcred-nft-001": {
+                    "id": "roofingcred-nft-001",
+                    "name": "RoofingCred NFT",
+                    "realm": "realm-construction",
+                    "purpose": "Reputation NFT for lead + claim",
+                    "cid": "QmRoof123456789",
+                    "created_at": datetime.utcnow().isoformat(),
+                    "metadata_path": "vaults/realm-nft/roofingcred_nft.json"
+                },
+                "scrollmint-pioneer-001": {
+                    "id": "scrollmint-pioneer-001",
+                    "name": "ScrollMint Pioneer",
+                    "realm": "realm-mint",
+                    "purpose": "Early asset tokenization access",
+                    "cid": "QmMint123456789",
+                    "created_at": datetime.utcnow().isoformat(),
+                    "metadata_path": "vaults/realm-nft/scrollmint_pioneer.json"
+                },
+                "reputationbond-x-001": {
+                    "id": "reputationbond-x-001",
+                    "name": "ReputationBond X",
+                    "realm": "realm-core",
+                    "purpose": "Weighted vault-backed reputation pass",
+                    "cid": "QmRepX123456789",
+                    "created_at": datetime.utcnow().isoformat(),
+                    "metadata_path": "vaults/realm-nft/reputationbond_x.json"
+                }
+            },
             "metadata": {
                 "base_ipfs_uri": "ipfs://Qm",
                 "base_ens_uri": "scrollchain.grid.eth",
@@ -224,921 +376,937 @@ class CapitalGridService:
         }
         
         # Save NFT registry
+        registry_file = os.path.join(self.vaults_dir, "realm-nft", "nft_registry.json")
         try:
-            with open(NFT_REGISTRY, 'w') as f:
-                json.dump(nft_registry, f, indent=2)
-            logger.info("Created new NFT registry")
+            with open(registry_file, 'w') as f:
+                json.dump(self.nft_registry, f, indent=2)
+            logger.info("Created default NFT registry")
         except Exception as e:
-            logger.error(f"Error creating NFT registry: {e}")
-        
-        return nft_registry
+            logger.error(f"Error saving default NFT registry: {str(e)}")
     
     def _load_dao_weights(self):
         """Load DAO weights or create if it doesn't exist"""
-        try:
-            if os.path.exists(DAO_WEIGHTS):
-                with open(DAO_WEIGHTS, 'r') as f:
-                    dao_weights = json.load(f)
-                logger.info("Loaded DAO weights")
-                return dao_weights
-        except Exception as e:
-            logger.error(f"Error loading DAO weights: {e}")
+        weights_file = os.path.join(self.vaults_dir, "dao", "dao_weights.json")
         
-        # Create default DAO weights
-        dao_weights = {
+        if os.path.exists(weights_file):
+            try:
+                with open(weights_file, 'r') as f:
+                    self.dao_weights = json.load(f)
+                logger.info(f"Loaded DAO weights with {len(self.dao_weights.get('entities', {}))} entities")
+            except Exception as e:
+                logger.error(f"Error loading DAO weights: {str(e)}")
+                self._create_default_dao_weights()
+        else:
+            self._create_default_dao_weights()
+    
+    def _create_default_dao_weights(self):
+        """Create default DAO weights"""
+        self.dao_weights = {
             "version": "1.0",
             "created_at": datetime.utcnow().isoformat(),
             "updated_at": datetime.utcnow().isoformat(),
             "weighting_factors": {
-                "reputation_score": 0.4,  # 40% weight
-                "nft_tier": 0.3,  # 30% weight
-                "scrolldao_record": 0.3  # 30% weight
+                "reputation_score": 0.4,
+                "nft_tier": 0.3,
+                "scrolldao_record": 0.3
             },
-            "entities": {},
-            "proposals": {},
+            "entities": {
+                "entity1": {
+                    "reputation_score": 85,
+                    "nft_tier": "pioneer",
+                    "scrolldao_record": {
+                        "proposals_created": 12,
+                        "votes_cast": 47,
+                        "approved_votes": 39,
+                        "rejected_votes": 8,
+                        "participation_rate": 0.89,
+                        "first_activity": "2024-12-01T12:00:00Z",
+                        "last_activity": "2025-05-05T14:30:00Z"
+                    },
+                    "voting_power": 87.5
+                },
+                "entity2": {
+                    "reputation_score": 70,
+                    "nft_tier": "contributor",
+                    "scrolldao_record": {
+                        "proposals_created": 5,
+                        "votes_cast": 31,
+                        "approved_votes": 28,
+                        "rejected_votes": 3,
+                        "participation_rate": 0.75,
+                        "first_activity": "2025-01-05T09:15:00Z",
+                        "last_activity": "2025-05-04T11:20:00Z"
+                    },
+                    "voting_power": 68.5
+                },
+                "entity3": {
+                    "reputation_score": 55,
+                    "nft_tier": "member",
+                    "scrolldao_record": {
+                        "proposals_created": 2,
+                        "votes_cast": 22,
+                        "approved_votes": 17,
+                        "rejected_votes": 5,
+                        "participation_rate": 0.65,
+                        "first_activity": "2025-02-10T16:45:00Z",
+                        "last_activity": "2025-05-01T10:10:00Z"
+                    },
+                    "voting_power": 51.0
+                },
+                "entity4": {
+                    "reputation_score": 40,
+                    "nft_tier": "observer",
+                    "scrolldao_record": {
+                        "proposals_created": 0,
+                        "votes_cast": 15,
+                        "approved_votes": 11,
+                        "rejected_votes": 4,
+                        "participation_rate": 0.50,
+                        "first_activity": "2025-03-03T08:20:00Z",
+                        "last_activity": "2025-04-28T15:35:00Z"
+                    },
+                    "voting_power": 35.0
+                },
+                "entity5": {
+                    "reputation_score": 25,
+                    "nft_tier": "none",
+                    "scrolldao_record": {
+                        "proposals_created": 0,
+                        "votes_cast": 8,
+                        "approved_votes": 6,
+                        "rejected_votes": 2,
+                        "participation_rate": 0.35,
+                        "first_activity": "2025-04-01T14:50:00Z",
+                        "last_activity": "2025-04-25T09:05:00Z"
+                    },
+                    "voting_power": 21.5
+                }
+            },
+            "proposals": {
+                "prop-001": {
+                    "id": "prop-001",
+                    "title": "Solar Vertical Expansion",
+                    "description": "Expand the solar vertical with new lead generation capabilities and advanced AI matching.",
+                    "creator": "entity1",
+                    "created_at": "2025-05-01T10:00:00Z",
+                    "status": "approved",
+                    "votes": {
+                        "entity1": {"vote": "approve", "weight": 87.5, "timestamp": "2025-05-01T10:05:00Z"},
+                        "entity2": {"vote": "approve", "weight": 68.5, "timestamp": "2025-05-01T11:30:00Z"},
+                        "entity3": {"vote": "approve", "weight": 51.0, "timestamp": "2025-05-01T13:45:00Z"},
+                        "entity4": {"vote": "reject", "weight": 35.0, "timestamp": "2025-05-01T14:20:00Z"},
+                        "entity5": {"vote": "approve", "weight": 21.5, "timestamp": "2025-05-01T15:10:00Z"}
+                    },
+                    "total_votes": 263.5,
+                    "approved_votes": 228.5,
+                    "approval_ratio": 0.867
+                }
+            },
             "votes": {}
         }
         
         # Save DAO weights
+        weights_file = os.path.join(self.vaults_dir, "dao", "dao_weights.json")
         try:
-            with open(DAO_WEIGHTS, 'w') as f:
-                json.dump(dao_weights, f, indent=2)
-            logger.info("Created new DAO weights")
+            with open(weights_file, 'w') as f:
+                json.dump(self.dao_weights, f, indent=2)
+            logger.info("Created default DAO weights")
         except Exception as e:
-            logger.error(f"Error creating DAO weights: {e}")
-        
-        return dao_weights
+            logger.error(f"Error saving default DAO weights: {str(e)}")
     
     def _save_config(self):
         """Save grid configuration"""
+        config_file = os.path.join(self.grid_dir, "config.json")
         try:
             self.config["updated_at"] = datetime.utcnow().isoformat()
-            with open(GRID_CONFIG, 'w') as f:
+            with open(config_file, 'w') as f:
                 json.dump(self.config, f, indent=2)
+            logger.debug("Grid configuration saved")
         except Exception as e:
-            logger.error(f"Error saving grid configuration: {e}")
+            logger.error(f"Error saving grid configuration: {str(e)}")
     
     def _save_reputation_index(self):
         """Save reputation index"""
+        reputation_file = os.path.join(self.grid_dir, "reputation_index.json")
         try:
             self.reputation_index["updated_at"] = datetime.utcnow().isoformat()
-            with open(REPUTATION_INDEX, 'w') as f:
+            with open(reputation_file, 'w') as f:
                 json.dump(self.reputation_index, f, indent=2)
+            logger.debug("Reputation index saved")
         except Exception as e:
-            logger.error(f"Error saving reputation index: {e}")
+            logger.error(f"Error saving reputation index: {str(e)}")
     
     def _save_flow_config(self):
         """Save flow configuration"""
+        flow_file = os.path.join(self.grid_dir, "flow_config.json")
         try:
             self.flow_config["updated_at"] = datetime.utcnow().isoformat()
-            with open(FLOW_CONFIG, 'w') as f:
+            with open(flow_file, 'w') as f:
                 json.dump(self.flow_config, f, indent=2)
+            logger.debug("Flow configuration saved")
         except Exception as e:
-            logger.error(f"Error saving flow configuration: {e}")
+            logger.error(f"Error saving flow configuration: {str(e)}")
     
     def _save_nft_registry(self):
         """Save NFT registry"""
+        registry_file = os.path.join(self.vaults_dir, "realm-nft", "nft_registry.json")
         try:
             self.nft_registry["updated_at"] = datetime.utcnow().isoformat()
-            with open(NFT_REGISTRY, 'w') as f:
+            with open(registry_file, 'w') as f:
                 json.dump(self.nft_registry, f, indent=2)
+            logger.debug("NFT registry saved")
         except Exception as e:
-            logger.error(f"Error saving NFT registry: {e}")
+            logger.error(f"Error saving NFT registry: {str(e)}")
     
     def _save_dao_weights(self):
         """Save DAO weights"""
+        weights_file = os.path.join(self.vaults_dir, "dao", "dao_weights.json")
         try:
             self.dao_weights["updated_at"] = datetime.utcnow().isoformat()
-            with open(DAO_WEIGHTS, 'w') as f:
+            with open(weights_file, 'w') as f:
                 json.dump(self.dao_weights, f, indent=2)
+            logger.debug("DAO weights saved")
         except Exception as e:
-            logger.error(f"Error saving DAO weights: {e}")
+            logger.error(f"Error saving DAO weights: {str(e)}")
     
     def calculate_reputation(self, entity_id, activity_data=None):
         """Calculate reputation score for an entity based on various factors"""
-        try:
-            # Get existing reputation data if available
-            entity_reputation = self.reputation_index.get("entities", {}).get(entity_id)
+        if not self.reputation_index or "entities" not in self.reputation_index:
+            logger.error("Reputation index not initialized")
+            return None
+        
+        # Check if entity exists
+        if entity_id not in self.reputation_index["entities"]:
+            logger.warning(f"Entity {entity_id} not found in reputation index")
+            return None
+        
+        entity = self.reputation_index["entities"][entity_id]
+        
+        # If activity data is provided, update the components with new data
+        if activity_data:
+            components = entity.get("components", {})
             
-            # Start with base reputation if exists, otherwise start at 50
-            base_reputation = 50
-            if entity_reputation:
-                base_reputation = entity_reputation.get("current_score", 50)
+            # Update transaction history
+            if "transaction_count" in activity_data:
+                tx_count = activity_data["transaction_count"]
+                # Simple logic: more transactions = higher score (max 100)
+                components["transaction_history"] = min(100, components.get("transaction_history", 50) + (tx_count / 10))
             
-            # If no activity data provided, just return current reputation
-            if not activity_data:
-                return {
-                    "entity_id": entity_id,
-                    "reputation_score": base_reputation,
-                    "last_updated": datetime.utcnow().isoformat()
-                }
+            # Update NFT holdings
+            if "nft_holdings" in activity_data:
+                nft_count = activity_data["nft_holdings"]
+                # Simple logic: more NFTs = higher score (max 100)
+                components["nft_holdings"] = min(100, 50 + (nft_count * 10))
             
-            # Calculate reputation factors
-            reputation_factors = self.config.get("reputation_factors", {})
+            # Update DAO participation
+            if "dao_votes" in activity_data:
+                vote_count = activity_data["dao_votes"]
+                # Simple logic: more votes = higher score (max 100)
+                components["dao_participation"] = min(100, components.get("dao_participation", 50) + (vote_count * 5))
             
-            # Vault activity factor (0-100)
-            vault_activity = activity_data.get("vault_activity", 0) * reputation_factors.get("vault_activity", 0.3)
+            # Update community contribution
+            if "contributions" in activity_data:
+                contribution_count = activity_data["contributions"]
+                # Simple logic: more contributions = higher score (max 100)
+                components["community_contribution"] = min(100, components.get("community_contribution", 50) + (contribution_count * 8))
             
-            # Wallet actions factor (0-100)
-            wallet_actions = activity_data.get("wallet_actions", 0) * reputation_factors.get("wallet_actions", 0.2)
+            # Update age of account if days_active is provided
+            if "days_active" in activity_data:
+                days_active = activity_data["days_active"]
+                # Simple logic: older account = higher score (max 100)
+                # 1 year (365 days) or more = 100 points
+                components["age_of_account"] = min(100, (days_active / 365) * 100)
             
-            # Token behaviors factor (0-100)
-            token_behaviors = activity_data.get("token_behaviors", 0) * reputation_factors.get("token_behaviors", 0.2)
+            # Save updated components
+            entity["components"] = components
+        
+        # Calculate weighted score based on components and weights
+        weights = self.config.get("reputation_weights", {})
+        components = entity.get("components", {})
+        
+        weighted_score = 0
+        total_weight = 0
+        
+        for factor, weight in weights.items():
+            if factor in components:
+                weighted_score += components[factor] * weight
+                total_weight += weight
+        
+        # Normalize score if weights don't sum to 1
+        if total_weight > 0 and total_weight != 1:
+            weighted_score = weighted_score / total_weight
+        
+        # Round to nearest integer
+        reputation_score = round(weighted_score)
+        
+        # Update entity reputation score
+        entity["reputation_score"] = reputation_score
+        
+        # Determine NFT tier based on reputation score
+        nft_tiers = self.config.get("nft_tiers", {})
+        current_tier = entity.get("nft_tier", "none")
+        
+        # Simple tier assignment based on reputation score
+        if reputation_score >= 80:
+            new_tier = "pioneer"
+        elif reputation_score >= 70:
+            new_tier = "contributor"
+        elif reputation_score >= 50:
+            new_tier = "member"
+        elif reputation_score >= 30:
+            new_tier = "observer"
+        else:
+            new_tier = "none"
+        
+        # Only update if tier has changed
+        if new_tier != current_tier:
+            entity["nft_tier"] = new_tier
             
-            # DAO participation factor (0-100)
-            dao_participation = activity_data.get("dao_participation", 0) * reputation_factors.get("dao_participation", 0.15)
-            
-            # Time factor - longer history gets higher score (0-100)
-            time_factor = activity_data.get("time_factor", 0) * reputation_factors.get("time_factor", 0.15)
-            
-            # Calculate weighted reputation score
-            reputation_score = vault_activity + wallet_actions + token_behaviors + dao_participation + time_factor
-            
-            # Ensure score is within 0-100 range
-            reputation_score = max(0, min(100, reputation_score))
-            
-            # Update reputation index
-            if "entities" not in self.reputation_index:
-                self.reputation_index["entities"] = {}
-            
-            self.reputation_index["entities"][entity_id] = {
-                "current_score": reputation_score,
-                "previous_score": base_reputation,
-                "history": entity_reputation.get("history", []) + [
-                    {
-                        "timestamp": datetime.utcnow().isoformat(),
-                        "score": reputation_score,
-                        "factors": {
-                            "vault_activity": vault_activity,
-                            "wallet_actions": wallet_actions,
-                            "token_behaviors": token_behaviors,
-                            "dao_participation": dao_participation,
-                            "time_factor": time_factor
-                        }
-                    }
-                ] if entity_reputation else [
-                    {
-                        "timestamp": datetime.utcnow().isoformat(),
-                        "score": reputation_score,
-                        "factors": {
-                            "vault_activity": vault_activity,
-                            "wallet_actions": wallet_actions,
-                            "token_behaviors": token_behaviors,
-                            "dao_participation": dao_participation,
-                            "time_factor": time_factor
-                        }
-                    }
-                ],
-                "last_updated": datetime.utcnow().isoformat()
-            }
-            
-            # Save updated reputation index
-            self._save_reputation_index()
-            
-            return {
-                "entity_id": entity_id,
-                "reputation_score": reputation_score,
-                "factors": {
-                    "vault_activity": vault_activity,
-                    "wallet_actions": wallet_actions,
-                    "token_behaviors": token_behaviors,
-                    "dao_participation": dao_participation,
-                    "time_factor": time_factor
-                },
-                "change": reputation_score - base_reputation,
-                "last_updated": datetime.utcnow().isoformat()
-            }
-            
-        except Exception as e:
-            logger.error(f"Error calculating reputation: {e}")
-            return {
-                "entity_id": entity_id,
-                "error": str(e),
-                "reputation_score": 0
-            }
+            # Calculate new voting weight based on NFT tier
+            if new_tier in nft_tiers:
+                entity["voting_weight"] = nft_tiers[new_tier].get("weight", 1.0)
+        
+        # Save updated reputation index
+        self._save_reputation_index()
+        
+        return reputation_score
     
     def get_reputation(self, entity_id):
         """Get current reputation for an entity"""
-        try:
-            entity_reputation = self.reputation_index.get("entities", {}).get(entity_id)
-            
-            if not entity_reputation:
-                return {
-                    "entity_id": entity_id,
-                    "reputation_score": 0,
-                    "status": "not_found"
-                }
-            
-            # Determine NFT tier based on reputation score
-            nft_tier = "none"
-            nft_tiers = self.config.get("nft_tiers", {})
-            score = entity_reputation.get("current_score", 0)
-            
-            for tier, tier_data in nft_tiers.items():
-                if score >= tier_data.get("min_reputation", 0):
-                    nft_tier = tier
-                    break
-            
-            return {
-                "entity_id": entity_id,
-                "reputation_score": entity_reputation.get("current_score", 0),
-                "last_updated": entity_reputation.get("last_updated"),
-                "nft_tier": nft_tier,
-                "capital_multiplier": nft_tiers.get(nft_tier, {}).get("capital_multiplier", 1.0),
-                "access_level": nft_tiers.get(nft_tier, {}).get("access_level", "limited"),
-                "history_count": len(entity_reputation.get("history", [])),
-                "status": "found"
-            }
-            
-        except Exception as e:
-            logger.error(f"Error getting reputation: {e}")
-            return {
-                "entity_id": entity_id,
-                "error": str(e),
-                "reputation_score": 0,
-                "status": "error"
-            }
+        if not self.reputation_index or "entities" not in self.reputation_index:
+            logger.error("Reputation index not initialized")
+            return None
+        
+        # Check if entity exists
+        if entity_id not in self.reputation_index["entities"]:
+            logger.warning(f"Entity {entity_id} not found in reputation index")
+            return None
+        
+        entity = self.reputation_index["entities"][entity_id]
+        
+        return {
+            "entity_id": entity_id,
+            "name": entity.get("name", "Unknown"),
+            "type": entity.get("type", "Unknown"),
+            "reputation_score": entity.get("reputation_score", 0),
+            "nft_tier": entity.get("nft_tier", "none"),
+            "voting_weight": entity.get("voting_weight", 1.0),
+            "components": entity.get("components", {}),
+            "realm_access": entity.get("realm_access", [])
+        }
     
     def create_nft(self, name, realm, purpose, attributes=None, cid=None):
         """Create a new reputation-backed NFT"""
+        if attributes is None:
+            attributes = {}
+        
+        now = datetime.utcnow().isoformat()
+        nft_id = f"{name.lower().replace(' ', '-')}-{uuid.uuid4().hex[:8]}"
+        
+        # Generate CID if not provided
+        if not cid:
+            cid = f"Qm{uuid.uuid4().hex[:44]}"
+        
+        # Create NFT entry
+        nft = {
+            "id": nft_id,
+            "name": name,
+            "realm": realm,
+            "purpose": purpose,
+            "cid": cid,
+            "created_at": now,
+            "metadata_path": f"vaults/realm-nft/{nft_id.lower()}.json"
+        }
+        
+        # Add custom attributes
+        for key, value in attributes.items():
+            nft[key] = value
+        
+        # Add to NFT registry
+        if "nfts" not in self.nft_registry:
+            self.nft_registry["nfts"] = {}
+        
+        self.nft_registry["nfts"][nft_id] = nft
+        self.nft_registry["updated_at"] = now
+        
+        # Save NFT registry
+        self._save_nft_registry()
+        
+        # Create NFT metadata file
+        metadata_file = os.path.join(self.vaults_dir, "realm-nft", f"{nft_id.lower()}.json")
+        
+        # Generate extended metadata
+        nft_metadata = {
+            "id": nft_id,
+            "name": name,
+            "realm": realm,
+            "purpose": purpose,
+            "description": attributes.get("description", f"{name} - {purpose}"),
+            "created_at": now,
+            "cid": cid,
+            "image": attributes.get("image", ""),
+            "attributes": attributes,
+            "ipfs_uri": f"ipfs://{cid}",
+            "ens_uri": f"{self.nft_registry.get('metadata', {}).get('base_ens_uri', 'scrollchain.eth')}/{realm}/{nft_id}",
+            "token_standard": self.nft_registry.get("metadata", {}).get("token_standard", "ERC-721"),
+            "collection_name": self.nft_registry.get("metadata", {}).get("collection_name", "ScrollChain NFTs")
+        }
+        
         try:
-            # Generate NFT ID
-            nft_id = str(uuid.uuid4())
-            
-            # Generate CID if not provided
-            if not cid:
-                cid = f"QmNFT{nft_id[:8]}"
-            
-            # Create NFT metadata
-            nft_metadata = {
-                "id": nft_id,
-                "name": name,
-                "realm": realm,
-                "purpose": purpose,
-                "attributes": attributes or {},
-                "cid": cid,
-                "created_at": datetime.utcnow().isoformat(),
-                "type": "reputation_nft"
-            }
-            
-            # Save to NFT registry
-            if "nfts" not in self.nft_registry:
-                self.nft_registry["nfts"] = {}
-            
-            self.nft_registry["nfts"][nft_id] = nft_metadata
-            self._save_nft_registry()
-            
-            # Save NFT JSON file
-            nft_file_path = os.path.join(VAULT_DIR, f"{nft_id}.json")
-            
-            # Add more metadata for the file
-            full_metadata = {
-                **nft_metadata,
-                "ipfs_uri": f"ipfs://{cid}",
-                "ens_uri": f"{self.nft_registry['metadata']['base_ens_uri']}/reputation/{nft_id}",
-                "token_standard": self.nft_registry["metadata"]["token_standard"],
-                "collection_name": self.nft_registry["metadata"]["collection_name"]
-            }
-            
-            # Save NFT metadata to file
-            with open(nft_file_path, 'w') as f:
-                json.dump(full_metadata, f, indent=2)
-            
-            # Create tokenized version if monetization service is available
-            if self.monetization_service:
-                try:
-                    monetization_result = self.monetization_service.create_nft_metadata(
-                        name=name,
-                        asset_type="reputation_token",
-                        description=purpose,
-                        creator="ScrollChain",
-                        attributes={
-                            "realm": realm,
-                            "cid": cid,
-                            "nft_id": nft_id,
-                            **attributes if attributes else {}
-                        }
-                    )
-                    
-                    # Link monetization metadata to NFT
-                    if "error" not in monetization_result:
-                        self.nft_registry["nfts"][nft_id]["monetization_id"] = monetization_result["id"]
-                        self.nft_registry["nfts"][nft_id]["monetization_path"] = monetization_result["metadata_path"]
-                        self._save_nft_registry()
-                except Exception as e:
-                    logger.error(f"Error creating monetization metadata: {e}")
-            
-            return {
-                "nft_id": nft_id,
-                "name": name,
-                "realm": realm,
-                "cid": cid,
-                "status": "created",
-                "file_path": nft_file_path,
-                "ipfs_uri": full_metadata["ipfs_uri"],
-                "ens_uri": full_metadata["ens_uri"]
-            }
-            
+            with open(metadata_file, 'w') as f:
+                json.dump(nft_metadata, f, indent=2)
+            logger.info(f"Created NFT: {nft_id}")
         except Exception as e:
-            logger.error(f"Error creating NFT: {e}")
-            return {
-                "error": str(e),
-                "status": "error"
-            }
+            logger.error(f"Error saving NFT metadata: {str(e)}")
+        
+        return nft
     
     def setup_capital_flow(self, source_id, target_id, amount, flow_type, metadata=None):
         """Set up a capital flow between entities based on reputation"""
-        try:
-            # Generate flow ID
-            flow_id = str(uuid.uuid4())
-            
-            # Get reputation scores
-            source_reputation = self.get_reputation(source_id)
-            target_reputation = self.get_reputation(target_id)
-            
-            # Check reputation threshold based on flow type
-            flow_types = self.flow_config.get("flows", {})
-            
-            if flow_type not in flow_types:
-                return {
-                    "error": f"Invalid flow type: {flow_type}",
-                    "status": "error"
-                }
-            
-            flow_settings = flow_types[flow_type]
-            
-            # Check if flow type is enabled
-            if not flow_settings.get("enabled", False):
-                return {
-                    "error": f"Flow type {flow_type} is disabled",
-                    "status": "disabled"
-                }
-            
-            # Check reputation threshold for reputation-based flows
-            if flow_type == "reputation_based":
-                min_reputation = flow_settings.get("min_reputation", 70)
-                
-                if source_reputation["reputation_score"] < min_reputation:
-                    return {
-                        "error": f"Source reputation score {source_reputation['reputation_score']} is below minimum {min_reputation}",
-                        "status": "insufficient_reputation"
-                    }
-                
-                # Check maximum capital percentage
-                max_capital_percent = flow_settings.get("max_capital_percent", 20)
-                # This would require additional context about entity's total capital
-                # For now, we'll just use a placeholder check
-                if amount > 1000:  # Placeholder
-                    return {
-                        "error": f"Amount {amount} exceeds maximum allowed for reputation-based flow",
-                        "status": "amount_too_high"
-                    }
-            
-            # For NFT-backed flows, check if source entity has NFT
-            if flow_type == "nft_backed":
-                # This would require additional context about entity's NFTs
-                # For now, we'll just use source_reputation's NFT tier
-                if source_reputation["nft_tier"] == "none":
-                    return {
-                        "error": "Source entity does not have required NFT for this flow type",
-                        "status": "missing_nft"
-                    }
-                
-                # Check collateral ratio
-                collateral_ratio = flow_settings.get("collateral_ratio", 1.5)
-                # This would require additional context about entity's collateral
-                # For now, we'll just use a placeholder check
-                if amount > 500:  # Placeholder
-                    return {
-                        "error": f"Amount {amount} exceeds maximum allowed based on collateral ratio",
-                        "status": "insufficient_collateral"
-                    }
-            
-            # Create flow record
-            flow_record = {
-                "id": flow_id,
-                "source_id": source_id,
-                "target_id": target_id,
-                "amount": amount,
-                "flow_type": flow_type,
-                "source_reputation": source_reputation["reputation_score"],
-                "target_reputation": target_reputation["reputation_score"],
-                "status": "pending",
-                "created_at": datetime.utcnow().isoformat(),
-                "metadata": metadata or {}
+        if not self.flow_config:
+            logger.error("Flow configuration not initialized")
+            return None
+        
+        if metadata is None:
+            metadata = {}
+        
+        now = datetime.utcnow()
+        flow_id = f"flow-{uuid.uuid4().hex[:8]}"
+        
+        # Validate source and target entities
+        source_entity = self.reputation_index.get("entities", {}).get(source_id)
+        target_entity = self.reputation_index.get("entities", {}).get(target_id)
+        
+        if not source_entity:
+            logger.error(f"Source entity {source_id} not found")
+            return None
+        
+        if not target_entity:
+            logger.error(f"Target entity {target_id} not found")
+            return None
+        
+        # Check minimum reputation requirement
+        min_reputation = self.config.get("flow_settings", {}).get("min_reputation_score", 20)
+        if source_entity.get("reputation_score", 0) < min_reputation:
+            logger.error(f"Source entity {source_id} does not meet minimum reputation requirement")
+            return None
+        
+        # Check flow amount limits
+        min_amount = self.config.get("flow_settings", {}).get("min_flow_amount", 100)
+        max_amount = self.config.get("flow_settings", {}).get("max_flow_amount", 1000000)
+        
+        if amount < min_amount:
+            logger.error(f"Flow amount {amount} is below minimum {min_amount}")
+            return None
+        
+        if amount > max_amount:
+            logger.error(f"Flow amount {amount} exceeds maximum {max_amount}")
+            return None
+        
+        # Determine flow template
+        template_name = flow_type if flow_type in self.flow_config.get("templates", {}) else "standard"
+        template = self.flow_config.get("templates", {}).get(template_name, {})
+        
+        # Create flow object
+        flow = {
+            "id": flow_id,
+            "source_id": source_id,
+            "target_id": target_id,
+            "amount": amount,
+            "flow_type": flow_type,
+            "created_at": now.isoformat(),
+            "status": "pending",
+            "metadata": metadata,
+            "approval_threshold": template.get("approval_threshold", 0.6),
+            "minimum_votes": template.get("minimum_votes", 3),
+            "vote_end_time": (now + timedelta(hours=template.get("vote_duration", 72))).isoformat(),
+            "execution_time": (now + timedelta(hours=template.get("vote_duration", 72) + template.get("execution_delay", 24))).isoformat(),
+            "votes": {},
+            "vote_summary": {
+                "total_votes": 0,
+                "approve_votes": 0,
+                "reject_votes": 0,
+                "abstain_votes": 0,
+                "weighted_approve": 0,
+                "weighted_reject": 0,
+                "weighted_abstain": 0
             }
-            
-            # For DAO-governed flows, set status to awaiting approval
-            if flow_type == "dao_governed":
-                flow_record["status"] = "awaiting_approval"
-                flow_record["approval_threshold"] = flow_settings.get("approval_threshold", 0.66)
-                flow_record["approvals"] = {}
-                flow_record["total_votes"] = 0
-                flow_record["approved_votes"] = 0
-            
-            # Add flow record to flow config
-            if "active_flows" not in self.flow_config:
-                self.flow_config["active_flows"] = []
-            
-            self.flow_config["active_flows"].append(flow_record)
-            
-            # Save flow config
-            self._save_flow_config()
-            
-            # Add flow to channel if specified
-            if metadata and "channel" in metadata:
-                channel_id = metadata["channel"]
-                
-                if "channels" not in self.flow_config:
-                    self.flow_config["channels"] = {}
-                
-                if channel_id not in self.flow_config["channels"]:
-                    self.flow_config["channels"][channel_id] = {
-                        "id": channel_id,
-                        "name": metadata.get("channel_name", f"Channel {channel_id}"),
-                        "flows": [],
-                        "created_at": datetime.utcnow().isoformat()
-                    }
-                
-                self.flow_config["channels"][channel_id]["flows"].append(flow_id)
-                self.flow_config["channels"][channel_id]["updated_at"] = datetime.utcnow().isoformat()
-                
-                # Save flow config
-                self._save_flow_config()
-            
-            return {
-                "flow_id": flow_id,
-                "source_id": source_id,
-                "target_id": target_id,
-                "amount": amount,
-                "flow_type": flow_type,
-                "status": flow_record["status"],
-                "created_at": flow_record["created_at"]
+        }
+        
+        # Add to flow configuration
+        if "flows" not in self.flow_config:
+            self.flow_config["flows"] = {}
+        
+        self.flow_config["flows"][flow_id] = flow
+        
+        # Update statistics
+        if "statistics" not in self.flow_config:
+            self.flow_config["statistics"] = {
+                "total_flows": 0,
+                "completed_flows": 0,
+                "pending_flows": 0,
+                "rejected_flows": 0,
+                "total_capital": 0,
+                "average_approval_time": 0
             }
-            
-        except Exception as e:
-            logger.error(f"Error setting up capital flow: {e}")
-            return {
-                "error": str(e),
-                "status": "error"
-            }
+        
+        self.flow_config["statistics"]["total_flows"] += 1
+        self.flow_config["statistics"]["pending_flows"] += 1
+        self.flow_config["statistics"]["total_capital"] += amount
+        
+        # Save flow configuration
+        self._save_flow_config()
+        
+        logger.info(f"Created capital flow: {flow_id} from {source_id} to {target_id} for {amount}")
+        
+        return flow
     
     def process_dao_vote(self, flow_id, voter_id, vote, weight=None):
         """Process a DAO vote for a capital flow"""
-        try:
-            # Find the flow
-            flow = None
-            for f in self.flow_config.get("active_flows", []):
-                if f["id"] == flow_id:
-                    flow = f
-                    break
+        if not self.flow_config or "flows" not in self.flow_config:
+            logger.error("Flow configuration not initialized")
+            return None
+        
+        # Check if flow exists
+        if flow_id not in self.flow_config["flows"]:
+            logger.error(f"Flow {flow_id} not found")
+            return None
+        
+        flow = self.flow_config["flows"][flow_id]
+        
+        # Check if voting period has ended
+        now = datetime.utcnow()
+        vote_end_time = datetime.fromisoformat(flow["vote_end_time"])
+        
+        if now > vote_end_time:
+            logger.error(f"Voting period for flow {flow_id} has ended")
+            return None
+        
+        # Check if voter has already voted
+        if voter_id in flow["votes"]:
+            logger.error(f"Entity {voter_id} has already voted on flow {flow_id}")
+            return None
+        
+        # Get voter entity
+        voter_entity = self.reputation_index.get("entities", {}).get(voter_id)
+        if not voter_entity:
+            logger.error(f"Voter entity {voter_id} not found")
+            return None
+        
+        # Determine voting weight
+        if weight is None:
+            # Use entity's voting weight
+            weight = voter_entity.get("voting_weight", 1.0)
             
-            if not flow:
-                return {
-                    "error": f"Flow {flow_id} not found",
-                    "status": "not_found"
-                }
-            
-            # Check if flow is awaiting approval
-            if flow["status"] != "awaiting_approval":
-                return {
-                    "error": f"Flow {flow_id} is not awaiting approval (current status: {flow['status']})",
-                    "status": "invalid_state"
-                }
-            
-            # Get voter reputation and weight
-            voter_reputation = self.get_reputation(voter_id)
-            
-            # Calculate vote weight if not provided
-            if weight is None:
-                # Get weighting factors
-                weighting_factors = self.dao_weights.get("weighting_factors", {})
-                
-                # Calculate weight based on reputation score
-                reputation_weight = voter_reputation["reputation_score"] * weighting_factors.get("reputation_score", 0.4)
-                
-                # Calculate weight based on NFT tier
-                nft_tier_weights = {
-                    "pioneer": 1.0,
-                    "contributor": 0.75,
-                    "member": 0.5,
-                    "observer": 0.25,
-                    "none": 0.1
-                }
-                nft_weight = nft_tier_weights.get(voter_reputation["nft_tier"], 0.1) * weighting_factors.get("nft_tier", 0.3)
-                
-                # Calculate weight based on DAO record (placeholder)
-                dao_record_weight = 0.5 * weighting_factors.get("scrolldao_record", 0.3)
-                
-                # Calculate total weight (0-100)
-                weight = reputation_weight + nft_weight + dao_record_weight
-            
-            # Record vote
-            if "approvals" not in flow:
-                flow["approvals"] = {}
-            
-            flow["approvals"][voter_id] = {
-                "vote": vote,
-                "weight": weight,
-                "timestamp": datetime.utcnow().isoformat()
-            }
-            
-            # Update vote counts
-            flow["total_votes"] = sum(v["weight"] for v in flow["approvals"].values())
-            flow["approved_votes"] = sum(v["weight"] for v in flow["approvals"].values() if v["vote"] == "approve")
-            
-            # Check if threshold has been reached
-            approval_ratio = flow["approved_votes"] / flow["total_votes"] if flow["total_votes"] > 0 else 0
-            
-            if approval_ratio >= flow["approval_threshold"]:
+            # Look for additional weights in DAO weights
+            dao_entity = self.dao_weights.get("entities", {}).get(voter_id)
+            if dao_entity:
+                weight = dao_entity.get("voting_power", weight)
+        
+        # Record vote
+        vote_record = {
+            "voter_id": voter_id,
+            "vote": vote,
+            "weight": weight,
+            "timestamp": now.isoformat()
+        }
+        
+        flow["votes"][voter_id] = vote_record
+        
+        # Update vote summary
+        summary = flow["vote_summary"]
+        summary["total_votes"] += 1
+        
+        if vote == "approve":
+            summary["approve_votes"] += 1
+            summary["weighted_approve"] += weight
+        elif vote == "reject":
+            summary["reject_votes"] += 1
+            summary["weighted_reject"] += weight
+        elif vote == "abstain":
+            summary["abstain_votes"] += 1
+            summary["weighted_abstain"] += weight
+        
+        # Check if flow can be automatically approved or rejected
+        total_weight = summary["weighted_approve"] + summary["weighted_reject"] + summary["weighted_abstain"]
+        
+        if summary["total_votes"] >= flow["minimum_votes"]:
+            # Check approval ratio
+            if summary["weighted_approve"] / total_weight >= flow["approval_threshold"]:
                 flow["status"] = "approved"
-                flow["approved_at"] = datetime.utcnow().isoformat()
-            elif len(flow["approvals"]) >= 5 and approval_ratio < 0.3:  # Early rejection if 5+ votes with < 30% approval
+                flow["approved_at"] = now.isoformat()
+                
+                # Update statistics
+                self.flow_config["statistics"]["pending_flows"] -= 1
+                self.flow_config["statistics"]["completed_flows"] += 1
+                
+                # Calculate average approval time
+                approval_time = (now - datetime.fromisoformat(flow["created_at"])).total_seconds() / 3600  # hours
+                current_avg = self.flow_config["statistics"].get("average_approval_time", 0)
+                completed_flows = self.flow_config["statistics"].get("completed_flows", 1)
+                
+                # Weighted average calculation
+                self.flow_config["statistics"]["average_approval_time"] = (
+                    (current_avg * (completed_flows - 1) + approval_time) / completed_flows
+                )
+            
+            # Check rejection threshold (if more than 50% rejected)
+            elif summary["weighted_reject"] / total_weight > 0.5:
                 flow["status"] = "rejected"
-                flow["rejected_at"] = datetime.utcnow().isoformat()
+                flow["rejected_at"] = now.isoformat()
+                
+                # Update statistics
+                self.flow_config["statistics"]["pending_flows"] -= 1
+                self.flow_config["statistics"]["rejected_flows"] += 1
+        
+        # Save flow configuration
+        self._save_flow_config()
+        
+        # Update DAO weights if necessary
+        if voter_id in self.dao_weights.get("entities", {}):
+            dao_entity = self.dao_weights["entities"][voter_id]
             
-            # Save flow config
-            self._save_flow_config()
+            # Update vote count
+            dao_record = dao_entity.get("scrolldao_record", {})
+            dao_record["votes_cast"] = dao_record.get("votes_cast", 0) + 1
             
-            # Update DAO weights to record vote
-            if "votes" not in self.dao_weights:
-                self.dao_weights["votes"] = {}
+            if vote == "approve":
+                dao_record["approved_votes"] = dao_record.get("approved_votes", 0) + 1
+            elif vote == "reject":
+                dao_record["rejected_votes"] = dao_record.get("rejected_votes", 0) + 1
             
-            self.dao_weights["votes"][f"{flow_id}_{voter_id}"] = {
-                "flow_id": flow_id,
-                "voter_id": voter_id,
-                "vote": vote,
-                "weight": weight,
-                "timestamp": datetime.utcnow().isoformat()
-            }
+            # Update last activity
+            dao_record["last_activity"] = now.isoformat()
             
+            # Calculate participation rate
+            total_proposals = self.dao_weights.get("proposals", {})
+            total_possible_votes = len(total_proposals)
+            if total_possible_votes > 0:
+                dao_record["participation_rate"] = dao_record.get("votes_cast", 0) / total_possible_votes
+            
+            dao_entity["scrolldao_record"] = dao_record
+            
+            # Save DAO weights
             self._save_dao_weights()
-            
-            return {
-                "flow_id": flow_id,
-                "voter_id": voter_id,
-                "vote": vote,
-                "weight": weight,
-                "approval_ratio": approval_ratio,
-                "threshold": flow["approval_threshold"],
-                "status": flow["status"],
-                "timestamp": datetime.utcnow().isoformat()
-            }
-            
-        except Exception as e:
-            logger.error(f"Error processing DAO vote: {e}")
-            return {
-                "error": str(e),
-                "status": "error"
-            }
+        
+        logger.info(f"Processed vote from {voter_id} on flow {flow_id}: {vote} with weight {weight}")
+        
+        return {
+            "flow_id": flow_id,
+            "voter_id": voter_id,
+            "vote": vote,
+            "weight": weight,
+            "flow_status": flow["status"],
+            "vote_summary": flow["vote_summary"]
+        }
     
     def get_flow_status(self, flow_id):
         """Get status of a capital flow"""
-        try:
-            # Find the flow
-            flow = None
-            for f in self.flow_config.get("active_flows", []):
-                if f["id"] == flow_id:
-                    flow = f
-                    break
+        if not self.flow_config or "flows" not in self.flow_config:
+            logger.error("Flow configuration not initialized")
+            return None
+        
+        # Check if flow exists
+        if flow_id not in self.flow_config["flows"]:
+            logger.error(f"Flow {flow_id} not found")
+            return None
+        
+        flow = self.flow_config["flows"][flow_id]
+        
+        # Get source and target entities
+        source_entity = self.reputation_index.get("entities", {}).get(flow["source_id"], {})
+        target_entity = self.reputation_index.get("entities", {}).get(flow["target_id"], {})
+        
+        # Calculate remaining time for voting and execution
+        now = datetime.utcnow()
+        vote_end_time = datetime.fromisoformat(flow["vote_end_time"])
+        execution_time = datetime.fromisoformat(flow["execution_time"])
+        
+        vote_time_remaining = max(0, (vote_end_time - now).total_seconds() / 3600)  # hours
+        execution_time_remaining = max(0, (execution_time - now).total_seconds() / 3600)  # hours
+        
+        # Check if automatic status update is needed
+        if flow["status"] == "pending" and now > vote_end_time:
+            summary = flow["vote_summary"]
+            total_weight = summary["weighted_approve"] + summary["weighted_reject"] + summary["weighted_abstain"]
             
-            if not flow:
-                return {
-                    "error": f"Flow {flow_id} not found",
-                    "status": "not_found"
-                }
-            
-            # Get additional data based on flow type
-            if flow["flow_type"] == "dao_governed":
-                approval_ratio = flow["approved_votes"] / flow["total_votes"] if flow.get("total_votes", 0) > 0 else 0
-                votes_needed = max(0, (flow["approval_threshold"] * flow["total_votes"]) - flow["approved_votes"]) if flow.get("total_votes", 0) > 0 else "Unknown"
+            if total_weight > 0 and summary["total_votes"] >= flow["minimum_votes"]:
+                if summary["weighted_approve"] / total_weight >= flow["approval_threshold"]:
+                    flow["status"] = "approved"
+                    flow["approved_at"] = now.isoformat()
+                    
+                    # Update statistics
+                    self.flow_config["statistics"]["pending_flows"] -= 1
+                    self.flow_config["statistics"]["completed_flows"] += 1
+                else:
+                    flow["status"] = "rejected"
+                    flow["rejected_at"] = now.isoformat()
+                    
+                    # Update statistics
+                    self.flow_config["statistics"]["pending_flows"] -= 1
+                    self.flow_config["statistics"]["rejected_flows"] += 1
                 
-                return {
-                    "flow_id": flow_id,
-                    "source_id": flow["source_id"],
-                    "target_id": flow["target_id"],
-                    "amount": flow["amount"],
-                    "flow_type": flow["flow_type"],
-                    "status": flow["status"],
-                    "created_at": flow["created_at"],
-                    "total_votes": flow.get("total_votes", 0),
-                    "approved_votes": flow.get("approved_votes", 0),
-                    "approval_ratio": approval_ratio,
-                    "threshold": flow.get("approval_threshold", 0.66),
-                    "votes_needed": votes_needed,
-                    "vote_count": len(flow.get("approvals", {}))
-                }
-            else:
-                return {
-                    "flow_id": flow_id,
-                    "source_id": flow["source_id"],
-                    "target_id": flow["target_id"],
-                    "amount": flow["amount"],
-                    "flow_type": flow["flow_type"],
-                    "status": flow["status"],
-                    "created_at": flow["created_at"]
-                }
+                # Save flow configuration
+                self._save_flow_config()
+        
+        # Check if execution is ready for approved flows
+        if flow["status"] == "approved" and now >= execution_time and flow.get("executed_at") is None:
+            flow["status"] = "executed"
+            flow["executed_at"] = now.isoformat()
             
-        except Exception as e:
-            logger.error(f"Error getting flow status: {e}")
-            return {
-                "error": str(e),
-                "status": "error"
-            }
+            # Save flow configuration
+            self._save_flow_config()
+        
+        return {
+            "flow_id": flow_id,
+            "source": {
+                "id": flow["source_id"],
+                "name": source_entity.get("name", "Unknown"),
+                "reputation_score": source_entity.get("reputation_score", 0)
+            },
+            "target": {
+                "id": flow["target_id"],
+                "name": target_entity.get("name", "Unknown"),
+                "reputation_score": target_entity.get("reputation_score", 0)
+            },
+            "amount": flow["amount"],
+            "flow_type": flow["flow_type"],
+            "created_at": flow["created_at"],
+            "status": flow["status"],
+            "vote_summary": flow["vote_summary"],
+            "vote_count": len(flow["votes"]),
+            "vote_end_time": flow["vote_end_time"],
+            "vote_time_remaining": vote_time_remaining,
+            "execution_time": flow["execution_time"],
+            "execution_time_remaining": execution_time_remaining,
+            "approval_threshold": flow["approval_threshold"],
+            "minimum_votes": flow["minimum_votes"]
+        }
     
     def update_config(self, new_config):
         """Update the capital grid configuration"""
-        try:
-            # Update config
-            for key, value in new_config.items():
-                if key in self.config:
-                    if isinstance(value, dict) and isinstance(self.config[key], dict):
-                        # Merge dictionaries
-                        self.config[key].update(value)
-                    else:
-                        # Replace value
-                        self.config[key] = value
-            
-            # Save updated config
-            self._save_config()
-            
-            return {"status": "updated", "config": self.config}
-            
-        except Exception as e:
-            logger.error(f"Error updating configuration: {e}")
-            return {"error": str(e)}
+        # Validate minimal structure
+        if not isinstance(new_config, dict):
+            logger.error("Invalid configuration format")
+            return False
+        
+        # Update only provided values, keep existing ones
+        for key, value in new_config.items():
+            if key in self.config:
+                self.config[key] = value
+        
+        # Save updated configuration
+        self._save_config()
+        
+        logger.info("Updated capital grid configuration")
+        return True
     
     def create_preset_nfts(self):
         """Create the four preset NFTs mentioned in the documentation"""
-        try:
-            nfts = []
-            
-            # 1. SolarVault Token
-            solar_nft = self.create_nft(
-                name="SolarVault Token",
-                realm="realm-solar",
-                purpose="Represents verified lead vault",
-                attributes={
-                    "tier": "pioneer",
-                    "access_level": "full",
-                    "transferable": False,
-                    "yield_boosted": True
-                },
-                cid="QmSolarNFT123456789"
-            )
-            nfts.append(solar_nft)
-            
-            # 2. RoofingCred NFT
-            roofing_nft = self.create_nft(
-                name="RoofingCred NFT",
-                realm="realm-construction",
-                purpose="Reputation NFT for lead + claim",
-                attributes={
-                    "tier": "contributor",
-                    "access_level": "standard",
-                    "transferable": False,
-                    "industry": "construction"
-                },
-                cid="QmRoof123456789"
-            )
-            nfts.append(roofing_nft)
-            
-            # 3. ScrollMint Pioneer
-            mint_nft = self.create_nft(
-                name="ScrollMint Pioneer",
-                realm="realm-mint",
-                purpose="Early asset tokenization access",
-                attributes={
-                    "tier": "pioneer",
-                    "access_level": "full",
-                    "transferable": True,
-                    "early_access": True
-                },
-                cid="QmMint123456789"
-            )
-            nfts.append(mint_nft)
-            
-            # 4. ReputationBond X
-            reputation_nft = self.create_nft(
-                name="ReputationBond X",
-                realm="realm-core",
-                purpose="Weighted vault-backed reputation pass",
-                attributes={
-                    "tier": "pioneer",
-                    "access_level": "full",
-                    "transferable": False,
-                    "bond_type": "reputation",
-                    "weight_multiplier": 1.5
-                },
-                cid="QmRepX123456789"
-            )
-            nfts.append(reputation_nft)
-            
-            return {
-                "status": "created",
-                "nfts": nfts,
-                "count": len(nfts)
-            }
-            
-        except Exception as e:
-            logger.error(f"Error creating preset NFTs: {e}")
-            return {"error": str(e)}
+        # SolarVault Token
+        solar_nft = self.create_nft(
+            name="SolarVault Token",
+            realm="realm-solar",
+            purpose="Represents verified lead vault",
+            attributes={
+                "description": "This NFT represents a verified solar lead vault that has been processed and validated by the ScrollChain system.",
+                "tier": "contributor",
+                "transferable": True,
+                "yield_rate": 0.06,
+                "yield_frequency": "monthly"
+            },
+            cid="QmSolarNFT123456789"
+        )
+        
+        # RoofingCred NFT
+        roofing_nft = self.create_nft(
+            name="RoofingCred NFT",
+            realm="realm-construction",
+            purpose="Reputation NFT for lead + claim",
+            attributes={
+                "description": "This NFT represents reputation and credibility in the roofing sector, backed by verified leads and claims.",
+                "tier": "member",
+                "transferable": True,
+                "yield_rate": 0.04,
+                "yield_frequency": "monthly"
+            },
+            cid="QmRoof123456789"
+        )
+        
+        # ScrollMint Pioneer
+        mint_nft = self.create_nft(
+            name="ScrollMint Pioneer",
+            realm="realm-mint",
+            purpose="Early asset tokenization access",
+            attributes={
+                "description": "Early access token for the ScrollMint asset tokenization platform with premium features.",
+                "tier": "pioneer",
+                "transferable": True,
+                "yield_rate": 0.08,
+                "yield_frequency": "monthly"
+            },
+            cid="QmMint123456789"
+        )
+        
+        # ReputationBond X
+        reputation_nft = self.create_nft(
+            name="ReputationBond X",
+            realm="realm-core",
+            purpose="Weighted vault-backed reputation pass",
+            attributes={
+                "description": "Premium reputation bond backed by the ScrollChain vault system with enhanced voting power.",
+                "tier": "pioneer",
+                "transferable": True,
+                "yield_rate": 0.07,
+                "yield_frequency": "monthly",
+                "voting_multiplier": 1.5
+            },
+            cid="QmRepX123456789"
+        )
+        
+        return {
+            "solarvault_token": solar_nft,
+            "roofingcred_nft": roofing_nft,
+            "scrollmint_pioneer": mint_nft,
+            "reputationbond_x": reputation_nft
+        }
     
     def get_all_nfts(self):
         """Get all NFTs in the registry"""
-        try:
-            return {
-                "nfts": list(self.nft_registry.get("nfts", {}).values()),
-                "count": len(self.nft_registry.get("nfts", {})),
-                "metadata": self.nft_registry.get("metadata", {})
-            }
-        except Exception as e:
-            logger.error(f"Error getting all NFTs: {e}")
-            return {"error": str(e)}
+        if not self.nft_registry or "nfts" not in self.nft_registry:
+            logger.error("NFT registry not initialized")
+            return {"error": "NFT registry not initialized"}
+        
+        return {
+            "nfts": self.nft_registry["nfts"],
+            "count": len(self.nft_registry["nfts"]),
+            "metadata": self.nft_registry.get("metadata", {}),
+            "updated_at": self.nft_registry.get("updated_at", "")
+        }
     
     def simulate_capital_flow(self, days=30, entities=None, initial_capital=10000):
         """Simulate capital flow in the grid over time"""
-        try:
-            # Use provided entities or create sample entities
-            if not entities:
-                entities = {
-                    "entity1": {"reputation": 85, "nft_tier": "pioneer"},
-                    "entity2": {"reputation": 70, "nft_tier": "contributor"},
-                    "entity3": {"reputation": 55, "nft_tier": "member"},
-                    "entity4": {"reputation": 40, "nft_tier": "observer"},
-                    "entity5": {"reputation": 25, "nft_tier": "none"}
+        simulation_data = {
+            "entities": {},
+            "flows": [],
+            "days": days,
+            "summary": {
+                "total_initial_capital": initial_capital,
+                "total_final_capital": 0,
+                "total_yield_earned": 0,
+                "growth_percentage": 0,
+                "total_flows": 0,
+                "completed_flows": 0,
+                "rejected_flows": 0
+            }
+        }
+        
+        # Use provided entities or default to all in reputation index
+        if entities is None:
+            entities = list(self.reputation_index.get("entities", {}).keys())
+        
+        # Initialize entity data
+        for entity_id in entities:
+            entity = self.reputation_index.get("entities", {}).get(entity_id, {})
+            if entity:
+                # Calculate initial capital based on reputation
+                entity_capital = initial_capital * (entity.get("reputation_score", 50) / 100)
+                
+                # Initialize entity in simulation
+                simulation_data["entities"][entity_id] = {
+                    "id": entity_id,
+                    "name": entity.get("name", f"Entity {entity_id}"),
+                    "reputation": entity.get("reputation_score", 50),
+                    "nftTier": entity.get("nft_tier", "none"),
+                    "capital": entity_capital,
+                    "x": random.uniform(100, 900),  # Random position for visualization
+                    "y": random.uniform(100, 500)
                 }
+        
+        # Simulate flows over time
+        now = datetime.utcnow()
+        entity_ids = list(simulation_data["entities"].keys())
+        
+        # Simulation parameters
+        flow_count = max(5, days // 2)  # At least 5 flows, more for longer simulations
+        approval_rate = 0.75  # 75% of flows are approved
+        
+        for i in range(flow_count):
+            # Select random source and target
+            if len(entity_ids) < 2:
+                continue
+                
+            source_id = random.choice(entity_ids)
+            target_id = random.choice([e for e in entity_ids if e != source_id])
             
-            # Initialize simulation state
-            simulation = {
-                "days": days,
-                "initial_capital": initial_capital,
-                "entities": {},
-                "flows": [],
-                "daily_state": [],
-                "created_at": datetime.utcnow().isoformat()
+            source = simulation_data["entities"][source_id]
+            target = simulation_data["entities"][target_id]
+            
+            # Determine flow amount (5-20% of source capital)
+            flow_percentage = random.uniform(0.05, 0.2)
+            flow_amount = source["capital"] * flow_percentage
+            
+            # Skip if source doesn't have enough capital
+            if flow_amount < 100 or source["capital"] <= flow_amount:
+                continue
+            
+            # Determine flow type
+            flow_types = ["standard", "expedited", "emergency"]
+            flow_type = random.choices(
+                flow_types, 
+                weights=[0.7, 0.2, 0.1],  # 70% standard, 20% expedited, 10% emergency
+                k=1
+            )[0]
+            
+            # Generate random timestamp within simulation period
+            flow_day = random.randint(1, days - 1)  # Leave last day for processing
+            flow_time = now + timedelta(days=flow_day)
+            
+            # Determine if flow is approved or rejected
+            is_approved = random.random() < approval_rate
+            
+            # Create flow record
+            flow = {
+                "id": f"sim-flow-{i+1}",
+                "source": source_id,
+                "target": target_id,
+                "amount": flow_amount,
+                "type": flow_type,
+                "status": "approved" if is_approved else "rejected",
+                "timestamp": flow_time.isoformat()
             }
             
-            # Initialize entity states
-            for entity_id, entity_data in entities.items():
-                reputation = entity_data.get("reputation", 50)
-                nft_tier = entity_data.get("nft_tier", "none")
-                
-                # Get capital multiplier based on NFT tier
-                nft_tiers = self.config.get("nft_tiers", {})
-                capital_multiplier = nft_tiers.get(nft_tier, {}).get("capital_multiplier", 1.0)
-                
-                # Calculate initial allocation based on reputation and multiplier
-                allocation = initial_capital * (reputation / 100) * capital_multiplier
-                
-                simulation["entities"][entity_id] = {
-                    "reputation": reputation,
-                    "nft_tier": nft_tier,
-                    "capital_multiplier": capital_multiplier,
-                    "initial_allocation": allocation,
-                    "current_capital": allocation,
-                    "yield_earned": 0,
-                    "flows_in": 0,
-                    "flows_out": 0
-                }
+            simulation_data["flows"].append(flow)
+            simulation_data["summary"]["total_flows"] += 1
             
-            # Run simulation for specified days
-            import random
-            
-            for day in range(1, days + 1):
-                daily_state = {
-                    "day": day,
-                    "entities": {},
-                    "new_flows": [],
-                    "completed_flows": []
-                }
+            if is_approved:
+                simulation_data["summary"]["completed_flows"] += 1
                 
-                # Update entity states for this day
-                for entity_id, entity_state in simulation["entities"].items():
-                    # Calculate daily yield based on reputation and capital
-                    daily_yield_rate = 0.0001 * entity_state["reputation"] * entity_state["capital_multiplier"]
-                    daily_yield = entity_state["current_capital"] * daily_yield_rate
-                    
-                    # Update entity state
-                    entity_state["yield_earned"] += daily_yield
-                    entity_state["current_capital"] += daily_yield
-                    
-                    # Copy entity state to daily state
-                    daily_state["entities"][entity_id] = {
-                        "reputation": entity_state["reputation"],
-                        "current_capital": entity_state["current_capital"],
-                        "daily_yield": daily_yield
-                    }
-                
-                # Generate random capital flows
-                entity_ids = list(simulation["entities"].keys())
-                
-                # Determine number of flows to generate
-                flow_count = random.randint(1, max(1, len(entity_ids) // 2))
-                
-                for _ in range(flow_count):
-                    source_id = random.choice(entity_ids)
-                    # Ensure target is not the same as source
-                    potential_targets = [e for e in entity_ids if e != source_id]
-                    
-                    if not potential_targets:
-                        continue
-                    
-                    target_id = random.choice(potential_targets)
-                    
-                    # Determine flow amount (1-5% of source capital)
-                    source_capital = simulation["entities"][source_id]["current_capital"]
-                    flow_amount = source_capital * random.uniform(0.01, 0.05)
-                    
-                    # Determine flow type based on source reputation
-                    source_reputation = simulation["entities"][source_id]["reputation"]
-                    flow_type = "vault_to_vault"  # default
-                    
-                    if source_reputation >= 70:
-                        flow_types = ["reputation_based", "nft_backed", "dao_governed"]
-                        flow_type = random.choice(flow_types)
-                    elif source_reputation >= 50:
-                        flow_types = ["vault_to_vault", "nft_backed"]
-                        flow_type = random.choice(flow_types)
-                    
-                    # Create flow
-                    flow_id = f"flow_{len(simulation['flows']) + 1}"
-                    flow = {
-                        "id": flow_id,
-                        "source_id": source_id,
-                        "target_id": target_id,
-                        "amount": flow_amount,
-                        "flow_type": flow_type,
-                        "day_created": day,
-                        "day_completed": None,
-                        "status": "pending"
-                    }
-                    
-                    # For DAO flows, determine if approved
-                    if flow_type == "dao_governed":
-                        approval_chance = simulation["entities"][source_id]["reputation"] / 100
-                        if random.random() < approval_chance:
-                            flow["status"] = "approved"
-                            flow["day_completed"] = day + random.randint(1, 3)  # 1-3 days to complete
-                        else:
-                            flow["status"] = "rejected"
-                    else:
-                        # Non-DAO flows complete in 1-2 days
-                        flow["day_completed"] = day + random.randint(1, 2)
-                    
-                    # Add flow to simulation
-                    simulation["flows"].append(flow)
-                    daily_state["new_flows"].append(flow)
-                    
-                    # Update entity states if flow is approved
-                    if flow["status"] != "rejected":
-                        simulation["entities"][source_id]["flows_out"] += flow_amount
-                        simulation["entities"][source_id]["current_capital"] -= flow_amount
-                        
-                        if flow["day_completed"] == day:
-                            simulation["entities"][target_id]["flows_in"] += flow_amount
-                            simulation["entities"][target_id]["current_capital"] += flow_amount
-                            daily_state["completed_flows"].append(flow_id)
-                
-                # Process previously created flows that complete today
-                for flow in simulation["flows"]:
-                    if flow["status"] != "rejected" and flow["day_completed"] == day and flow["day_created"] != day:
-                        simulation["entities"][flow["target_id"]]["flows_in"] += flow["amount"]
-                        simulation["entities"][flow["target_id"]]["current_capital"] += flow["amount"]
-                        daily_state["completed_flows"].append(flow["id"])
-                
-                # Add daily state to simulation
-                simulation["daily_state"].append(daily_state)
+                # Update capitals
+                source["capital"] -= flow_amount
+                target["capital"] += flow_amount
+            else:
+                simulation_data["summary"]["rejected_flows"] += 1
+        
+        # Calculate yield for each entity based on tier and reputation
+        for entity_id, entity in simulation_data["entities"].items():
+            # Get yield multiplier based on NFT tier
+            tier = entity["nftTier"]
+            tier_data = self.config.get("nft_tiers", {}).get(tier, {"yield_multiplier": 1.0})
+            yield_multiplier = tier_data.get("yield_multiplier", 1.0)
             
-            # Calculate final statistics
-            total_initial = sum(entity["initial_allocation"] for entity in simulation["entities"].values())
-            total_final = sum(entity["current_capital"] for entity in simulation["entities"].values())
-            total_yield = sum(entity["yield_earned"] for entity in simulation["entities"].values())
+            # Calculate yield (simple formula: capital * reputation / 1000 * yield_multiplier * days/365)
+            annual_yield_rate = (entity["reputation"] / 1000) * yield_multiplier
+            days_fraction = days / 365
+            yield_amount = entity["capital"] * annual_yield_rate * days_fraction
             
-            simulation["summary"] = {
-                "total_initial_capital": total_initial,
-                "total_final_capital": total_final,
-                "total_yield_earned": total_yield,
-                "growth_percentage": ((total_final - total_initial) / total_initial) * 100,
-                "total_flows": len(simulation["flows"]),
-                "completed_flows": sum(1 for flow in simulation["flows"] if flow["status"] != "rejected" and flow["day_completed"] <= days),
-                "rejected_flows": sum(1 for flow in simulation["flows"] if flow["status"] == "rejected")
-            }
-            
-            # Save simulation result to file
-            simulation_file = os.path.join(FLOW_DIR, f"simulation_{datetime.utcnow().strftime('%Y%m%d%H%M%S')}.json")
-            with open(simulation_file, 'w') as f:
-                json.dump(simulation, f, indent=2)
-            
-            return {
-                "status": "completed",
-                "simulation": simulation,
-                "file_path": simulation_file
-            }
-            
-        except Exception as e:
-            logger.error(f"Error simulating capital flow: {e}")
-            return {"error": str(e)}
-
-# Create a singleton instance
-capital_grid_service = CapitalGridService()
+            # Add yield to capital
+            entity["capital"] += yield_amount
+            simulation_data["summary"]["total_yield_earned"] += yield_amount
+        
+        # Calculate final summary stats
+        simulation_data["summary"]["total_final_capital"] = sum(e["capital"] for e in simulation_data["entities"].values())
+        growth = simulation_data["summary"]["total_final_capital"] - simulation_data["summary"]["total_initial_capital"]
+        simulation_data["summary"]["growth_percentage"] = (growth / simulation_data["summary"]["total_initial_capital"]) * 100
+        
+        return simulation_data
