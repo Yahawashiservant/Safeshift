@@ -1,0 +1,41 @@
+{
+  "id": "scrollmint-pioneer-001",
+  "name": "ScrollMint Pioneer",
+  "realm": "realm-mint",
+  "purpose": "Early asset tokenization access",
+  "description": "The ScrollMint Pioneer NFT grants early access to ScrollChain's asset tokenization platform. Holders can tokenize real-world assets with priority queue access, reduced fees, and additional yield opportunities.",
+  "attributes": {
+    "tier": "pioneer",
+    "access_level": "full",
+    "transferable": true,
+    "early_access": true,
+    "industry": "finance",
+    "rarity": "legendary",
+    "fee_reduction": 30
+  },
+  "monetization_dna": {
+    "royalty": {
+      "creator_royalty": 5.0,
+      "platform_fee": 2.5,
+      "dao_treasury": 1.5
+    },
+    "yield_profile": "premium",
+    "revenue_streams": [
+      "license",
+      "tokenization_fees",
+      "secondary_sales",
+      "yield_farming"
+    ],
+    "token_economics": {
+      "initial_value": 750.0,
+      "token_type": "access_token",
+      "yield_mechanism": "fee-sharing"
+    }
+  },
+  "cid": "QmMint123456789",
+  "ipfs_uri": "ipfs://QmMint123456789",
+  "ens_uri": "scrollchain.grid.eth/reputation/scrollmint-pioneer-001",
+  "created_at": "2025-05-06T10:00:00Z",
+  "token_standard": "ERC-721",
+  "collection_name": "ScrollChain Reputation NFTs"
+}

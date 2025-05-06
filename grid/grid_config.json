@@ -1,0 +1,47 @@
+{
+  "version": "1.0",
+  "created_at": "2025-05-06T10:00:00Z",
+  "updated_at": "2025-05-06T10:00:00Z",
+  "grid_settings": {
+    "default_reputation_threshold": 50,
+    "capital_multiplier": 2.5,
+    "nft_gate_required": true,
+    "auto_mint": true,
+    "dao_integration": true
+  },
+  "reputation_factors": {
+    "vault_activity": 0.3,
+    "wallet_actions": 0.2,
+    "token_behaviors": 0.2,
+    "dao_participation": 0.15,
+    "time_factor": 0.15
+  },
+  "nft_tiers": {
+    "pioneer": {
+      "min_reputation": 80,
+      "capital_multiplier": 3.0,
+      "access_level": "full"
+    },
+    "contributor": {
+      "min_reputation": 60,
+      "capital_multiplier": 2.0,
+      "access_level": "standard"
+    },
+    "member": {
+      "min_reputation": 40,
+      "capital_multiplier": 1.5,
+      "access_level": "basic"
+    },
+    "observer": {
+      "min_reputation": 20,
+      "capital_multiplier": 1.0,
+      "access_level": "limited"
+    }
+  },
+  "capital_channels": {
+    "vault_lending": true,
+    "nft_backed_loans": true,
+    "dao_approved_capital": true,
+    "automated_liquidity": true
+  }
+}

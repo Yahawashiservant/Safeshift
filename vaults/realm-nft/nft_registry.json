@@ -1,0 +1,49 @@
+{
+  "version": "1.0",
+  "created_at": "2025-05-06T10:00:00Z",
+  "updated_at": "2025-05-06T10:00:00Z",
+  "nfts": {
+    "solarvault-token-001": {
+      "id": "solarvault-token-001",
+      "name": "SolarVault Token",
+      "realm": "realm-solar",
+      "purpose": "Represents verified lead vault",
+      "cid": "QmSolarNFT123456789",
+      "created_at": "2025-05-06T10:00:00Z",
+      "metadata_path": "vaults/realm-nft/solarvault_token.json"
+    },
+    "roofingcred-nft-001": {
+      "id": "roofingcred-nft-001",
+      "name": "RoofingCred NFT",
+      "realm": "realm-construction",
+      "purpose": "Reputation NFT for lead + claim",
+      "cid": "QmRoof123456789",
+      "created_at": "2025-05-06T10:00:00Z",
+      "metadata_path": "vaults/realm-nft/roofingcred_nft.json"
+    },
+    "scrollmint-pioneer-001": {
+      "id": "scrollmint-pioneer-001",
+      "name": "ScrollMint Pioneer",
+      "realm": "realm-mint",
+      "purpose": "Early asset tokenization access",
+      "cid": "QmMint123456789",
+      "created_at": "2025-05-06T10:00:00Z",
+      "metadata_path": "vaults/realm-nft/scrollmint_pioneer.json"
+    },
+    "reputationbond-x-001": {
+      "id": "reputationbond-x-001",
+      "name": "ReputationBond X",
+      "realm": "realm-core",
+      "purpose": "Weighted vault-backed reputation pass",
+      "cid": "QmRepX123456789",
+      "created_at": "2025-05-06T10:00:00Z",
+      "metadata_path": "vaults/realm-nft/reputationbond_x.json"
+    }
+  },
+  "metadata": {
+    "base_ipfs_uri": "ipfs://Qm",
+    "base_ens_uri": "scrollchain.grid.eth",
+    "token_standard": "ERC-721",
+    "collection_name": "ScrollChain Reputation NFTs"
+  }
+}

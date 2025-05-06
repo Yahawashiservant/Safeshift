@@ -1,0 +1,41 @@
+{
+  "id": "reputationbond-x-001",
+  "name": "ReputationBond X",
+  "realm": "realm-core",
+  "purpose": "Weighted vault-backed reputation pass",
+  "description": "The ReputationBond X represents the highest tier of ScrollChain's reputation system. This soulbound token confers enhanced voting rights, capital allocation weight, and cross-vertical influence across the entire ScrollChain ecosystem.",
+  "attributes": {
+    "tier": "pioneer",
+    "access_level": "full",
+    "transferable": false,
+    "bond_type": "reputation",
+    "weight_multiplier": 1.5,
+    "industry": "cross-vertical",
+    "rarity": "mythic",
+    "governance_power": "enhanced"
+  },
+  "monetization_dna": {
+    "royalty": {
+      "creator_royalty": 5.0,
+      "platform_fee": 2.5,
+      "dao_treasury": 2.0
+    },
+    "yield_profile": "governance",
+    "revenue_streams": [
+      "dao_rewards",
+      "protocol_fees",
+      "capital_allocation"
+    ],
+    "token_economics": {
+      "initial_value": 1000.0,
+      "token_type": "sbt_token",
+      "yield_mechanism": "governance-weighted"
+    }
+  },
+  "cid": "QmRepX123456789",
+  "ipfs_uri": "ipfs://QmRepX123456789",
+  "ens_uri": "scrollchain.grid.eth/reputation/reputationbond-x-001",
+  "created_at": "2025-05-06T10:00:00Z",
+  "token_standard": "ERC-721",
+  "collection_name": "ScrollChain Reputation NFTs"
+}

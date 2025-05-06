@@ -1,0 +1,176 @@
+{
+  "version": "1.0",
+  "created_at": "2025-05-06T10:00:00Z",
+  "updated_at": "2025-05-06T10:00:00Z",
+  "flows": {
+    "vault_to_vault": {
+      "enabled": true,
+      "fee": 0.1
+    },
+    "nft_backed": {
+      "enabled": true,
+      "collateral_ratio": 1.5,
+      "max_loan_duration_days": 30
+    },
+    "reputation_based": {
+      "enabled": true,
+      "min_reputation": 70,
+      "max_capital_percent": 20
+    },
+    "dao_governed": {
+      "enabled": true,
+      "approval_threshold": 0.66
+    }
+  },
+  "channels": {
+    "solar_vertical": {
+      "id": "solar_vertical",
+      "name": "Solar Vertical Investment Channel",
+      "flows": [
+        "flow_solar_001",
+        "flow_solar_002"
+      ],
+      "created_at": "2025-05-06T10:00:00Z",
+      "updated_at": "2025-05-06T10:00:00Z"
+    },
+    "construction_vertical": {
+      "id": "construction_vertical",
+      "name": "Construction Vertical Investment Channel",
+      "flows": [
+        "flow_construction_001"
+      ],
+      "created_at": "2025-05-06T10:00:00Z",
+      "updated_at": "2025-05-06T10:00:00Z"
+    },
+    "mint_vertical": {
+      "id": "mint_vertical",
+      "name": "Mint Vertical Investment Channel",
+      "flows": [
+        "flow_mint_001",
+        "flow_mint_002",
+        "flow_mint_003"
+      ],
+      "created_at": "2025-05-06T10:00:00Z",
+      "updated_at": "2025-05-06T10:00:00Z"
+    }
+  },
+  "active_flows": [
+    {
+      "id": "flow_solar_001",
+      "source_id": "entity1",
+      "target_id": "entity2",
+      "amount": 1000,
+      "flow_type": "reputation_based",
+      "source_reputation": 85,
+      "target_reputation": 70,
+      "status": "approved",
+      "created_at": "2025-05-01T10:00:00Z",
+      "approved_at": "2025-05-02T10:00:00Z",
+      "metadata": {
+        "channel": "solar_vertical",
+        "purpose": "Solar panel manufacturing investment",
+        "expected_return": 12.5
+      }
+    },
+    {
+      "id": "flow_solar_002",
+      "source_id": "entity2",
+      "target_id": "entity3",
+      "amount": 500,
+      "flow_type": "vault_to_vault",
+      "source_reputation": 70,
+      "target_reputation": 55,
+      "status": "approved",
+      "created_at": "2025-05-03T10:00:00Z",
+      "approved_at": "2025-05-03T10:00:00Z",
+      "metadata": {
+        "channel": "solar_vertical",
+        "purpose": "Solar installation partnership",
+        "expected_return": 8.5
+      }
+    },
+    {
+      "id": "flow_construction_001",
+      "source_id": "entity1",
+      "target_id": "entity4",
+      "amount": 750,
+      "flow_type": "nft_backed",
+      "source_reputation": 85,
+      "target_reputation": 40,
+      "status": "approved",
+      "created_at": "2025-05-04T10:00:00Z",
+      "approved_at": "2025-05-05T10:00:00Z",
+      "metadata": {
+        "channel": "construction_vertical",
+        "purpose": "Roofing materials procurement",
+        "expected_return": 9.0,
+        "collateral": "roofingcred-nft-001"
+      }
+    },
+    {
+      "id": "flow_mint_001",
+      "source_id": "entity1",
+      "target_id": "entity5",
+      "amount": 300,
+      "flow_type": "dao_governed",
+      "source_reputation": 85,
+      "target_reputation": 25,
+      "status": "awaiting_approval",
+      "created_at": "2025-05-06T10:00:00Z",
+      "approval_threshold": 0.66,
+      "approvals": {
+        "entity2": {
+          "vote": "approve",
+          "weight": 70,
+          "timestamp": "2025-05-06T10:30:00Z"
+        },
+        "entity3": {
+          "vote": "approve",
+          "weight": 55,
+          "timestamp": "2025-05-06T10:45:00Z"
+        }
+      },
+      "total_votes": 125,
+      "approved_votes": 125,
+      "metadata": {
+        "channel": "mint_vertical",
+        "purpose": "Tokenization platform development",
+        "expected_return": 15.0
+      }
+    },
+    {
+      "id": "flow_mint_002",
+      "source_id": "entity2",
+      "target_id": "entity4",
+      "amount": 450,
+      "flow_type": "reputation_based",
+      "source_reputation": 70,
+      "target_reputation": 40,
+      "status": "approved",
+      "created_at": "2025-05-05T10:00:00Z",
+      "approved_at": "2025-05-05T11:00:00Z",
+      "metadata": {
+        "channel": "mint_vertical",
+        "purpose": "Smart contract development",
+        "expected_return": 10.5
+      }
+    },
+    {
+      "id": "flow_mint_003",
+      "source_id": "entity3",
+      "target_id": "entity5",
+      "amount": 200,
+      "flow_type": "vault_to_vault",
+      "source_reputation": 55,
+      "target_reputation": 25,
+      "status": "approved",
+      "created_at": "2025-05-04T10:00:00Z",
+      "approved_at": "2025-05-04T10:30:00Z",
+      "metadata": {
+        "channel": "mint_vertical",
+        "purpose": "Marketing for tokenization platform",
+        "expected_return": 7.5
+      }
+    }
+  ]
+}

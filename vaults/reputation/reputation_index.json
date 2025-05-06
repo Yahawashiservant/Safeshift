@@ -1,0 +1,207 @@
+{
+  "version": "1.0",
+  "created_at": "2025-05-06T10:00:00Z",
+  "updated_at": "2025-05-06T10:00:00Z",
+  "entities": {
+    "entity1": {
+      "current_score": 85,
+      "previous_score": 80,
+      "history": [
+        {
+          "timestamp": "2025-04-01T10:00:00Z",
+          "score": 70,
+          "factors": {
+            "vault_activity": 24,
+            "wallet_actions": 16,
+            "token_behaviors": 15,
+            "dao_participation": 10,
+            "time_factor": 5
+          }
+        },
+        {
+          "timestamp": "2025-05-01T10:00:00Z",
+          "score": 80,
+          "factors": {
+            "vault_activity": 27,
+            "wallet_actions": 18,
+            "token_behaviors": 16,
+            "dao_participation": 12,
+            "time_factor": 7
+          }
+        },
+        {
+          "timestamp": "2025-05-06T10:00:00Z",
+          "score": 85,
+          "factors": {
+            "vault_activity": 28,
+            "wallet_actions": 19,
+            "token_behaviors": 17,
+            "dao_participation": 13,
+            "time_factor": 8
+          }
+        }
+      ],
+      "last_updated": "2025-05-06T10:00:00Z"
+    },
+    "entity2": {
+      "current_score": 70,
+      "previous_score": 65,
+      "history": [
+        {
+          "timestamp": "2025-04-01T10:00:00Z",
+          "score": 60,
+          "factors": {
+            "vault_activity": 18,
+            "wallet_actions": 14,
+            "token_behaviors": 12,
+            "dao_participation": 10,
+            "time_factor": 6
+          }
+        },
+        {
+          "timestamp": "2025-05-01T10:00:00Z",
+          "score": 65,
+          "factors": {
+            "vault_activity": 21,
+            "wallet_actions": 15,
+            "token_behaviors": 13,
+            "dao_participation": 10,
+            "time_factor": 6
+          }
+        },
+        {
+          "timestamp": "2025-05-06T10:00:00Z",
+          "score": 70,
+          "factors": {
+            "vault_activity": 23,
+            "wallet_actions": 16,
+            "token_behaviors": 14,
+            "dao_participation": 11,
+            "time_factor": 6
+          }
+        }
+      ],
+      "last_updated": "2025-05-06T10:00:00Z"
+    },
+    "entity3": {
+      "current_score": 55,
+      "previous_score": 50,
+      "history": [
+        {
+          "timestamp": "2025-04-01T10:00:00Z",
+          "score": 45,
+          "factors": {
+            "vault_activity": 12,
+            "wallet_actions": 10,
+            "token_behaviors": 10,
+            "dao_participation": 8,
+            "time_factor": 5
+          }
+        },
+        {
+          "timestamp": "2025-05-01T10:00:00Z",
+          "score": 50,
+          "factors": {
+            "vault_activity": 15,
+            "wallet_actions": 12,
+            "token_behaviors": 10,
+            "dao_participation": 8,
+            "time_factor": 5
+          }
+        },
+        {
+          "timestamp": "2025-05-06T10:00:00Z",
+          "score": 55,
+          "factors": {
+            "vault_activity": 18,
+            "wallet_actions": 13,
+            "token_behaviors": 10,
+            "dao_participation": 9,
+            "time_factor": 5
+          }
+        }
+      ],
+      "last_updated": "2025-05-06T10:00:00Z"
+    },
+    "entity4": {
+      "current_score": 40,
+      "previous_score": 35,
+      "history": [
+        {
+          "timestamp": "2025-04-01T10:00:00Z",
+          "score": 30,
+          "factors": {
+            "vault_activity": 9,
+            "wallet_actions": 7,
+            "token_behaviors": 6,
+            "dao_participation": 5,
+            "time_factor": 3
+          }
+        },
+        {
+          "timestamp": "2025-05-01T10:00:00Z",
+          "score": 35,
+          "factors": {
+            "vault_activity": 12,
+            "wallet_actions": 8,
+            "token_behaviors": 7,
+            "dao_participation": 5,
+            "time_factor": 3
+          }
+        },
+        {
+          "timestamp": "2025-05-06T10:00:00Z",
+          "score": 40,
+          "factors": {
+            "vault_activity": 14,
+            "wallet_actions": 9,
+            "token_behaviors": 8,
+            "dao_participation": 6,
+            "time_factor": 3
+          }
+        }
+      ],
+      "last_updated": "2025-05-06T10:00:00Z"
+    },
+    "entity5": {
+      "current_score": 25,
+      "previous_score": 20,
+      "history": [
+        {
+          "timestamp": "2025-04-01T10:00:00Z",
+          "score": 15,
+          "factors": {
+            "vault_activity": 4,
+            "wallet_actions": 4,
+            "token_behaviors": 3,
+            "dao_participation": 2,
+            "time_factor": 2
+          }
+        },
+        {
+          "timestamp": "2025-05-01T10:00:00Z",
+          "score": 20,
+          "factors": {
+            "vault_activity": 6,
+            "wallet_actions": 5,
+            "token_behaviors": 4,
+            "dao_participation": 3,
+            "time_factor": 2
+          }
+        },
+        {
+          "timestamp": "2025-05-06T10:00:00Z",
+          "score": 25,
+          "factors": {
+            "vault_activity": 8,
+            "wallet_actions": 6,
+            "token_behaviors": 5,
+            "dao_participation": 4,
+            "time_factor": 2
+          }
+        }
+      ],
+      "last_updated": "2025-05-06T10:00:00Z"
+    }
+  }
+}
