@@ -11,260 +11,306 @@ from datetime import datetime
 
 logger = logging.getLogger(__name__)
 
-# Ensure logs and vaults directories exist
-LOGS_DIR = "logs"
-VAULTS_DIR = "vaults"
-MARKETPLACE_DIR = "marketplace"
+# Ensure directories exist
+CONFIG_DIR = os.path.join("economy", "monetization")
+NFT_DIR = os.path.join("vaults", "nft")
+MARKET_DIR = os.path.join("market")
 
-os.makedirs(LOGS_DIR, exist_ok=True)
-os.makedirs(VAULTS_DIR, exist_ok=True)
-os.makedirs(MARKETPLACE_DIR, exist_ok=True)
-os.makedirs(os.path.join(MARKETPLACE_DIR, "agents"), exist_ok=True)
+os.makedirs(CONFIG_DIR, exist_ok=True)
+os.makedirs(NFT_DIR, exist_ok=True)
+os.makedirs(MARKET_DIR, exist_ok=True)
 
-# Monetization config file
-MONETIZATION_CONFIG = os.path.join(VAULTS_DIR, "monetization.json")
+# Configuration file
+CONFIG_FILE = os.path.join(CONFIG_DIR, "monetization_config.json")
+TRANSACTION_LOG = os.path.join(CONFIG_DIR, "transaction_log.json")
+STOREFRONT_FILE = os.path.join(MARKET_DIR, "storefront.json")
 
 class MonetizationService:
     """Layer 42: Monetization DNA Embedding Service"""
     
     def __init__(self):
-        self.loaded = False
-        self.config = {
-            "fee_structure": {
-                "transaction": 0.01,  # 1% transaction fee
-                "deployment": 0.05,   # 5% deployment fee
-                "agent_usage": 0.02,  # 2% agent usage fee
-                "vault_storage": 0.03  # 3% vault storage fee
-            },
-            "yield_rates": {
-                "staking": 0.08,  # 8% annual yield for staking
-                "providing_liquidity": 0.12,  # 12% annual yield for providing liquidity
-                "agent_deployment": 0.15  # 15% annual yield for deploying agents
-            },
-            "revenue_sharing": {
-                "creator": 0.70,  # 70% to creator
-                "platform": 0.20,  # 20% to platform
-                "dao": 0.10  # 10% to DAO
-            }
-        }
+        self.config = self._load_config()
         
-        # Load or initialize monetization config
-        self._load_config()
+        # Ensure transaction log exists
+        if not os.path.exists(TRANSACTION_LOG):
+            with open(TRANSACTION_LOG, 'w') as f:
+                json.dump({"transactions": [], "created_at": datetime.utcnow().isoformat()}, f, indent=2)
+        
+        # Ensure storefront exists
+        if not os.path.exists(STOREFRONT_FILE):
+            with open(STOREFRONT_FILE, 'w') as f:
+                json.dump({"assets": [], "created_at": datetime.utcnow().isoformat()}, f, indent=2)
     
     def _load_config(self):
         """Load monetization configuration or create if not exists"""
         try:
-            if os.path.exists(MONETIZATION_CONFIG):
-                with open(MONETIZATION_CONFIG, 'r') as f:
-                    self.config = json.load(f)
+            if os.path.exists(CONFIG_FILE):
+                with open(CONFIG_FILE, 'r') as f:
+                    config = json.load(f)
                 logger.info("Loaded monetization configuration")
-            else:
-                # Initialize with default config and save
-                self.config["created_at"] = datetime.utcnow().isoformat()
-                self._save_config()
-                logger.info("Initialized default monetization configuration")
-            
-            self.loaded = True
-            
+                return config
         except Exception as e:
-            logger.exception(f"Error loading monetization config: {e}")
-            self.loaded = False
+            logger.error(f"Error loading monetization configuration: {e}")
+        
+        # Create default configuration
+        config = {
+            "version": "1.0",
+            "created_at": datetime.utcnow().isoformat(),
+            "updated_at": datetime.utcnow().isoformat(),
+            "royalty_settings": {
+                "default_creator_royalty": 5.0,  # 5%
+                "default_platform_fee": 2.5,  # 2.5%
+                "default_dao_treasury": 1.0  # 1%
+            },
+            "yield_rates": {
+                "base_rate": 3.0,  # 3% annual yield
+                "premium_rate": 7.0,  # 7% annual yield
+                "dao_governance_boost": 2.0  # 2% additional for DAO governance
+            },
+            "token_types": {
+                "vault_token": {
+                    "description": "Token representing ownership stake in a vault",
+                    "yield_profile": "standard"
+                },
+                "agent_token": {
+                    "description": "Token representing agent abilities and permissions",
+                    "yield_profile": "premium"
+                },
+                "sbt_token": {
+                    "description": "Soul-bound token representing non-transferable achievements",
+                    "yield_profile": "governance"
+                }
+            },
+            "token_economics": {
+                "max_supply": 100000000,
+                "initial_distribution": {
+                    "creators": 20,  # 20%
+                    "community": 30,  # 30%
+                    "dao_treasury": 20,  # 20%
+                    "ecosystem_growth": 20,  # 20%
+                    "team_investors": 10  # 10%
+                }
+            }
+        }
+        
+        # Save the new configuration
+        try:
+            with open(CONFIG_FILE, 'w') as f:
+                json.dump(config, f, indent=2)
+            logger.info("Created new monetization configuration")
+        except Exception as e:
+            logger.error(f"Error creating monetization configuration: {e}")
+        
+        return config
     
     def _save_config(self):
         """Save current monetization configuration"""
         try:
             self.config["updated_at"] = datetime.utcnow().isoformat()
-            
-            with open(MONETIZATION_CONFIG, 'w') as f:
+            with open(CONFIG_FILE, 'w') as f:
                 json.dump(self.config, f, indent=2)
-                
-            logger.info("Saved monetization configuration")
-            
         except Exception as e:
-            logger.exception(f"Error saving monetization config: {e}")
+            logger.error(f"Error saving monetization configuration: {e}")
     
     def create_nft_metadata(self, name, asset_type, description, creator, attributes=None):
         """Create NFT metadata with monetization DNA embedded"""
         try:
-            nft_id = str(uuid.uuid4())
+            # Generate a unique ID
+            asset_id = str(uuid.uuid4())
             
-            # Create base NFT metadata
+            # Determine royalty settings
+            royalty_settings = self.config["royalty_settings"]
+            
+            # Create metadata
             metadata = {
-                "id": nft_id,
+                "id": asset_id,
                 "name": name,
-                "description": description,
                 "asset_type": asset_type,
+                "description": description,
                 "creator": creator,
                 "created_at": datetime.utcnow().isoformat(),
                 "attributes": attributes or {},
-                
-                # Monetization DNA (Layer 42)
                 "monetization_dna": {
-                    "royalty_percentage": self.config["fee_structure"]["transaction"],
-                    "revenue_sharing": self.config["revenue_sharing"],
-                    "yield_rate": self.config["yield_rates"].get(asset_type, 0.05),
-                    "lineage_id": f"scrollchain-{str(uuid.uuid4())[:8]}",
-                    "marketplace_ready": True
+                    "royalty": {
+                        "creator_royalty": royalty_settings["default_creator_royalty"],
+                        "platform_fee": royalty_settings["default_platform_fee"],
+                        "dao_treasury": royalty_settings["default_dao_treasury"]
+                    },
+                    "yield_profile": self.config["token_types"].get(
+                        asset_type, {"yield_profile": "standard"}
+                    )["yield_profile"],
+                    "revenue_streams": [
+                        "license",
+                        "usage_fees",
+                        "secondary_sales"
+                    ],
+                    "token_economics": {
+                        "initial_value": 10.0,  # Example value
+                        "token_type": asset_type,
+                        "yield_mechanism": "auto-compound"
+                    }
                 }
             }
             
-            # Save NFT metadata to appropriate location
-            nft_path = os.path.join(MARKETPLACE_DIR, f"nft-{nft_id}.json")
-            
-            with open(nft_path, 'w') as f:
+            # Save metadata to file
+            metadata_path = os.path.join(NFT_DIR, f"{asset_id}.json")
+            with open(metadata_path, 'w') as f:
                 json.dump(metadata, f, indent=2)
             
-            logger.info(f"Created NFT metadata for {name} with ID {nft_id}")
+            # Add to storefront
+            try:
+                with open(STOREFRONT_FILE, 'r') as f:
+                    storefront = json.load(f)
+                
+                storefront_entry = {
+                    "id": asset_id,
+                    "name": name,
+                    "asset_type": asset_type,
+                    "creator": creator,
+                    "created_at": metadata["created_at"],
+                    "metadata_path": metadata_path
+                }
+                
+                storefront["assets"].append(storefront_entry)
+                storefront["updated_at"] = datetime.utcnow().isoformat()
+                
+                with open(STOREFRONT_FILE, 'w') as f:
+                    json.dump(storefront, f, indent=2)
+            except Exception as e:
+                logger.error(f"Error updating storefront: {e}")
             
-            return {"id": nft_id, "metadata_path": nft_path, "metadata": metadata}
+            logger.info(f"Created NFT metadata for {name} ({asset_id})")
+            
+            return {
+                "id": asset_id,
+                "name": name,
+                "asset_type": asset_type,
+                "metadata_path": metadata_path,
+                "status": "created"
+            }
             
         except Exception as e:
-            logger.exception(f"Error creating NFT metadata: {e}")
+            logger.error(f"Error creating NFT metadata: {e}")
             return {"error": str(e)}
     
     def mint_agent_nft(self, agent_name, agent_type, description, capabilities=None):
         """Mint an agent as an NFT with monetization features"""
         try:
+            # Create extended attributes for agent NFT
             attributes = {
                 "agent_type": agent_type,
-                "capabilities": capabilities or ["task_execution", "monitoring"],
-                "performance_tier": "standard",
-                "compatible_verticals": ["all"]
+                "capabilities": capabilities or ["general_assistance"],
+                "agent_version": "1.0",
+                "intelligence_level": "adaptive",
+                "compatibility": ["ScrollChain", "External APIs", "Autonomous Execution"]
             }
             
             # Create NFT metadata
             nft_result = self.create_nft_metadata(
-                name=agent_name,
-                asset_type="agent_deployment",
+                name=f"{agent_name} Agent",
+                asset_type="agent_token",
                 description=description,
-                creator="ScrollChain System",
+                creator="ScrollChain",
                 attributes=attributes
             )
             
             if "error" in nft_result:
                 return nft_result
             
-            # Create agent-specific JSON
-            agent_data = {
-                "id": nft_result["metadata"]["id"],
-                "name": agent_name,
-                "type": agent_type,
-                "description": description,
-                "capabilities": attributes["capabilities"],
-                "monetization": {
-                    "pricing": {
-                        "one_time": 100,  # Example price
-                        "subscription": 10  # Example monthly price
-                    },
-                    "yield_rate": nft_result["metadata"]["monetization_dna"]["yield_rate"],
-                    "revenue_sharing": nft_result["metadata"]["monetization_dna"]["revenue_sharing"]
-                },
-                "created_at": datetime.utcnow().isoformat()
-            }
-            
-            # Save agent data
-            agent_path = os.path.join(MARKETPLACE_DIR, "agents", f"{agent_name.lower().replace(' ', '-')}.json")
-            
-            with open(agent_path, 'w') as f:
-                json.dump(agent_data, f, indent=2)
-            
-            logger.info(f"Minted agent NFT for {agent_name}")
+            # Register a transaction
+            self.register_transaction(
+                transaction_type="mint",
+                amount=0,  # No immediate financial transaction
+                description=f"Minted agent NFT: {agent_name}",
+                metadata={
+                    "agent_name": agent_name,
+                    "nft_id": nft_result["id"]
+                }
+            )
             
             return {
-                "id": nft_result["metadata"]["id"],
                 "agent_name": agent_name,
-                "nft_path": nft_result["metadata_path"],
-                "agent_path": agent_path,
-                "status": "minted"
+                "nft_id": nft_result["id"],
+                "status": "minted",
+                "metadata_path": nft_result["metadata_path"]
             }
             
         except Exception as e:
-            logger.exception(f"Error minting agent NFT: {e}")
+            logger.error(f"Error minting agent NFT: {e}")
             return {"error": str(e)}
     
     def register_transaction(self, transaction_type, amount, description="", metadata=None):
         """Register a monetized transaction in the system"""
         try:
-            transaction_id = str(uuid.uuid4())
-            
-            # Calculate fees based on transaction type
-            fee_percentage = self.config["fee_structure"].get(transaction_type, 0.01)
-            fee_amount = amount * fee_percentage
-            
             # Create transaction record
             transaction = {
-                "id": transaction_id,
+                "id": str(uuid.uuid4()),
                 "type": transaction_type,
                 "amount": amount,
-                "fee_percentage": fee_percentage,
-                "fee_amount": fee_amount,
-                "net_amount": amount - fee_amount,
                 "description": description,
                 "metadata": metadata or {},
-                "timestamp": datetime.utcnow().isoformat(),
-                "status": "processed"
+                "timestamp": datetime.utcnow().isoformat()
             }
             
-            # Apply revenue sharing
-            revenue_sharing = {}
-            for party, share in self.config["revenue_sharing"].items():
-                revenue_sharing[party] = fee_amount * share
+            # Load transaction log
+            try:
+                with open(TRANSACTION_LOG, 'r') as f:
+                    transaction_log = json.load(f)
+            except Exception:
+                transaction_log = {"transactions": [], "created_at": datetime.utcnow().isoformat()}
             
-            transaction["revenue_sharing"] = revenue_sharing
+            # Add transaction and save
+            transaction_log["transactions"].append(transaction)
+            transaction_log["updated_at"] = datetime.utcnow().isoformat()
             
-            # Save transaction
-            # TODO: In a real system, this would go to a database
-            # For now we'll save to a JSON file
-            transactions_file = os.path.join(LOGS_DIR, "transactions.json")
+            with open(TRANSACTION_LOG, 'w') as f:
+                json.dump(transaction_log, f, indent=2)
             
-            if os.path.exists(transactions_file):
-                with open(transactions_file, 'r') as f:
-                    try:
-                        transactions = json.load(f)
-                    except json.JSONDecodeError:
-                        transactions = {"transactions": []}
-            else:
-                transactions = {"transactions": []}
-            
-            transactions["transactions"].append(transaction)
-            
-            with open(transactions_file, 'w') as f:
-                json.dump(transactions, f, indent=2)
-            
-            logger.info(f"Registered {transaction_type} transaction with ID {transaction_id}")
+            logger.info(f"Registered transaction: {transaction_type} for {amount}")
             
             return {
-                "id": transaction_id,
+                "transaction_id": transaction["id"],
+                "type": transaction_type,
                 "amount": amount,
-                "fee_amount": fee_amount,
-                "status": "processed"
+                "status": "registered"
             }
             
         except Exception as e:
-            logger.exception(f"Error registering transaction: {e}")
+            logger.error(f"Error registering transaction: {e}")
             return {"error": str(e)}
     
     def calculate_yield(self, principal, asset_type, time_period_days):
         """Calculate yield for a given asset type and time period"""
         try:
-            # Get the yield rate for the asset type
-            annual_rate = self.config["yield_rates"].get(asset_type, 0.05)
+            # Get yield rate based on asset type
+            token_type = self.config["token_types"].get(asset_type, {"yield_profile": "standard"})
+            yield_profile = token_type["yield_profile"]
+            
+            # Get base yield rate
+            if yield_profile == "premium":
+                annual_rate = self.config["yield_rates"]["premium_rate"]
+            elif yield_profile == "governance":
+                annual_rate = self.config["yield_rates"]["base_rate"] + self.config["yield_rates"]["dao_governance_boost"]
+            else:
+                annual_rate = self.config["yield_rates"]["base_rate"]
+            
+            # Convert annual rate to daily
+            daily_rate = annual_rate / 365.0
             
             # Calculate yield
-            daily_rate = annual_rate / 365
-            yield_amount = principal * daily_rate * time_period_days
+            earned_yield = principal * (daily_rate / 100.0) * time_period_days
             
             return {
                 "principal": principal,
+                "asset_type": asset_type,
+                "yield_profile": yield_profile,
                 "annual_rate": annual_rate,
-                "daily_rate": daily_rate,
-                "days": time_period_days,
-                "yield_amount": yield_amount,
-                "total_value": principal + yield_amount
+                "time_period_days": time_period_days,
+                "earned_yield": earned_yield
             }
             
         except Exception as e:
-            logger.exception(f"Error calculating yield: {e}")
+            logger.error(f"Error calculating yield: {e}")
             return {"error": str(e)}
     
     def get_config(self):
@@ -274,19 +320,23 @@ class MonetizationService:
     def update_config(self, new_config):
         """Update the monetization configuration"""
         try:
-            # Merge the new config with the existing one
-            for category, values in new_config.items():
-                if category in self.config and isinstance(values, dict):
-                    self.config[category].update(values)
-                else:
-                    self.config[category] = values
+            # Update config
+            for key, value in new_config.items():
+                if key in self.config:
+                    if isinstance(value, dict) and isinstance(self.config[key], dict):
+                        # Merge dictionaries
+                        self.config[key].update(value)
+                    else:
+                        # Replace value
+                        self.config[key] = value
             
+            # Save updated config
             self._save_config()
             
             return {"status": "updated", "config": self.config}
             
         except Exception as e:
-            logger.exception(f"Error updating monetization config: {e}")
+            logger.error(f"Error updating configuration: {e}")
             return {"error": str(e)}
 
 # Create a singleton instance

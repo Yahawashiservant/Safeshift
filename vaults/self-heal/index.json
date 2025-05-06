@@ -1,0 +1,25 @@
+{
+  "status": "initialized",
+  "components": {
+    "api": {
+      "status": "unknown",
+      "last_check": null
+    },
+    "database": {
+      "status": "unknown",
+      "last_check": null
+    },
+    "agents": {
+      "status": "unknown",
+      "last_check": null
+    },
+    "vaults": {
+      "status": "unknown",
+      "last_check": null
+    }
+  },
+  "anomalies": [],
+  "repairs": [],
+  "created_at": "2025-05-06T09:54:48.101925",
+  "updated_at": "2025-05-06T09:54:48.101932"
+}

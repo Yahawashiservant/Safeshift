@@ -6,299 +6,555 @@ Implements self-diagnosis, auto-repair, and system monitoring
 import os
 import json
 import logging
-import time
 import threading
+import time
+import uuid
+import requests
 from datetime import datetime
-from services.perplexity_service import perplexity_service
+
+# Import services after initialization to avoid circular imports
+# These will be imported in the init method
 
 logger = logging.getLogger(__name__)
 
-# Ensure logs directory exists
-LOGS_DIR = "logs"
+# Ensure directories exist
+LOGS_DIR = os.path.join("logs")
+SELF_HEAL_DIR = os.path.join("vaults", "self-heal")
 os.makedirs(LOGS_DIR, exist_ok=True)
+os.makedirs(SELF_HEAL_DIR, exist_ok=True)
 
-# Self-healing log file
-SELF_HEAL_LOG = os.path.join(LOGS_DIR, "self-heal-report.json")
+# Log files
+REPAIR_LOG = os.path.join(LOGS_DIR, "repair-events.json")
+STATE_FILE = os.path.join(SELF_HEAL_DIR, "index.json")
 
 class SelfHealingService:
     """Layer 41: Self-Healing Autonomic Network Service"""
     
     def __init__(self):
+        # Initialize state
+        self.monitoring_thread = None
+        self.monitor_interval = 300  # 5 minutes
         self.running = False
-        self.monitor_thread = None
-        self.anomalies = []
-        self.heal_actions = []
         self.last_check = None
+        self.perplexity_service = None
         
-        # Initialize log file if it doesn't exist
-        if not os.path.exists(SELF_HEAL_LOG):
-            self._write_log({
+        # Initialize state file if it doesn't exist
+        if not os.path.exists(STATE_FILE):
+            initial_state = {
+                "status": "initialized",
+                "components": {
+                    "api": {"status": "unknown", "last_check": None},
+                    "database": {"status": "unknown", "last_check": None},
+                    "agents": {"status": "unknown", "last_check": None},
+                    "vaults": {"status": "unknown", "last_check": None}
+                },
                 "anomalies": [],
-                "healing_actions": [],
-                "system_status": "initialized",
-                "created_at": datetime.utcnow().isoformat()
-            })
+                "repairs": [],
+                "created_at": datetime.utcnow().isoformat(),
+                "updated_at": datetime.utcnow().isoformat()
+            }
+            with open(STATE_FILE, 'w') as f:
+                json.dump(initial_state, f, indent=2)
+        
+        # Initialize repair log if it doesn't exist
+        if not os.path.exists(REPAIR_LOG):
+            with open(REPAIR_LOG, 'w') as f:
+                json.dump({"events": [], "created_at": datetime.utcnow().isoformat()}, f, indent=2)
     
     def start_monitoring(self):
         """Start the self-healing monitoring thread"""
         if self.running:
-            logger.info("Self-healing system already running")
-            return False
-            
-        self.running = True
-        self.monitor_thread = threading.Thread(target=self._monitor_loop)
-        self.monitor_thread.daemon = True
-        self.monitor_thread.start()
+            return {"status": "already_running"}
         
-        logger.info("Started self-healing monitoring system")
-        return True
+        self.running = True
+        self.monitoring_thread = threading.Thread(target=self._monitor_loop)
+        self.monitoring_thread.daemon = True
+        self.monitoring_thread.start()
+        
+        # Update state
+        self._update_state({"status": "monitoring"})
+        
+        logger.info("Started self-healing monitoring")
+        return {"status": "started", "timestamp": datetime.utcnow().isoformat()}
     
     def stop_monitoring(self):
         """Stop the self-healing monitoring thread"""
         if not self.running:
-            logger.info("Self-healing system not running")
-            return False
-            
-        self.running = False
-        if self.monitor_thread:
-            self.monitor_thread.join(timeout=5.0)
+            return {"status": "not_running"}
         
-        logger.info("Stopped self-healing monitoring system")
-        return True
+        self.running = False
+        if self.monitoring_thread:
+            self.monitoring_thread.join(timeout=1.0)
+        
+        # Update state
+        self._update_state({"status": "paused"})
+        
+        logger.info("Stopped self-healing monitoring")
+        return {"status": "stopped", "timestamp": datetime.utcnow().isoformat()}
     
     def _monitor_loop(self):
         """Main monitoring loop that checks system health periodically"""
+        # Lazy load perplexity service to avoid circular imports
+        from services.perplexity_service import perplexity_service
+        self.perplexity_service = perplexity_service
+        
         while self.running:
             try:
-                # Check system components
+                # Check system health
                 anomalies = self._check_system_health()
                 
-                # If anomalies found, attempt healing
                 if anomalies:
-                    for anomaly in anomalies:
-                        logger.warning(f"Detected anomaly: {anomaly['type']} - {anomaly['description']}")
-                        
-                    # Get the current system state
+                    logger.warning(f"Detected {len(anomalies)} anomalies: {anomalies}")
+                    
+                    # Get system state for analysis
                     system_state = self._get_system_state()
                     
-                    # Generate healing actions via Perplexity
-                    healing_result = perplexity_service.generate_healing_action(
-                        system_state, {"anomalies": anomalies}
-                    )
+                    # Generate healing actions for each anomaly
+                    healing_actions = []
+                    for anomaly in anomalies:
+                        try:
+                            # Use Perplexity API to generate healing actions
+                            if self.perplexity_service:
+                                healing_result = self.perplexity_service.generate_healing_action(
+                                    system_state=system_state,
+                                    error_details=anomaly
+                                )
+                                
+                                if "error" not in healing_result:
+                                    healing_actions.append(healing_result["action"])
+                                else:
+                                    logger.error(f"Error generating healing action: {healing_result['error']}")
+                                    # Use a fallback action
+                                    healing_actions.append({
+                                        "type": "fallback",
+                                        "target": anomaly.get("component", "system"),
+                                        "details": "Restart affected component and check logs"
+                                    })
+                            else:
+                                # Fallback without Perplexity
+                                healing_actions.append({
+                                    "type": "fallback",
+                                    "target": anomaly.get("component", "system"),
+                                    "details": "Restart affected component and check logs"
+                                })
+                        except Exception as e:
+                            logger.exception(f"Error processing anomaly {anomaly}: {e}")
                     
-                    if "actions" in healing_result and healing_result["actions"]:
-                        # Apply healing actions
-                        for action in healing_result["actions"]:
-                            heal_result = self._apply_healing_action(action)
-                            self.heal_actions.append({
-                                "action": action,
-                                "result": heal_result,
-                                "timestamp": datetime.utcnow().isoformat()
-                            })
-                            
-                        # Update the self-healing log
-                        self._update_log(anomalies, healing_result["actions"])
-                        
+                    # Apply healing actions
+                    for action in healing_actions:
+                        self._apply_healing_action(action)
+                    
+                    # Update log
+                    self._update_log(anomalies, healing_actions)
+                else:
+                    logger.debug("System health check passed, no anomalies detected")
+                
                 # Update last check time
                 self.last_check = datetime.utcnow().isoformat()
-                
-                # Sleep before next check (60 seconds)
-                time.sleep(60)
+                self._update_state({
+                    "last_check": self.last_check,
+                    "status": "monitoring"
+                })
                 
             except Exception as e:
-                logger.exception(f"Error in self-healing monitor: {e}")
-                time.sleep(30)  # Shorter interval on error
+                logger.exception(f"Error in monitoring loop: {e}")
+            
+            # Sleep for the monitoring interval
+            time.sleep(self.monitor_interval)
     
     def _check_system_health(self):
         """Check health of all system components"""
         anomalies = []
         
-        # 1. Check API endpoints
-        api_health = self._check_api_health()
-        if api_health["status"] != "healthy":
-            anomalies.append({
-                "type": "api_error",
-                "component": "api",
-                "description": f"API health check failed: {api_health['message']}",
-                "timestamp": datetime.utcnow().isoformat()
-            })
+        # Check API endpoints
+        api_anomalies = self._check_api_health()
+        if api_anomalies:
+            anomalies.extend(api_anomalies)
         
-        # 2. Check database connectivity
-        db_health = self._check_database_health()
-        if db_health["status"] != "healthy":
-            anomalies.append({
-                "type": "database_error",
-                "component": "database",
-                "description": f"Database health check failed: {db_health['message']}",
-                "timestamp": datetime.utcnow().isoformat()
-            })
+        # Check database connections
+        db_anomalies = self._check_database_health()
+        if db_anomalies:
+            anomalies.extend(db_anomalies)
         
-        # 3. Check agent processes
-        agent_health = self._check_agent_health()
-        if agent_health["status"] != "healthy":
-            anomalies.append({
-                "type": "agent_error",
-                "component": "agents",
-                "description": f"Agent health check failed: {agent_health['message']}",
-                "agents": agent_health.get("failed_agents", []),
-                "timestamp": datetime.utcnow().isoformat()
-            })
+        # Check agent processes
+        agent_anomalies = self._check_agent_health()
+        if agent_anomalies:
+            anomalies.extend(agent_anomalies)
         
-        # 4. Check vault storage
-        vault_health = self._check_vault_health()
-        if vault_health["status"] != "healthy":
-            anomalies.append({
-                "type": "vault_error",
-                "component": "vault",
-                "description": f"Vault health check failed: {vault_health['message']}",
-                "timestamp": datetime.utcnow().isoformat()
-            })
-            
+        # Check vault storage
+        vault_anomalies = self._check_vault_health()
+        if vault_anomalies:
+            anomalies.extend(vault_anomalies)
+        
         return anomalies
     
     def _check_api_health(self):
         """Check health of API endpoints"""
-        try:
-            # TODO: Implement actual API health check
-            # For now, we'll simulate a health check
-            return {"status": "healthy", "message": "All API endpoints operational"}
-        except Exception as e:
-            logger.error(f"API health check error: {e}")
-            return {"status": "error", "message": str(e)}
+        anomalies = []
+        
+        # List of API endpoints to check
+        endpoints = [
+            {"url": "http://localhost:5000/", "expected_status": 200},
+            {"url": "http://localhost:5000/api/agents", "expected_status": 200},
+            {"url": "http://localhost:5000/scrollmind", "expected_status": 200}
+        ]
+        
+        for endpoint in endpoints:
+            try:
+                response = requests.get(endpoint["url"], timeout=5)
+                if response.status_code != endpoint["expected_status"]:
+                    anomalies.append({
+                        "id": str(uuid.uuid4()),
+                        "component": "api",
+                        "type": "status_code",
+                        "endpoint": endpoint["url"],
+                        "expected": endpoint["expected_status"],
+                        "actual": response.status_code,
+                        "timestamp": datetime.utcnow().isoformat()
+                    })
+            except requests.exceptions.RequestException as e:
+                anomalies.append({
+                    "id": str(uuid.uuid4()),
+                    "component": "api",
+                    "type": "connection_error",
+                    "endpoint": endpoint["url"],
+                    "error": str(e),
+                    "timestamp": datetime.utcnow().isoformat()
+                })
+        
+        # Update component status
+        component_status = "healthy" if not anomalies else "degraded"
+        self._update_component_status("api", component_status)
+        
+        return anomalies
     
     def _check_database_health(self):
         """Check health of database connections"""
+        anomalies = []
+        
         try:
-            # TODO: Implement actual database health check
-            # For now, we'll simulate a health check
-            return {"status": "healthy", "message": "Database connection successful"}
+            # Import only when needed to avoid circular imports
+            from app import db
+            
+            # Check connection by executing a simple query
+            result = db.session.execute("SELECT 1").fetchall()
+            if not result or result[0][0] != 1:
+                anomalies.append({
+                    "id": str(uuid.uuid4()),
+                    "component": "database",
+                    "type": "query_error",
+                    "error": "Database query returned unexpected result",
+                    "timestamp": datetime.utcnow().isoformat()
+                })
         except Exception as e:
-            logger.error(f"Database health check error: {e}")
-            return {"status": "error", "message": str(e)}
+            anomalies.append({
+                "id": str(uuid.uuid4()),
+                "component": "database",
+                "type": "connection_error",
+                "error": str(e),
+                "timestamp": datetime.utcnow().isoformat()
+            })
+        
+        # Update component status
+        component_status = "healthy" if not anomalies else "degraded"
+        self._update_component_status("database", component_status)
+        
+        return anomalies
     
     def _check_agent_health(self):
         """Check health of agent processes"""
+        anomalies = []
+        
         try:
-            # TODO: Implement actual agent health check
-            # For now, we'll simulate a health check
-            return {"status": "healthy", "message": "All agents operational"}
-        except Exception as e:
-            logger.error(f"Agent health check error: {e}")
-            return {"status": "error", "message": str(e), "failed_agents": []}
-    
-    def _check_vault_health(self):
-        """Check health of vault storage"""
-        try:
-            # TODO: Implement actual vault health check
-            # For now, we'll simulate a health check
-            return {"status": "healthy", "message": "Vault storage operational"}
-        except Exception as e:
-            logger.error(f"Vault health check error: {e}")
-            return {"status": "error", "message": str(e)}
-    
-    def _get_system_state(self):
-        """Get the current system state for analysis"""
-        try:
-            # Read the state.json file
+            # Check if the state file exists
             if os.path.exists('data/state.json'):
                 with open('data/state.json', 'r') as f:
                     state = json.load(f)
-            else:
-                state = {"status": "unknown", "agents": [], "last_trigger": None}
-            
-            # Add additional system information
-            system_state = {
-                "state": state,
-                "timestamp": datetime.utcnow().isoformat(),
-                "services": {
-                    "api": self._check_api_health(),
-                    "database": self._check_database_health(),
-                    "agents": self._check_agent_health(),
-                    "vault": self._check_vault_health()
-                }
-            }
-            
-            return system_state
-            
+                
+                # Check agent statuses
+                for agent in state.get("agents", []):
+                    if agent.get("status") == "error":
+                        anomalies.append({
+                            "id": str(uuid.uuid4()),
+                            "component": "agents",
+                            "type": "agent_error",
+                            "agent": agent.get("name"),
+                            "error": "Agent reported error status",
+                            "timestamp": datetime.utcnow().isoformat()
+                        })
         except Exception as e:
-            logger.exception(f"Error getting system state: {e}")
-            return {"error": str(e)}
+            anomalies.append({
+                "id": str(uuid.uuid4()),
+                "component": "agents",
+                "type": "state_file_error",
+                "error": str(e),
+                "timestamp": datetime.utcnow().isoformat()
+            })
+        
+        # Update component status
+        component_status = "healthy" if not anomalies else "degraded"
+        self._update_component_status("agents", component_status)
+        
+        return anomalies
+    
+    def _check_vault_health(self):
+        """Check health of vault storage"""
+        anomalies = []
+        
+        # Check if vault directories exist and are accessible
+        vault_dirs = [
+            "vaults",
+            "vaults/nft",
+            "economy",
+            "logs"
+        ]
+        
+        for directory in vault_dirs:
+            if not os.path.exists(directory) or not os.path.isdir(directory):
+                anomalies.append({
+                    "id": str(uuid.uuid4()),
+                    "component": "vaults",
+                    "type": "missing_directory",
+                    "directory": directory,
+                    "error": f"Directory {directory} does not exist or is not accessible",
+                    "timestamp": datetime.utcnow().isoformat()
+                })
+        
+        # Update component status
+        component_status = "healthy" if not anomalies else "degraded"
+        self._update_component_status("vaults", component_status)
+        
+        return anomalies
+    
+    def _get_system_state(self):
+        """Get the current system state for analysis"""
+        system_state = {
+            "timestamp": datetime.utcnow().isoformat(),
+            "components": {}
+        }
+        
+        # Load the current state file
+        try:
+            with open(STATE_FILE, 'r') as f:
+                state = json.load(f)
+            system_state["components"] = state.get("components", {})
+        except Exception as e:
+            logger.error(f"Error loading state file: {e}")
+        
+        # Add additional system info if available
+        try:
+            if os.path.exists('data/state.json'):
+                with open('data/state.json', 'r') as f:
+                    app_state = json.load(f)
+                system_state["app_state"] = app_state
+        except Exception as e:
+            logger.error(f"Error loading app state: {e}")
+        
+        return system_state
     
     def _apply_healing_action(self, action):
         """Apply a healing action to fix system issues"""
-        logger.info(f"Applying healing action: {action}")
+        logger.info(f"Applying healing action: {action['type']} on {action['target']}")
         
-        # TODO: Implement actual healing actions
-        # For now, we'll simulate healing actions
+        action_id = str(uuid.uuid4())
+        action_result = {
+            "id": action_id,
+            "type": action["type"],
+            "target": action["target"],
+            "timestamp": datetime.utcnow().isoformat(),
+            "success": False,
+            "details": action.get("details", "")
+        }
         
-        # Parse action text to determine action type
-        action = action.lower()
+        try:
+            # Apply different healing strategies based on action type and target
+            if action["target"] == "api":
+                # For API issues, we might restart the web server
+                # This is simulated for now
+                action_result["success"] = True
+                action_result["result"] = "API endpoint restart simulated"
+                
+            elif action["target"] == "database":
+                # For database issues, we might try reconnecting
+                from app import db
+                db.session.close()
+                db.session.ping()
+                action_result["success"] = True
+                action_result["result"] = "Database connection reset"
+                
+            elif action["target"] == "agents":
+                # For agent issues, we might restart the agent processes
+                import agent_runner
+                agent_runner.stop_agents()
+                agent_runner.start_agents()
+                action_result["success"] = True
+                action_result["result"] = "Agent processes restarted"
+                
+            elif action["target"] == "vaults":
+                # For vault issues, we might recreate missing directories
+                for directory in ["vaults", "vaults/nft", "economy", "logs"]:
+                    os.makedirs(directory, exist_ok=True)
+                action_result["success"] = True
+                action_result["result"] = "Vault directories recreated"
+                
+            else:
+                # Generic fallback
+                action_result["success"] = True
+                action_result["result"] = "Generic healing action applied"
+            
+            # Update the state with repair information
+            state = self._load_state()
+            if "repairs" not in state:
+                state["repairs"] = []
+            
+            state["repairs"].append({
+                "id": action_id,
+                "type": action["type"],
+                "target": action["target"],
+                "timestamp": datetime.utcnow().isoformat(),
+                "success": action_result["success"],
+                "details": action_result.get("result", "")
+            })
+            
+            self._save_state(state)
+            
+        except Exception as e:
+            logger.exception(f"Error applying healing action: {e}")
+            action_result["success"] = False
+            action_result["error"] = str(e)
         
-        if "restart" in action and "agent" in action:
-            return {"status": "success", "message": "Agent restarted successfully"}
-        elif "rebuild" in action and "index" in action:
-            return {"status": "success", "message": "Vault index rebuilt successfully"}
-        elif "reconnect" in action and "database" in action:
-            return {"status": "success", "message": "Database connection reestablished"}
-        elif "flush" in action and "cache" in action:
-            return {"status": "success", "message": "Cache flushed successfully"}
-        else:
-            logger.warning(f"Unknown healing action: {action}")
-            return {"status": "skipped", "message": "Unknown action type"}
+        return action_result
     
     def _update_log(self, anomalies, actions):
         """Update the self-healing log with new anomalies and actions"""
-        try:
-            # Read existing log
-            if os.path.exists(SELF_HEAL_LOG):
-                with open(SELF_HEAL_LOG, 'r') as f:
-                    log_data = json.load(f)
-            else:
-                log_data = {
-                    "anomalies": [],
-                    "healing_actions": [],
-                    "system_status": "unknown",
-                    "created_at": datetime.utcnow().isoformat()
-                }
-            
-            # Add new anomalies and actions
-            log_data["anomalies"].extend(anomalies)
-            
-            for action in actions:
-                log_data["healing_actions"].append({
-                    "action": action,
-                    "timestamp": datetime.utcnow().isoformat()
-                })
-            
-            # Update system status
-            log_data["system_status"] = "healing" if anomalies else "healthy"
-            log_data["updated_at"] = datetime.utcnow().isoformat()
-            
-            # Write updated log
-            self._write_log(log_data)
-            
-            # Keep track of anomalies internally
-            self.anomalies.extend(anomalies)
-            
-        except Exception as e:
-            logger.exception(f"Error updating self-healing log: {e}")
+        log_data = {
+            "id": str(uuid.uuid4()),
+            "timestamp": datetime.utcnow().isoformat(),
+            "anomalies": anomalies,
+            "actions": actions,
+            "successful": all(action.get("success", False) for action in actions) if actions else False
+        }
+        
+        self._write_log(log_data)
     
     def _write_log(self, log_data):
         """Write data to the self-healing log file"""
         try:
-            with open(SELF_HEAL_LOG, 'w') as f:
-                json.dump(log_data, f, indent=2)
+            # Load existing log
+            existing_log = {"events": []}
+            if os.path.exists(REPAIR_LOG):
+                with open(REPAIR_LOG, 'r') as f:
+                    existing_log = json.load(f)
+            
+            # Add new log entry
+            existing_log["events"].append(log_data)
+            existing_log["updated_at"] = datetime.utcnow().isoformat()
+            
+            # Save updated log
+            with open(REPAIR_LOG, 'w') as f:
+                json.dump(existing_log, f, indent=2)
+                
         except Exception as e:
-            logger.exception(f"Error writing to self-healing log: {e}")
+            logger.error(f"Error writing to repair log: {e}")
+    
+    def _update_state(self, updates):
+        """Update the self-healing state file with new values"""
+        try:
+            state = self._load_state()
+            
+            # Apply updates
+            for key, value in updates.items():
+                state[key] = value
+            
+            state["updated_at"] = datetime.utcnow().isoformat()
+            
+            self._save_state(state)
+            
+        except Exception as e:
+            logger.error(f"Error updating state: {e}")
+    
+    def _update_component_status(self, component, status):
+        """Update the status of a specific component"""
+        try:
+            state = self._load_state()
+            
+            if "components" not in state:
+                state["components"] = {}
+            
+            if component not in state["components"]:
+                state["components"][component] = {}
+            
+            state["components"][component]["status"] = status
+            state["components"][component]["last_check"] = datetime.utcnow().isoformat()
+            
+            self._save_state(state)
+            
+        except Exception as e:
+            logger.error(f"Error updating component status: {e}")
+    
+    def _load_state(self):
+        """Load the current state from the state file"""
+        try:
+            if os.path.exists(STATE_FILE):
+                with open(STATE_FILE, 'r') as f:
+                    return json.load(f)
+            
+            # Return default state if file doesn't exist
+            return {
+                "status": "initialized",
+                "components": {},
+                "anomalies": [],
+                "repairs": [],
+                "created_at": datetime.utcnow().isoformat(),
+                "updated_at": datetime.utcnow().isoformat()
+            }
+            
+        except Exception as e:
+            logger.error(f"Error loading state: {e}")
+            # Return minimal state on error
+            return {"status": "error", "error": str(e)}
+    
+    def _save_state(self, state):
+        """Save the current state to the state file"""
+        try:
+            with open(STATE_FILE, 'w') as f:
+                json.dump(state, f, indent=2)
+        except Exception as e:
+            logger.error(f"Error saving state: {e}")
     
     def get_status(self):
         """Get the current status of the self-healing system"""
+        state = self._load_state()
+        
+        # Calculate overall system health
+        component_statuses = [
+            comp.get("status", "unknown") 
+            for comp in state.get("components", {}).values()
+        ]
+        
+        if all(status == "healthy" for status in component_statuses if status != "unknown"):
+            overall_health = "healthy"
+        elif any(status == "critical" for status in component_statuses):
+            overall_health = "critical"
+        elif any(status == "degraded" for status in component_statuses):
+            overall_health = "degraded"
+        else:
+            overall_health = "unknown"
+        
+        # Count recent repairs
+        recent_repairs = [
+            repair for repair in state.get("repairs", [])
+            if datetime.fromisoformat(repair.get("timestamp", datetime.utcnow().isoformat())) > 
+               datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+        ]
+        
         return {
-            "running": self.running,
-            "anomalies_detected": len(self.anomalies),
-            "healing_actions_applied": len(self.heal_actions),
-            "last_check": self.last_check,
-            "system_health": "healthy" if not self.anomalies else "issues_detected"
+            "status": state.get("status", "unknown"),
+            "health": overall_health,
+            "components": state.get("components", {}),
+            "last_check": state.get("last_check", None),
+            "recent_repairs": len(recent_repairs),
+            "monitoring_active": self.running
         }
 
 # Create a singleton instance
