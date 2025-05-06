@@ -1,0 +1,12 @@
+{
+  "id": "019b1170-1925-4c3e-88ae-559b8a45b22f",
+  "created_at": "2025-05-06T11:59:56.679153",
+  "updated_at": "2025-05-06T11:59:56.679153",
+  "interactions": [],
+  "context": {},
+  "settings": {
+    "model": "llama-3.1-sonar-small-128k-online",
+    "temperature": 0.2,
+    "search_recency": "month"
+  }
+}
