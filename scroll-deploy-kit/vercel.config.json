@@ -1,11 +1,11 @@
 {
   "version": 2,
   "name": "scrollchain-infinity",
-  "framework": "nextjs",
+  "framework": "flask",
   "builds": [
     {
-      "src": "package.json",
-      "use": "@vercel/next"
+      "src": "main.py",
+      "use": "@vercel/python"
     }
   ],
   "routes": [
@@ -85,7 +85,7 @@
     "silent": false,
     "autoJobCancelation": true
   },
-  "buildCommand": "next build",
-  "devCommand": "next dev",
-  "installCommand": "npm install"
+  "buildCommand": "pip install -r requirements.txt",
+  "devCommand": "gunicorn --bind 0.0.0.0:5000 --reuse-port --reload main:app",
+  "installCommand": "pip install gunicorn"
 }
