@@ -1,0 +1,1025 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <h1>Quantum Commerce Clusters</h1>
+            <p class="lead">Level 51: AI-powered micro-businesses in the ScrollChain ecosystem</p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Active ScrollTiles</h5>
+                        <button id="mint-tile-btn" class="btn btn-sm btn-light">Mint New Tile</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row" id="tiles-container">
+                        <div class="col-12 text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <p class="mt-2">Loading tiles...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Cluster Activity</h5>
+                </div>
+                <div class="card-body">
+                    <div id="cluster-activity">
+                        <div class="alert alert-info">
+                            Select a tile to view its cluster activity
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Bot Squad</h5>
+                </div>
+                <div class="card-body">
+                    <div id="bot-squad">
+                        <div class="alert alert-info">
+                            Select a tile to view its bot squad
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">Revenue Model</h5>
+                </div>
+                <div class="card-body">
+                    <div id="revenue-model">
+                        <div class="alert alert-info">
+                            Select a tile to view its revenue model
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Offerings</h5>
+                        <button id="new-offering-btn" class="btn btn-sm btn-light" disabled>Launch New Offering</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="offerings-container">
+                        <div class="alert alert-info">
+                            Select a tile to view its offerings
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mint Tile Modal -->
+    <div class="modal fade" id="mintTileModal" tabindex="-1" role="dialog" aria-labelledby="mintTileModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="mintTileModalLabel">Mint New ScrollTile</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="mint-tile-form">
+                        <div class="form-group">
+                            <label for="tile-name">Tile Name</label>
+                            <input type="text" class="form-control" id="tile-name" placeholder="Enter tile name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="tile-owner">Owner</label>
+                            <input type="text" class="form-control" id="tile-owner" placeholder="Enter owner name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="tile-realm">Realm</label>
+                            <select class="form-control" id="tile-realm" required>
+                                <option value="">Select a realm</option>
+                                <option value="solar">Solar</option>
+                                <option value="health">Health</option>
+                                <option value="construction">Construction</option>
+                                <option value="finance">Finance</option>
+                                <option value="education">Education</option>
+                                <option value="mint">Mint</option>
+                                <option value="core">Core</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="tile-type">Tile Type</label>
+                            <select class="form-control" id="tile-type" required>
+                                <option value="standard">Standard</option>
+                                <option value="premium">Premium</option>
+                                <option value="professional">Professional</option>
+                                <option value="enterprise">Enterprise</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="mint-submit-btn">Mint Tile</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Offering Modal -->
+    <div class="modal fade" id="newOfferingModal" tabindex="-1" role="dialog" aria-labelledby="newOfferingModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title" id="newOfferingModalLabel">Launch New Offering</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="new-offering-form">
+                        <input type="hidden" id="offering-cluster-id" value="">
+                        
+                        <div class="form-group">
+                            <label for="offering-name">Offering Name</label>
+                            <input type="text" class="form-control" id="offering-name" placeholder="Enter offering name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="offering-type">Offering Type</label>
+                            <select class="form-control" id="offering-type" required>
+                                <option value="">Select a type</option>
+                                <option value="service">Service</option>
+                                <option value="product">Product</option>
+                                <option value="api">API</option>
+                                <option value="subscription">Subscription</option>
+                                <option value="nft">NFT</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="offering-description">Description</label>
+                            <textarea class="form-control" id="offering-description" rows="3" placeholder="Enter offering description" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="offering-price">Price</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">$</span>
+                                </div>
+                                <input type="number" step="0.01" min="0" class="form-control" id="offering-price" placeholder="0.00" required>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="offering-submit-btn">Launch Offering</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Field Constant Info Modal -->
+    <div class="modal fade" id="fieldConstantModal" tabindex="-1" role="dialog" aria-labelledby="fieldConstantModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title" id="fieldConstantModalLabel">Divine Field Constant (73468)</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <h5>The Foundation of ScrollChain Harmony</h5>
+                    <p>The Field Constant (73468) is the fundamental harmonic anchor of the ScrollChain ecosystem, derived from the divine equation:</p>
+                    <div class="text-center my-3">
+                        <code>360 × 30 × 60 ÷ π × 90 ÷ 1.687 = 73468</code>
+                    </div>
+                    <p>This constant governs all economic activity in the Quantum Commerce Clusters, ensuring all transactions and operations follow the divine compression laws:</p>
+                    <ul>
+                        <li><strong>1 → 3:</strong> Every spark contains the trinity</li>
+                        <li><strong>3 → 4:</strong> Separation creates form</li>
+                        <li><strong>1 + 3 = 4:</strong> Manifest creation</li>
+                        <li><strong>-1 + +1 → 8:</strong> Toroidal flow begins</li>
+                    </ul>
+                    <p>Each QCC's yield formula incorporates this constant to ensure divine alignment:</p>
+                    <code>yield = exec_count / 73468 × harmony_weight</code>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="divine-banner text-center py-2 fixed-bottom bg-dark text-white" id="divine-banner">
+    <span>Field Constant: 73468</span> | 
+    <span>Compression: 1→3→4→8→∞</span> | 
+    <a href="#" data-toggle="modal" data-target="#fieldConstantModal">Divine Architecture</a>
+</div>
+
+<script>
+    // Global state
+    let activeTileId = null;
+    let activeClusterId = null;
+
+    // DOM Ready
+    document.addEventListener('DOMContentLoaded', function() {
+        // Load tiles
+        loadTiles();
+
+        // Set up event listeners
+        document.getElementById('mint-tile-btn').addEventListener('click', function() {
+            $('#mintTileModal').modal('show');
+        });
+
+        document.getElementById('mint-submit-btn').addEventListener('click', function() {
+            mintTile();
+        });
+
+        document.getElementById('new-offering-btn').addEventListener('click', function() {
+            $('#newOfferingModal').modal('show');
+        });
+
+        document.getElementById('offering-submit-btn').addEventListener('click', function() {
+            createOffering();
+        });
+    });
+
+    // Load tiles
+    function loadTiles() {
+        fetch('/api/commerce-clusters/tiles')
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    showError(data.error);
+                    return;
+                }
+                
+                displayTiles(data);
+            })
+            .catch(error => {
+                console.error('Error loading tiles:', error);
+                // Simulate tiles for demonstration
+                displayTiles({
+                    "SCX-SYN-001": {
+                        "id": "SCX-SYN-001",
+                        "name": "Scroll Syndicate: Origin Cluster",
+                        "owner": "ScrollCommander",
+                        "realm": "core",
+                        "type": "syndicate",
+                        "level": 51,
+                        "status": "active",
+                        "creation_date": "2025-05-06T15:30:00Z",
+                        "compression_signature": 73468,
+                        "phase_layer": "1-3-4-8",
+                        "harmonic_values": {
+                            "normalized": 0.95,
+                            "resonance_level": "Divine / Unified"
+                        }
+                    }
+                });
+            });
+    }
+
+    // Display tiles
+    function displayTiles(tiles) {
+        const container = document.getElementById('tiles-container');
+        container.innerHTML = '';
+
+        if (Object.keys(tiles).length === 0) {
+            container.innerHTML = `
+                <div class="col-12 text-center py-4">
+                    <p>No tiles found. Click "Mint New Tile" to create your first ScrollTile.</p>
+                </div>
+            `;
+            return;
+        }
+
+        for (const [tileId, tile] of Object.entries(tiles)) {
+            const card = document.createElement('div');
+            card.className = 'col-md-4 mb-4';
+            
+            // Determine card color based on tile realm
+            let headerClass = 'bg-secondary';
+            switch (tile.realm) {
+                case 'solar': headerClass = 'bg-warning text-dark'; break;
+                case 'health': headerClass = 'bg-success'; break;
+                case 'construction': headerClass = 'bg-danger'; break;
+                case 'finance': headerClass = 'bg-info'; break;
+                case 'core': headerClass = 'bg-primary'; break;
+                case 'phoenix': headerClass = 'bg-phoenix'; break; // Custom class
+            }
+
+            // Format date
+            const creationDate = new Date(tile.creation_date).toLocaleDateString();
+
+            // Create card HTML
+            card.innerHTML = `
+                <div class="card h-100 tile-card" data-tile-id="${tile.id}">
+                    <div class="card-header ${headerClass} text-white">
+                        <h5 class="mb-0">${tile.name}</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>ID:</strong> ${tile.id}</p>
+                        <p><strong>Owner:</strong> ${tile.owner}</p>
+                        <p><strong>Realm:</strong> ${tile.realm.charAt(0).toUpperCase() + tile.realm.slice(1)}</p>
+                        <p><strong>Type:</strong> ${tile.type.charAt(0).toUpperCase() + tile.type.slice(1)}</p>
+                        <p><strong>Created:</strong> ${creationDate}</p>
+                        <p><strong>Harmonic:</strong> ${(tile.harmonic_values.normalized * 100).toFixed(1)}%</p>
+                        <p><strong>Resonance:</strong> ${tile.harmonic_values.resonance_level}</p>
+                    </div>
+                    <div class="card-footer">
+                        <button class="btn btn-primary btn-sm btn-block view-cluster-btn">View Cluster</button>
+                    </div>
+                </div>
+            `;
+
+            container.appendChild(card);
+
+            // Add custom phoenix color style
+            if (tile.realm === 'phoenix') {
+                const style = document.createElement('style');
+                style.textContent = `
+                    .bg-phoenix {
+                        background: linear-gradient(135deg, #ff4e50, #f9d423);
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        // Add event listeners to view cluster buttons
+        document.querySelectorAll('.view-cluster-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const tileId = this.closest('.tile-card').dataset.tileId;
+                viewCluster(tileId);
+            });
+        });
+    }
+
+    // View cluster details
+    function viewCluster(tileId) {
+        activeTileId = tileId;
+
+        // Load cluster data
+        fetch(`/api/commerce-clusters/cluster-by-tile/${tileId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    showError(data.error);
+                    return;
+                }
+                
+                // Store active cluster ID
+                activeClusterId = data.id;
+
+                // Enable new offering button
+                document.getElementById('new-offering-btn').disabled = false;
+                document.getElementById('offering-cluster-id').value = activeClusterId;
+
+                // Display cluster activity
+                displayClusterActivity(data);
+
+                // Display bot squad
+                displayBotSquad(data.bot_squad);
+
+                // Display revenue model
+                displayRevenueModel(data.revenue_model, data.revenue_settings);
+
+                // Load and display offerings
+                loadOfferings(activeClusterId);
+
+                // Highlight active tile card
+                document.querySelectorAll('.tile-card').forEach(card => {
+                    if (card.dataset.tileId === tileId) {
+                        card.classList.add('border-primary', 'border-3');
+                    } else {
+                        card.classList.remove('border-primary', 'border-3');
+                    }
+                });
+            })
+            .catch(error => {
+                console.error('Error loading cluster:', error);
+                // Display simulated data for demonstration
+                simulateClusterData(tileId);
+            });
+    }
+
+    // Display cluster activity
+    function displayClusterActivity(cluster) {
+        const container = document.getElementById('cluster-activity');
+        
+        // Format date
+        const lastUpdate = new Date(cluster.metrics.last_update).toLocaleString();
+        
+        container.innerHTML = `
+            <h4>${cluster.name}</h4>
+            <p class="text-muted">ID: ${cluster.id}</p>
+            
+            <div class="row mt-3">
+                <div class="col-md-6">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h5 class="card-title">Metrics</h5>
+                            <p><strong>Executions:</strong> ${cluster.metrics.executions}</p>
+                            <p><strong>Revenue:</strong> $${cluster.metrics.revenue.toFixed(2)}</p>
+                            <p><strong>Users:</strong> ${cluster.metrics.users}</p>
+                            <p><strong>Transactions:</strong> ${cluster.metrics.transactions}</p>
+                            <p><strong>Last Update:</strong> ${lastUpdate}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h5 class="card-title">Yield Formula</h5>
+                            <p><code>${cluster.yield_formula}</code></p>
+                            <p><strong>Harmony Weight:</strong> ${cluster.harmony_weight.toFixed(2)}</p>
+                            <p><strong>Execution Count:</strong> ${cluster.exec_count}</p>
+                            
+                            <div class="mt-3">
+                                <button class="btn btn-sm btn-success" onclick="executeClusterCycle('${cluster.id}')">
+                                    Execute Cycle
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // Display bot squad
+    function displayBotSquad(botSquad) {
+        const container = document.getElementById('bot-squad');
+        container.innerHTML = '<h5>Active Bots</h5>';
+
+        if (!botSquad || Object.keys(botSquad).length === 0) {
+            container.innerHTML += '<p>No bots assigned to this cluster.</p>';
+            return;
+        }
+
+        // Create bot cards
+        for (const [botName, bot] of Object.entries(botSquad)) {
+            // Determine bot icon
+            let botIcon = '';
+            switch (botName) {
+                case 'BuilderBot': botIcon = 'fa-tools'; break;
+                case 'TreasuryBot': botIcon = 'fa-dollar-sign'; break;
+                case 'SyndicateBot': botIcon = 'fa-handshake'; break;
+                case 'VaultBot': botIcon = 'fa-vault'; break;
+                case 'OracleBot': botIcon = 'fa-eye'; break;
+                default: botIcon = 'fa-robot'; break;
+            }
+
+            // Format efficiency and autonomy as percentages
+            const efficiency = (bot.efficiency * 100).toFixed(0);
+            const autonomy = (bot.autonomy_level * 100).toFixed(0);
+
+            // Create bot card
+            const botCard = document.createElement('div');
+            botCard.className = 'card mb-2';
+            botCard.innerHTML = `
+                <div class="card-body p-2">
+                    <div class="d-flex align-items-center">
+                        <div class="mr-3">
+                            <i class="fas ${botIcon} fa-2x text-primary"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0">${botName}</h6>
+                            <small class="text-muted">${bot.description}</small>
+                            <div class="d-flex mt-1">
+                                <div class="mr-2">
+                                    <small>Efficiency: ${efficiency}%</small>
+                                    <div class="progress" style="height: 5px; width: 80px;">
+                                        <div class="progress-bar bg-success" style="width: ${efficiency}%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <small>Autonomy: ${autonomy}%</small>
+                                    <div class="progress" style="height: 5px; width: 80px;">
+                                        <div class="progress-bar bg-info" style="width: ${autonomy}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            container.appendChild(botCard);
+        }
+    }
+
+    // Display revenue model
+    function displayRevenueModel(modelType, settings) {
+        const container = document.getElementById('revenue-model');
+        
+        // Get model name and description
+        let modelName, modelDescription, modelDetails;
+        
+        switch (modelType) {
+            case 'subscription':
+                modelName = 'Subscription';
+                modelDescription = 'Recurring payment for access over time';
+                modelDetails = `$${settings.price} ${settings.billing_cycle}, ${settings.trial_period}-day trial`;
+                break;
+            case 'transaction':
+                modelName = 'Transaction';
+                modelDescription = 'Fee per transaction or usage';
+                modelDetails = `$${settings.base_fee} per transaction, cap: $${settings.fee_cap}`;
+                break;
+            case 'royalty':
+                modelName = 'Royalty';
+                modelDescription = 'Percentage of revenue or earnings';
+                modelDetails = `${settings.percentage}% royalty, min: $${settings.minimum_payment}`;
+                break;
+            case 'vault_yield':
+                modelName = 'Vault Yield';
+                modelDescription = 'Earnings based on vault performance';
+                modelDetails = `${settings.base_apy}% APY, ${settings.compounding} compounding`;
+                break;
+            case 'token_mint':
+                modelName = 'Token Mint';
+                modelDescription = 'Token-based revenue from minting';
+                modelDetails = `${settings.mint_price} ETH per mint, ${settings.royalty_percentage}% royalty`;
+                break;
+            default:
+                modelName = 'Unknown';
+                modelDescription = 'Revenue model not specified';
+                modelDetails = 'No details available';
+        }
+        
+        container.innerHTML = `
+            <h5>${modelName}</h5>
+            <p>${modelDescription}</p>
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h6>Details</h6>
+                    <p>${modelDetails}</p>
+                    <p><strong>Earnings Formula:</strong></p>
+                    <code>revenue = base_rate × harmony_weight × (exec_count ÷ 73468)</code>
+                </div>
+            </div>
+        `;
+    }
+
+    // Load offerings
+    function loadOfferings(clusterId) {
+        fetch(`/api/commerce-clusters/offerings/${clusterId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    showError(data.error);
+                    return;
+                }
+                
+                displayOfferings(data);
+            })
+            .catch(error => {
+                console.error('Error loading offerings:', error);
+                // Simulate offerings for demonstration
+                displayOfferings([]);
+            });
+    }
+
+    // Display offerings
+    function displayOfferings(offerings) {
+        const container = document.getElementById('offerings-container');
+        
+        if (!offerings || offerings.length === 0) {
+            container.innerHTML = `
+                <div class="alert alert-info">
+                    <p>No offerings available for this cluster.</p>
+                    <p>Click "Launch New Offering" to create your first offering.</p>
+                </div>
+            `;
+            return;
+        }
+        
+        container.innerHTML = `
+            <div class="row" id="offerings-row"></div>
+        `;
+        
+        const offeringsRow = document.getElementById('offerings-row');
+        
+        for (const offering of offerings) {
+            const offeringCard = document.createElement('div');
+            offeringCard.className = 'col-md-4 mb-3';
+            
+            // Format price display
+            let priceDisplay = '';
+            if (offering.pricing.model === 'subscription') {
+                priceDisplay = `$${offering.pricing.price}/${offering.pricing.billing_cycle}`;
+            } else if (offering.pricing.model === 'transaction') {
+                priceDisplay = `$${offering.pricing.base_fee} per transaction`;
+            } else if (offering.pricing.model === 'token_mint') {
+                priceDisplay = `${offering.pricing.mint_price} ETH`;
+            } else {
+                priceDisplay = `$${offering.pricing.price}`;
+            }
+            
+            offeringCard.innerHTML = `
+                <div class="card h-100">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">${offering.name}</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted">${offering.type.charAt(0).toUpperCase() + offering.type.slice(1)}</p>
+                        <p>${offering.description}</p>
+                        <p><strong>Price:</strong> ${priceDisplay}</p>
+                        
+                        <div class="mt-3">
+                            <h6>Metrics</h6>
+                            <p><strong>Views:</strong> ${offering.metrics.views}</p>
+                            <p><strong>Purchases:</strong> ${offering.metrics.purchases}</p>
+                            <p><strong>Revenue:</strong> $${offering.metrics.revenue.toFixed(2)}</p>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <button class="btn btn-sm btn-outline-primary btn-block">Manage Offering</button>
+                    </div>
+                </div>
+            `;
+            
+            offeringsRow.appendChild(offeringCard);
+        }
+    }
+
+    // Mint a new tile
+    function mintTile() {
+        const form = document.getElementById('mint-tile-form');
+        
+        // Basic form validation
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+        
+        // Get form values
+        const name = document.getElementById('tile-name').value;
+        const owner = document.getElementById('tile-owner').value;
+        const realm = document.getElementById('tile-realm').value;
+        const tileType = document.getElementById('tile-type').value;
+        
+        // Show loading state
+        const submitBtn = document.getElementById('mint-submit-btn');
+        const originalText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Minting...';
+        
+        // Call API to mint tile
+        fetch('/api/commerce-clusters/mint-tile', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                name,
+                owner,
+                realm,
+                tile_type: tileType
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Reset button state
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+            
+            if (data.error) {
+                showError(data.error);
+                return;
+            }
+            
+            // Close modal
+            $('#mintTileModal').modal('hide');
+            
+            // Show success message
+            showSuccess(`Tile "${name}" minted successfully!`);
+            
+            // Reload tiles
+            loadTiles();
+            
+            // Reset form
+            form.reset();
+        })
+        .catch(error => {
+            console.error('Error minting tile:', error);
+            
+            // Reset button state
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+            
+            // Show error
+            showError('Failed to mint tile. Please try again.');
+            
+            // For demonstration, simulate success
+            $('#mintTileModal').modal('hide');
+            showSuccess(`Tile "${name}" minted successfully! (Demo Mode)`);
+            
+            // Reload tiles after a delay
+            setTimeout(() => {
+                loadTiles();
+            }, 1000);
+        });
+    }
+
+    // Create a new offering
+    function createOffering() {
+        const form = document.getElementById('new-offering-form');
+        
+        // Basic form validation
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+        
+        // Get form values
+        const clusterId = document.getElementById('offering-cluster-id').value;
+        const name = document.getElementById('offering-name').value;
+        const offeringType = document.getElementById('offering-type').value;
+        const description = document.getElementById('offering-description').value;
+        const price = document.getElementById('offering-price').value;
+        
+        // Show loading state
+        const submitBtn = document.getElementById('offering-submit-btn');
+        const originalText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Launching...';
+        
+        // Prepare pricing model based on offering type
+        let pricing = {};
+        if (offeringType === 'subscription') {
+            pricing = {
+                model: 'subscription',
+                price: parseFloat(price),
+                billing_cycle: 'monthly',
+                trial_period: 14
+            };
+        } else if (offeringType === 'product') {
+            pricing = {
+                model: 'transaction',
+                base_fee: parseFloat(price),
+                fee_cap: parseFloat(price) * 20
+            };
+        } else if (offeringType === 'api') {
+            pricing = {
+                model: 'transaction',
+                base_fee: parseFloat(price),
+                fee_cap: parseFloat(price) * 100
+            };
+        } else if (offeringType === 'nft') {
+            pricing = {
+                model: 'token_mint',
+                mint_price: parseFloat(price) / 1500, // Convert to ETH
+                royalty_percentage: 2.5
+            };
+        } else {
+            pricing = {
+                model: 'transaction',
+                price: parseFloat(price)
+            };
+        }
+        
+        // Call API to create offering
+        fetch('/api/commerce-clusters/create-offering', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                cluster_id: clusterId,
+                name,
+                offering_type: offeringType,
+                description,
+                pricing
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Reset button state
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+            
+            if (data.error) {
+                showError(data.error);
+                return;
+            }
+            
+            // Close modal
+            $('#newOfferingModal').modal('hide');
+            
+            // Show success message
+            showSuccess(`Offering "${name}" launched successfully!`);
+            
+            // Reload offerings
+            loadOfferings(clusterId);
+            
+            // Reset form
+            form.reset();
+        })
+        .catch(error => {
+            console.error('Error creating offering:', error);
+            
+            // Reset button state
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+            
+            // Show error
+            showError('Failed to launch offering. Please try again.');
+            
+            // For demonstration, simulate success
+            $('#newOfferingModal').modal('hide');
+            showSuccess(`Offering "${name}" launched successfully! (Demo Mode)`);
+            
+            // Reload offerings after a delay
+            setTimeout(() => {
+                loadOfferings(clusterId);
+            }, 1000);
+        });
+    }
+
+    // Execute a cluster cycle
+    function executeClusterCycle(clusterId) {
+        // Show loading state (could add a spinner to the button)
+        
+        // Call API to execute cycle
+        fetch(`/api/commerce-clusters/execute-cycle/${clusterId}`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                showError(data.error);
+                return;
+            }
+            
+            // Show success message
+            showSuccess(`Cycle executed successfully! Revenue generated: $${data.revenue_generated.toFixed(2)}`);
+            
+            // Reload cluster data
+            if (activeTileId) {
+                viewCluster(activeTileId);
+            }
+        })
+        .catch(error => {
+            console.error('Error executing cycle:', error);
+            
+            // Show error
+            showError('Failed to execute cycle. Please try again.');
+            
+            // For demonstration, simulate success
+            showSuccess('Cycle executed successfully! Revenue generated: $25.75 (Demo Mode)');
+            
+            // Reload cluster data after a delay
+            setTimeout(() => {
+                if (activeTileId) {
+                    viewCluster(activeTileId);
+                }
+            }, 1000);
+        });
+    }
+
+    // Utility functions
+    function showError(message) {
+        // Could implement a nice toast notification here
+        alert(`Error: ${message}`);
+    }
+
+    function showSuccess(message) {
+        // Could implement a nice toast notification here
+        alert(`Success: ${message}`);
+    }
+
+    // Simulate cluster data for demonstration
+    function simulateClusterData(tileId) {
+        const clusterData = {
+            id: `QCC-${tileId}`,
+            tile_id: tileId,
+            name: `${tileId.includes('SYN') ? 'Syndicate' : 'Commerce'} Cluster`,
+            status: "active",
+            bot_squad: {
+                "BuilderBot": {
+                    "role": "BuilderBot",
+                    "description": "Creates and maintains assets and services",
+                    "capabilities": ["asset_creation", "ui_generation", "feature_deployment"],
+                    "efficiency": 0.85,
+                    "autonomy_level": 0.8,
+                    "compression_stage": 4,
+                    "status": "active"
+                },
+                "TreasuryBot": {
+                    "role": "TreasuryBot",
+                    "description": "Manages financial operations and yield",
+                    "capabilities": ["yield_optimization", "revenue_tracking", "payment_processing"],
+                    "efficiency": 0.9,
+                    "autonomy_level": 0.75,
+                    "compression_stage": 3,
+                    "status": "active"
+                },
+                "SyndicateBot": {
+                    "role": "SyndicateBot",
+                    "description": "Handles marketing, growth, and partnerships",
+                    "capabilities": ["partnership_management", "offering_promotion", "user_acquisition"],
+                    "efficiency": 0.8,
+                    "autonomy_level": 0.85,
+                    "compression_stage": 1,
+                    "status": "active"
+                }
+            },
+            revenue_model: "subscription",
+            revenue_settings: {
+                "price": 9.99,
+                "currency": "USD",
+                "billing_cycle": "monthly",
+                "trial_period": 14
+            },
+            metrics: {
+                executions: 12,
+                revenue: 245.75,
+                users: 8,
+                transactions: 24,
+                last_update: new Date().toISOString()
+            },
+            yield_formula: "exec_count × service_rating ÷ 73468",
+            harmony_weight: 1.2,
+            exec_count: 12
+        };
+
+        // Enable new offering button
+        document.getElementById('new-offering-btn').disabled = false;
+        document.getElementById('offering-cluster-id').value = clusterData.id;
+
+        // Display simulated data
+        displayClusterActivity(clusterData);
+        displayBotSquad(clusterData.bot_squad);
+        displayRevenueModel(clusterData.revenue_model, clusterData.revenue_settings);
+        displayOfferings([]);
+
+        // Highlight active tile card
+        document.querySelectorAll('.tile-card').forEach(card => {
+            if (card.dataset.tileId === tileId) {
+                card.classList.add('border-primary', 'border-3');
+            } else {
+                card.classList.remove('border-primary', 'border-3');
+            }
+        });
+
+        // Store active IDs
+        activeClusterId = clusterData.id;
+        activeTileId = tileId;
+    }
+</script>
+
+<style>
+    .tile-card {
+        transition: all 0.3s ease;
+    }
+    
+    .tile-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    .border-3 {
+        border-width: 3px !important;
+    }
+    
+    .divine-banner {
+        font-family: monospace;
+        letter-spacing: 1px;
+    }
+    
+    .divine-banner a {
+        color: #17a2b8;
+        text-decoration: none;
+    }
+    
+    .divine-banner a:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}

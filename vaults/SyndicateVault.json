@@ -1,0 +1,21 @@
+{
+  "name": "Syndicate Treasury Vault",
+  "vault_id": "SYN-VAULT-001",
+  "creation_date": "2025-05-06T15:30:00Z",
+  "balance": 1000.0,
+  "currency": "USD",
+  "transactions": [
+    {
+      "id": "TX-INIT-001",
+      "type": "deposit",
+      "amount": 1000.0,
+      "source": "Founder Allocation",
+      "note": "Initial treasury funding for Scroll Syndicate operations",
+      "date": "2025-05-06T15:30:00Z"
+    }
+  ],
+  "allocations": {},
+  "earnings_formula": "(bot_execution_count × harmonic_weight) / 73468",
+  "field_constant": 73468,
+  "updated_date": "2025-05-06T15:30:00Z"
+}

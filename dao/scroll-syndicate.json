@@ -1,0 +1,51 @@
+{
+  "name": "Scroll Syndicate",
+  "type": "Quantum Commerce Cluster Council",
+  "description": "Governance DAO for ScrollTile holders in the Quantum Commerce Cluster ecosystem",
+  "creation_date": "2025-05-06T15:30:00Z",
+  "tile_threshold": 1,
+  "founder": "Yahwashiservant",
+  "members": ["SCX-SYN-001"],
+  "proposals": {
+    "PROP-001": {
+      "id": "PROP-001",
+      "type": "service_expansion",
+      "title": "Launch ScrollCommerce Frontend Interface",
+      "description": "Proposal to launch the user-facing ScrollCommerce interface for the Quantum Commerce Cluster ecosystem. This will allow users to browse available offerings, interact with commerce clusters, and mint new tiles.",
+      "creator": "SCX-SYN-001",
+      "creation_date": "2025-05-06T15:35:00Z",
+      "voting_end_date": "2025-05-13T15:35:00Z",
+      "status": "active",
+      "parameters": {
+        "interface_path": "/commerce",
+        "features": [
+          "Offering marketplace",
+          "Tile minting interface",
+          "Cluster management dashboard",
+          "Bot squad configuration",
+          "Revenue tracking"
+        ],
+        "deployment_target": "vercel",
+        "estimated_launch": "2025-05-13T15:35:00Z"
+      },
+      "votes": {
+        "for": ["SCX-SYN-001"],
+        "against": [],
+        "abstain": []
+      },
+      "vote_counts": {
+        "for": 1,
+        "against": 0,
+        "abstain": 0
+      },
+      "executed": false,
+      "execution_date": null,
+      "result": null
+    }
+  },
+  "vault_link": "/vaults/SyndicateVault.json",
+  "earn_logic": "exec_count × service_rating ÷ 73468",
+  "field_constant": 73468,
+  "divine_alignment": true,
+  "updated_date": "2025-05-06T15:35:00Z"
+}

@@ -364,6 +364,26 @@ def economy_simulation():
     """Render the ScrollEconomy simulation page"""
     return render_template('economy/simulation.html', title="ScrollEconomy Simulation")
 
+@app.route('/commerce-clusters')
+def commerce_clusters():
+    """Render the Commerce Clusters dashboard"""
+    return render_template('commerce-clusters/index.html', title="Quantum Commerce Clusters")
+
+@app.route('/dao/scroll-syndicate')
+def scroll_syndicate():
+    """Render the Scroll Syndicate DAO dashboard"""
+    # Load DAO data from file
+    dao_file = os.path.join("dao", "scroll-syndicate.json")
+    
+    try:
+        with open(dao_file, 'r') as f:
+            dao_data = json.load(f)
+    except Exception as e:
+        logger.error(f"Error loading Scroll Syndicate DAO data: {e}")
+        dao_data = {}
+    
+    return render_template('dao/scroll-syndicate.html', dao=dao_data, title="Scroll Syndicate DAO")
+
 
 @app.route('/api/economy/simulate', methods=['POST'])
 def api_economy_simulate():
@@ -410,6 +430,288 @@ def api_economy_yields():
         
     except Exception as e:
         logger.error(f"Error getting yield rates: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+# Commerce Clusters API Routes
+@app.route('/api/commerce-clusters/tiles', methods=['GET'])
+def api_commerce_clusters_tiles():
+    """API endpoint to get all ScrollTiles"""
+    try:
+        # Import here to avoid circular imports
+        from commerce_clusters.qcc_engine import qcc_engine
+        
+        # Get tiles
+        tiles = qcc_engine.get_all_tiles()
+            
+        return jsonify(tiles)
+        
+    except Exception as e:
+        logger.error(f"Error getting tiles: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/commerce-clusters/mint-tile', methods=['POST'])
+def api_commerce_clusters_mint_tile():
+    """API endpoint to mint a new ScrollTile"""
+    try:
+        # Import here to avoid circular imports
+        from commerce_clusters.qcc_engine import qcc_engine
+        
+        # Get parameters from request
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+        
+        # Validate required fields
+        required_fields = ["name", "owner", "realm"]
+        for field in required_fields:
+            if field not in data:
+                return jsonify({"error": f"Missing required field: {field}"}), 400
+        
+        # Mint tile
+        tile = qcc_engine.mint_scroll_tile(
+            name=data.get("name"),
+            owner=data.get("owner"),
+            realm=data.get("realm"),
+            tile_type=data.get("tile_type", "standard"),
+            attributes=data.get("attributes"),
+            image_uri=data.get("image_uri")
+        )
+            
+        return jsonify(tile)
+        
+    except Exception as e:
+        logger.error(f"Error minting tile: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/commerce-clusters/cluster-by-tile/<tile_id>', methods=['GET'])
+def api_commerce_clusters_cluster_by_tile(tile_id):
+    """API endpoint to get a cluster by tile ID"""
+    try:
+        # Import here to avoid circular imports
+        from commerce_clusters.qcc_engine import qcc_engine
+        
+        # Get cluster by tile
+        cluster = qcc_engine.get_cluster_by_tile(tile_id)
+        
+        if not cluster:
+            return jsonify({"error": f"No cluster found for tile: {tile_id}"}), 404
+            
+        return jsonify(cluster)
+        
+    except Exception as e:
+        logger.error(f"Error getting cluster: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/commerce-clusters/offerings/<cluster_id>', methods=['GET'])
+def api_commerce_clusters_offerings(cluster_id):
+    """API endpoint to get offerings for a cluster"""
+    try:
+        # Import here to avoid circular imports
+        from commerce_clusters.qcc_engine import qcc_engine
+        
+        # Get offerings by cluster
+        offerings = qcc_engine.get_offerings_by_cluster(cluster_id)
+            
+        return jsonify(offerings)
+        
+    except Exception as e:
+        logger.error(f"Error getting offerings: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/commerce-clusters/create-offering', methods=['POST'])
+def api_commerce_clusters_create_offering():
+    """API endpoint to create a new offering"""
+    try:
+        # Import here to avoid circular imports
+        from commerce_clusters.qcc_engine import qcc_engine
+        
+        # Get parameters from request
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+        
+        # Validate required fields
+        required_fields = ["cluster_id", "name", "offering_type", "description", "pricing"]
+        for field in required_fields:
+            if field not in data:
+                return jsonify({"error": f"Missing required field: {field}"}), 400
+        
+        # Create offering
+        offering = qcc_engine.create_offering(
+            cluster_id=data.get("cluster_id"),
+            name=data.get("name"),
+            offering_type=data.get("offering_type"),
+            description=data.get("description"),
+            pricing=data.get("pricing"),
+            features=data.get("features")
+        )
+            
+        return jsonify(offering)
+        
+    except Exception as e:
+        logger.error(f"Error creating offering: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/commerce-clusters/execute-cycle/<cluster_id>', methods=['POST'])
+def api_commerce_clusters_execute_cycle(cluster_id):
+    """API endpoint to execute a cluster cycle"""
+    try:
+        # Import here to avoid circular imports
+        from commerce_clusters.qcc_engine import qcc_engine
+        
+        # Execute cluster cycle
+        result = qcc_engine.execute_cluster_cycle(cluster_id)
+        
+        if 'error' in result:
+            return jsonify({"error": result["error"]}), 400
+            
+        return jsonify(result)
+        
+    except Exception as e:
+        logger.error(f"Error executing cluster cycle: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/commerce-clusters/mint-syndicate-tile', methods=['POST'])
+def api_commerce_clusters_mint_syndicate_tile():
+    """API endpoint to mint the Scroll Syndicate Origin Tile"""
+    try:
+        # Import here to avoid circular imports
+        from commerce_clusters.qcc_engine import qcc_engine
+        
+        # Mint Syndicate Tile
+        tile = qcc_engine.mint_syndicate_tile()
+            
+        return jsonify(tile)
+        
+    except Exception as e:
+        logger.error(f"Error minting Syndicate Tile: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/dao/scroll-syndicate/info', methods=['GET'])
+def api_dao_scroll_syndicate_info():
+    """API endpoint to get Scroll Syndicate DAO info"""
+    try:
+        # Import here to avoid circular imports
+        from dao.scroll_syndicate import scroll_syndicate_dao
+        
+        # Get DAO info
+        dao_info = scroll_syndicate_dao.get_dao_info()
+            
+        return jsonify(dao_info)
+        
+    except Exception as e:
+        logger.error(f"Error getting DAO info: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/dao/scroll-syndicate/proposals', methods=['GET'])
+def api_dao_scroll_syndicate_proposals():
+    """API endpoint to get Scroll Syndicate DAO proposals"""
+    try:
+        # Import here to avoid circular imports
+        from dao.scroll_syndicate import scroll_syndicate_dao
+        
+        # Get status filter if provided
+        status = request.args.get('status')
+        
+        # Get proposals
+        proposals = scroll_syndicate_dao.get_all_proposals(status)
+            
+        return jsonify(proposals)
+        
+    except Exception as e:
+        logger.error(f"Error getting proposals: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/dao/scroll-syndicate/create-proposal', methods=['POST'])
+def api_dao_scroll_syndicate_create_proposal():
+    """API endpoint to create a new DAO proposal"""
+    try:
+        # Import here to avoid circular imports
+        from dao.scroll_syndicate import scroll_syndicate_dao
+        
+        # Get parameters from request
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+        
+        # Validate required fields
+        required_fields = ["proposal_type", "title", "description", "creator_tile"]
+        for field in required_fields:
+            if field not in data:
+                return jsonify({"error": f"Missing required field: {field}"}), 400
+        
+        # Create proposal
+        proposal = scroll_syndicate_dao.create_proposal(
+            proposal_type=data.get("proposal_type"),
+            title=data.get("title"),
+            description=data.get("description"),
+            creator_tile=data.get("creator_tile"),
+            parameters=data.get("parameters")
+        )
+            
+        return jsonify(proposal)
+        
+    except Exception as e:
+        logger.error(f"Error creating proposal: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/dao/scroll-syndicate/vote', methods=['POST'])
+def api_dao_scroll_syndicate_vote():
+    """API endpoint to vote on a DAO proposal"""
+    try:
+        # Import here to avoid circular imports
+        from dao.scroll_syndicate import scroll_syndicate_dao
+        
+        # Get parameters from request
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+        
+        # Validate required fields
+        required_fields = ["proposal_id", "tile_id", "vote"]
+        for field in required_fields:
+            if field not in data:
+                return jsonify({"error": f"Missing required field: {field}"}), 400
+        
+        # Vote on proposal
+        result = scroll_syndicate_dao.vote_on_proposal(
+            proposal_id=data.get("proposal_id"),
+            tile_id=data.get("tile_id"),
+            vote=data.get("vote")
+        )
+            
+        return jsonify(result)
+        
+    except Exception as e:
+        logger.error(f"Error voting on proposal: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/dao/scroll-syndicate/mint-phoenix-tile', methods=['POST'])
+def api_dao_scroll_syndicate_mint_phoenix_tile():
+    """API endpoint to mint the Phoenix Tile"""
+    try:
+        # Import here to avoid circular imports
+        from dao.scroll_syndicate import scroll_syndicate_dao
+        
+        # Mint Phoenix Tile
+        result = scroll_syndicate_dao.mint_phoenix_tile()
+            
+        return jsonify(result)
+        
+    except Exception as e:
+        logger.error(f"Error minting Phoenix Tile: {e}")
         return jsonify({"error": str(e)}), 500
 
 
