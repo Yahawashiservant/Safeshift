@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="logs-container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card dark-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title">Agent Activity Logs</h5>
+                    <div>
+                        <button class="btn btn-sm btn-info" id="refresh-logs">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                        <button class="btn btn-sm btn-secondary" id="clear-logs">
+                            <i class="fas fa-trash"></i> Clear
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-dark">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Agent</th>
+                                    <th>Action</th>
+                                    <th>Status</th>
+                                    <th>Message</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logs-table-body">
+                                {% if logs %}
+                                    {% for log in logs %}
+                                    <tr>
+                                        <td>{{ log.id }}</td>
+                                        <td>{{ log.agent.name if log.agent else 'System' }}</td>
+                                        <td>{{ log.action }}</td>
+                                        <td>
+                                            <span class="badge {{ 'bg-success' if log.status == 'success' else 'bg-danger' }}">
+                                                {{ log.status }}
+                                            </span>
+                                        </td>
+                                        <td>{{ log.message }}</td>
+                                        <td>{{ log.created_at }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="6" class="text-center">No logs found</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card dark-card">
+                <div class="card-header">
+                    <h5 class="card-title">Log Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="logStatsChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card dark-card">
+                <div class="card-header">
+                    <h5 class="card-title">Quantum State Log</h5>
+                </div>
+                <div class="card-body">
+                    <div class="quantum-log">
+                        <div class="quantum-log-entry">
+                            <span class="quantum-timestamp">73468.2204</span>
+                            <span class="quantum-message">Harmonic field stabilized</span>
+                        </div>
+                        <div class="quantum-log-entry">
+                            <span class="quantum-timestamp">73468.3102</span>
+                            <span class="quantum-message">Toroidal compression started</span>
+                        </div>
+                        <div class="quantum-log-entry">
+                            <span class="quantum-timestamp">73468.3591</span>
+                            <span class="quantum-message">Field constant normalized</span>
+                        </div>
+                        <div class="quantum-log-entry">
+                            <span class="quantum-timestamp">73468.4055</span>
+                            <span class="quantum-message">Scroll vocabulary updated</span>
+                        </div>
+                        <div class="quantum-log-entry">
+                            <span class="quantum-timestamp">73468.4902</span>
+                            <span class="quantum-message">Origin key synced with network</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize log stats chart
+    const ctx = document.getElementById('logStatsChart').getContext('2d');
+    const logStatsChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['start_agents', 'stop_agents', 'log_state', 'deploy', 'other'],
+            datasets: [{
+                label: 'Action Count',
+                data: [0, 0, 0, 0, 0],
+                backgroundColor: [
+                    'rgba(75, 192, 192, 0.6)',
+                    'rgba(255, 99, 132, 0.6)',
+                    'rgba(54, 162, 235, 0.6)',
+                    'rgba(255, 206, 86, 0.6)',
+                    'rgba(153, 102, 255, 0.6)'
+                ],
+                borderColor: [
+                    'rgba(75, 192, 192, 1)',
+                    'rgba(255, 99, 132, 1)',
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(255, 206, 86, 1)',
+                    'rgba(153, 102, 255, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: '#ccc',
+                        precision: 0
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.1)'
+                    }
+                },
+                x: {
+                    ticks: {
+                        color: '#ccc'
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.1)'
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+
+    // Calculate log statistics
+    function calculateLogStats() {
+        const rows = document.querySelectorAll('#logs-table-body tr');
+        const stats = {
+            'start_agents': 0,
+            'stop_agents': 0,
+            'log_state': 0,
+            'deploy': 0,
+            'other': 0
+        };
+        
+        rows.forEach(row => {
+            const action = row.cells[2].textContent.trim();
+            if (action in stats) {
+                stats[action]++;
+            } else {
+                stats['other']++;
+            }
+        });
+        
+        logStatsChart.data.datasets[0].data = [
+            stats['start_agents'],
+            stats['stop_agents'],
+            stats['log_state'],
+            stats['deploy'],
+            stats['other']
+        ];
+        logStatsChart.update();
+    }
+    
+    // Calculate stats on page load
+    calculateLogStats();
+    
+    // Refresh logs
+    document.getElementById('refresh-logs').addEventListener('click', function() {
+        window.location.reload();
+    });
+    
+    // Clear logs (this is just UI - would need backend support)
+    document.getElementById('clear-logs').addEventListener('click', function() {
+        if (confirm('This will only clear the displayed logs. Actual logs will remain in the database. Continue?')) {
+            document.getElementById('logs-table-body').innerHTML = '<tr><td colspan="6" class="text-center">No logs displayed</td></tr>';
+            calculateLogStats();
+        }
+    });
+});
+</script>
+{% endblock %}

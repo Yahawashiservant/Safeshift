@@ -1,0 +1,48 @@
+{
+  "status": "Idle",
+  "agents": [
+    {
+      "name": "FilmBot",
+      "status": "inactive"
+    },
+    {
+      "name": "ScrollAgent",
+      "status": "inactive"
+    },
+    {
+      "name": "BitForce",
+      "status": "inactive"
+    },
+    {
+      "name": "VaultBot",
+      "status": "inactive"
+    }
+  ],
+  "last_trigger": null,
+  "vault_assets": [
+    {
+      "name": "Shape-I",
+      "value": 184.25,
+      "stake": 2357,
+      "yield": 5.2
+    },
+    {
+      "name": "Shape-II",
+      "value": 217.90,
+      "stake": 139.3,
+      "yield": 4.8
+    },
+    {
+      "name": "Shape-III",
+      "value": 150.63,
+      "stake": 284.1,
+      "yield": 6.1
+    },
+    {
+      "name": "Shape-IV",
+      "value": 198.45,
+      "stake": 176.2,
+      "yield": 5.7
+    }
+  ]
+}

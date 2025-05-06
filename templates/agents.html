@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="agents-container">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card dark-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title">Agent Management</h5>
+                    <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#addAgentModal">
+                        <i class="fas fa-plus"></i> Add Agent
+                    </button>
+                </div>
+                <div class="card-body">
+                    <table class="table table-dark">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Last Run</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if agents %}
+                                {% for agent in agents %}
+                                <tr>
+                                    <td>{{ agent.id }}</td>
+                                    <td>{{ agent.name }}</td>
+                                    <td>{{ agent.agent_type }}</td>
+                                    <td>
+                                        <span class="badge {{ 'bg-success' if agent.status == 'active' else 'bg-secondary' }}">
+                                            {{ agent.status }}
+                                        </span>
+                                    </td>
+                                    <td>{{ agent.last_run or 'Never' }}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary agent-action" data-action="start" data-id="{{ agent.id }}">
+                                            <i class="fas fa-play"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-warning agent-action" data-action="restart" data-id="{{ agent.id }}">
+                                            <i class="fas fa-sync"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-danger agent-action" data-action="stop" data-id="{{ agent.id }}">
+                                            <i class="fas fa-stop"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center">No agents found</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card dark-card">
+                <div class="card-header">
+                    <h5 class="card-title">Agent Details</h5>
+                </div>
+                <div class="card-body" id="agent-details">
+                    <p class="text-center">Select an agent to view details</p>
+                </div>
+            </div>
+            
+            <div class="card dark-card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title">Agent Stats</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="agentStatsChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Agent Modal -->
+<div class="modal fade" id="addAgentModal" tabindex="-1" aria-labelledby="addAgentModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content dark-modal">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addAgentModalLabel">Add New Agent</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addAgentForm">
+                    <div class="mb-3">
+                        <label for="agentName" class="form-label">Agent Name</label>
+                        <input type="text" class="form-control" id="agentName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="agentType" class="form-label">Agent Type</label>
+                        <select class="form-select" id="agentType" required>
+                            <option value="content">Content</option>
+                            <option value="network">Network</option>
+                            <option value="security">Security</option>
+                            <option value="storage">Storage</option>
+                            <option value="custom">Custom</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="agentDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="agentDescription" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveAgentBtn">Save Agent</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize agent stats chart
+    const ctx = document.getElementById('agentStatsChart').getContext('2d');
+    const agentStatsChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: ['Active', 'Inactive', 'Error'],
+            datasets: [{
+                data: [0, 0, 0],
+                backgroundColor: [
+                    'rgba(75, 192, 192, 0.6)',
+                    'rgba(201, 203, 207, 0.6)',
+                    'rgba(255, 99, 132, 0.6)'
+                ],
+                borderColor: [
+                    'rgba(75, 192, 192, 1)',
+                    'rgba(201, 203, 207, 1)',
+                    'rgba(255, 99, 132, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#ccc'
+                    }
+                }
+            }
+        }
+    });
+
+    // Fetch and update agent stats
+    function updateAgentStats() {
+        fetch('/api/agents')
+            .then(response => response.json())
+            .then(agents => {
+                const statuses = { active: 0, inactive: 0, error: 0 };
+                
+                agents.forEach(agent => {
+                    if (agent.status === 'active') statuses.active++;
+                    else if (agent.status === 'error') statuses.error++;
+                    else statuses.inactive++;
+                });
+                
+                agentStatsChart.data.datasets[0].data = [
+                    statuses.active,
+                    statuses.inactive,
+                    statuses.error
+                ];
+                agentStatsChart.update();
+            })
+            .catch(error => console.error('Error fetching agent stats:', error));
+    }
+    
+    // Update stats on page load
+    updateAgentStats();
+    
+    // Add agent form submission
+    document.getElementById('saveAgentBtn').addEventListener('click', function() {
+        const name = document.getElementById('agentName').value;
+        const type = document.getElementById('agentType').value;
+        const description = document.getElementById('agentDescription').value;
+        
+        if (!name || !type) {
+            alert('Name and type are required');
+            return;
+        }
+        
+        fetch('/api/agents', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ name, type, description })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.id) {
+                // Success
+                const modal = bootstrap.Modal.getInstance(document.getElementById('addAgentModal'));
+                modal.hide();
+                
+                // Refresh the page to show the new agent
+                window.location.reload();
+            } else {
+                alert('Error: ' + (data.message || 'Could not create agent'));
+            }
+        })
+        .catch(error => {
+            alert('Error: ' + error.message);
+        });
+    });
+    
+    // Agent action buttons
+    document.querySelectorAll('.agent-action').forEach(button => {
+        button.addEventListener('click', function() {
+            const action = this.getAttribute('data-action');
+            const agentId = this.getAttribute('data-id');
+            
+            let command;
+            switch (action) {
+                case 'start':
+                    command = 'start_agents';
+                    break;
+                case 'stop':
+                    command = 'stop_agents';
+                    break;
+                case 'restart':
+                    command = 'restart_agent';
+                    break;
+                default:
+                    return;
+            }
+            
+            fetch('/api/command', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    action: command,
+                    agent_id: agentId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    alert('Success: ' + data.message);
+                    
+                    // Refresh the page after a delay
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                } else {
+                    alert('Error: ' + (data.message || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                alert('Error: ' + error.message);
+            });
+        });
+    });
+});
+</script>
+{% endblock %}
