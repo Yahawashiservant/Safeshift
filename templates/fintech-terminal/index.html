@@ -1,0 +1,1875 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="fintech-terminal-container">
+    <!-- Header -->
+    <div class="terminal-header">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1 class="terminal-title">ScrollGuild Fintech Terminal</h1>
+                    <p class="terminal-subtitle">Levels 101-300 | Field Constant: 73468</p>
+                </div>
+                <div class="col-md-6 text-right">
+                    <div class="terminal-status">
+                        <div class="status-item">
+                            <span class="status-label">Field Cycle:</span>
+                            <span class="status-value" id="field-cycle">0.00</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Vaults:</span>
+                            <span class="status-value" id="vault-count">0</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Tiles:</span>
+                            <span class="status-value" id="tile-count">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div class="terminal-body">
+        <div class="container-fluid">
+            <div class="row">
+                <!-- Navigation Sidebar -->
+                <div class="col-md-2">
+                    <div class="terminal-nav">
+                        <div class="nav-section">
+                            <h6>Asset Management</h6>
+                            <ul class="nav-items">
+                                <li>
+                                    <a href="#vault-ledger" class="active" data-toggle="tab">
+                                        <i class="fas fa-vault"></i> Vault Ledger
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#token-grid" data-toggle="tab">
+                                        <i class="fas fa-coins"></i> Token Grid
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#nft-board" data-toggle="tab">
+                                        <i class="fas fa-th"></i> NFT Board
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="nav-section">
+                            <h6>DAO Finance</h6>
+                            <ul class="nav-items">
+                                <li>
+                                    <a href="#finance-panel" data-toggle="tab">
+                                        <i class="fas fa-chart-pie"></i> Finance Panel
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#private-equity" data-toggle="tab">
+                                        <i class="fas fa-user-shield"></i> Private Equity
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="nav-section">
+                            <h6>Intelligence</h6>
+                            <ul class="nav-items">
+                                <li>
+                                    <a href="#fintech-bots" data-toggle="tab">
+                                        <i class="fas fa-robot"></i> FintechBots
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#ritual-triggers" data-toggle="tab">
+                                        <i class="fas fa-sync"></i> Ritual Triggers
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content Area -->
+                <div class="col-md-10">
+                    <div class="tab-content">
+                        <!-- Vault Ledger -->
+                        <div class="tab-pane fade show active" id="vault-ledger">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="panel-card">
+                                        <div class="panel-header">
+                                            <h4>Vault Ledger</h4>
+                                            <div class="panel-controls">
+                                                <button class="btn btn-sm btn-outline-info refresh-btn">
+                                                    <i class="fas fa-sync"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-secondary export-btn">
+                                                    <i class="fas fa-download"></i> Export
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="panel-body">
+                                            <div class="table-responsive">
+                                                <table class="table table-dark table-hover">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Vault ID</th>
+                                                            <th>Name</th>
+                                                            <th>Assets</th>
+                                                            <th>Linked Tiles</th>
+                                                            <th>Status</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="vault-ledger-table">
+                                                        <!-- Vault entries will be loaded here -->
+                                                        <tr>
+                                                            <td colspan="5" class="text-center">Loading vault data...</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="panel-card">
+                                        <div class="panel-header">
+                                            <h4>Vault Balances</h4>
+                                        </div>
+                                        <div class="panel-body">
+                                            <div class="chart-container" style="position: relative; height:300px;">
+                                                <canvas id="vault-balance-chart"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="panel-card mt-4">
+                                        <div class="panel-header">
+                                            <h4>Linked Tiles</h4>
+                                        </div>
+                                        <div class="panel-body p-0">
+                                            <div class="linked-tiles-list" id="linked-tiles-list">
+                                                <!-- Linked tiles will be loaded here -->
+                                                <div class="text-center py-4">
+                                                    <p>No linked tiles found</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Token Grid -->
+                        <div class="tab-pane fade" id="token-grid">
+                            <div class="row">
+                                <div class="col-md-7">
+                                    <div class="panel-card">
+                                        <div class="panel-header">
+                                            <h4>Token Emission</h4>
+                                        </div>
+                                        <div class="panel-body">
+                                            <div class="token-grid-stats">
+                                                <div class="token-stat">
+                                                    <div class="token-stat-value" id="token-supply">0</div>
+                                                    <div class="token-stat-label">Total Supply</div>
+                                                </div>
+                                                <div class="token-stat">
+                                                    <div class="token-stat-value" id="token-emitted">0</div>
+                                                    <div class="token-stat-label">Emitted</div>
+                                                </div>
+                                                <div class="token-stat">
+                                                    <div class="token-stat-value" id="token-burned">0</div>
+                                                    <div class="token-stat-label">Burned</div>
+                                                </div>
+                                                <div class="token-stat">
+                                                    <div class="token-stat-value" id="token-staked">0</div>
+                                                    <div class="token-stat-label">Staked</div>
+                                                </div>
+                                            </div>
+                                            <div class="chart-container mt-4" style="position: relative; height:300px;">
+                                                <canvas id="token-emission-chart"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="panel-card">
+                                        <div class="panel-header">
+                                            <h4>Token Actions</h4>
+                                        </div>
+                                        <div class="panel-body">
+                                            <div class="token-actions">
+                                                <button class="btn btn-block btn-outline-info mb-3">
+                                                    <i class="fas fa-coins"></i> Mint Tokens
+                                                </button>
+                                                <button class="btn btn-block btn-outline-info mb-3">
+                                                    <i class="fas fa-fire"></i> Burn Tokens
+                                                </button>
+                                                <button class="btn btn-block btn-outline-info mb-3">
+                                                    <i class="fas fa-exchange-alt"></i> Transfer Tokens
+                                                </button>
+                                                <button class="btn btn-block btn-outline-info">
+                                                    <i class="fas fa-lock"></i> Stake Tokens
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="panel-card mt-4">
+                                        <div class="panel-header">
+                                            <h4>Recent Activity</h4>
+                                        </div>
+                                        <div class="panel-body p-0">
+                                            <div class="token-activity-list" id="token-activity-list">
+                                                <!-- Token activity will be loaded here -->
+                                                <div class="activity-item">
+                                                    <div class="activity-icon bg-info">
+                                                        <i class="fas fa-coins"></i>
+                                                    </div>
+                                                    <div class="activity-content">
+                                                        <div class="activity-title">Tokens Minted</div>
+                                                        <div class="activity-details">1,000 SCX-TKN minted</div>
+                                                        <div class="activity-time">2 hours ago</div>
+                                                    </div>
+                                                </div>
+                                                <div class="activity-item">
+                                                    <div class="activity-icon bg-success">
+                                                        <i class="fas fa-exchange-alt"></i>
+                                                    </div>
+                                                    <div class="activity-content">
+                                                        <div class="activity-title">Tokens Transferred</div>
+                                                        <div class="activity-details">500 SCX-TKN to Treasury</div>
+                                                        <div class="activity-time">5 hours ago</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- NFT Board -->
+                        <div class="tab-pane fade" id="nft-board">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="panel-card">
+                                        <div class="panel-header">
+                                            <h4>NFT Activity Board</h4>
+                                            <div class="panel-controls">
+                                                <div class="dropdown">
+                                                    <button class="btn btn-sm btn-outline-info dropdown-toggle" type="button" id="nft-filter-dropdown" data-toggle="dropdown">
+                                                        Filter
+                                                    </button>
+                                                    <div class="dropdown-menu dropdown-menu-right">
+                                                        <a class="dropdown-item" href="#" data-filter="all">All NFTs</a>
+                                                        <a class="dropdown-item" href="#" data-filter="asset">Asset NFTs</a>
+                                                        <a class="dropdown-item" href="#" data-filter="equity">Equity NFTs</a>
+                                                        <a class="dropdown-item" href="#" data-filter="utility">Utility NFTs</a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="panel-body">
+                                            <div class="nft-grid" id="nft-grid">
+                                                <!-- NFT tiles will be loaded here -->
+                                                <div class="text-center py-4">
+                                                    <p>Loading NFT data...</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mt-4">
+                                <div class="col-md-6">
+                                    <div class="panel-card">
+                                        <div class="panel-header">
+                                            <h4>Utility Distribution</h4>
+                                        </div>
+                                        <div class="panel-body">
+                                            <div class="chart-container" style="position: relative; height:250px;">
+                                                <canvas id="nft-utility-chart"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="panel-card">
+                                        <div class="panel-header">
+                                            <h4>Fractionalization Status</h4>
+                                        </div>
+                                        <div class="panel-body">
+                                            <div class="chart-container" style="position: relative; height:250px;">
+                                                <canvas id="nft-fractionalization-chart"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- DAO Finance Panel -->
+                        <div class="tab-pane fade" id="finance-panel">
+                            <div class="row">
+                                <div class="col-md-7">
+                                    <div class="panel-card">
+                                        <div class="panel-header">
+                                            <h4>DAO Treasury</h4>
+                                        </div>
+                                        <div class="panel-body">
+                                            <div class="dao-treasury-stats">
+                                                <div class="treasury-stat">
+                                                    <div class="treasury-stat-value" id="treasury-balance">0.00</div>
+                                                    <div class="treasury-stat-label">Balance</div>
+                                                </div>
+                                                <div class="treasury-stat">
+                                                    <div class="treasury-stat-value" id="treasury-assets">0</div>
+                                                    <div class="treasury-stat-label">Assets</div>
+                                                </div>
+                                                <div class="treasury-stat">
+                                                    <div class="treasury-stat-value" id="treasury-proposals">0</div>
+                                                    <div class="treasury-stat-label">Proposals</div>
+                                                </div>
+                                            </div>
+                                            <div class="chart-container mt-4" style="position: relative; height:300px;">
+                                                <canvas id="treasury-balance-chart"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="panel-card">
+                                        <div class="panel-header">
+                                            <h4>Active Proposals</h4>
+                                        </div>
+                                        <div class="panel-body p-0">
+                                            <div class="proposal-list" id="proposal-list">
+                                                <!-- Proposals will be loaded here -->
+                                                <div class="proposal-item">
+                                                    <div class="proposal-status">
+                                                        <span class="badge badge-success">Active</span>
+                                                    </div>
+                                                    <div class="proposal-content">
+                                                        <div class="proposal-title">Treasury Allocation #042</div>
+                                                        <div class="proposal-details">Allocate 500 SCX-TKN to VaultTracker development</div>
+                                                        <div class="proposal-meta">
+                                                            <span class="proposal-votes">
+                                                                <i class="fas fa-check-circle text-success"></i> 8
+                                                                <i class="fas fa-times-circle text-danger ml-2"></i> 2
+                                                            </span>
+                                                            <span class="proposal-time">Ends in 2 days</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="proposal-item">
+                                                    <div class="proposal-status">
+                                                        <span class="badge badge-info">Pending</span>
+                                                    </div>
+                                                    <div class="proposal-content">
+                                                        <div class="proposal-title">New Asset Category</div>
+                                                        <div class="proposal-details">Create a new "Digital Real Estate" asset category</div>
+                                                        <div class="proposal-meta">
+                                                            <span class="proposal-votes">
+                                                                <i class="fas fa-check-circle text-success"></i> 5
+                                                                <i class="fas fa-times-circle text-danger ml-2"></i> 0
+                                                            </span>
+                                                            <span class="proposal-time">Ends in 5 days</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="panel-card mt-4">
+                                        <div class="panel-header">
+                                            <h4>Audit Snapshots</h4>
+                                        </div>
+                                        <div class="panel-body p-0">
+                                            <div class="audit-list" id="audit-list">
+                                                <!-- Audit snapshots will be loaded here -->
+                                                <div class="audit-item">
+                                                    <div class="audit-icon">
+                                                        <i class="fas fa-file-contract"></i>
+                                                    </div>
+                                                    <div class="audit-content">
+                                                        <div class="audit-title">Treasury Audit</div>
+                                                        <div class="audit-details">All assets reconciled</div>
+                                                        <div class="audit-time">May 5, 2025</div>
+                                                    </div>
+                                                    <div class="audit-action">
+                                                        <button class="btn btn-sm btn-outline-info">View</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Private Equity Wall -->
+                        <div class="tab-pane fade" id="private-equity">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="equity-pools-header">
+                                        <h4>Active Equity Pools</h4>
+                                        <button class="btn btn-outline-info">
+                                            <i class="fas fa-plus"></i> Create Pool
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" id="equity-pools-container">
+                                <!-- Equity pools will be loaded here -->
+                                <div class="col-md-4">
+                                    <div class="equity-pool-card">
+                                        <div class="equity-pool-header">
+                                            <h5>Web3 Innovation Fund</h5>
+                                            <span class="badge badge-success">Active</span>
+                                        </div>
+                                        <div class="equity-pool-stats">
+                                            <div class="pool-stat">
+                                                <div class="pool-stat-value">5,000</div>
+                                                <div class="pool-stat-label">SCX-TKN</div>
+                                            </div>
+                                            <div class="pool-stat">
+                                                <div class="pool-stat-value">3</div>
+                                                <div class="pool-stat-label">Investments</div>
+                                            </div>
+                                            <div class="pool-stat">
+                                                <div class="pool-stat-value">12%</div>
+                                                <div class="pool-stat-label">ROI</div>
+                                            </div>
+                                        </div>
+                                        <div class="equity-pool-participants">
+                                            <h6>Participants</h6>
+                                            <div class="participant-tiles">
+                                                <span class="participant-tile" title="SCX-SYN-001">S1</span>
+                                                <span class="participant-tile" title="SCX-TIL-042">T42</span>
+                                                <span class="participant-tile" title="SCX-PHX-001">P1</span>
+                                                <span class="participant-tile" title="+2 more">+2</span>
+                                            </div>
+                                        </div>
+                                        <div class="equity-pool-footer">
+                                            <button class="btn btn-sm btn-outline-info">View Details</button>
+                                            <button class="btn btn-sm btn-outline-secondary">Stake</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="equity-pool-card">
+                                        <div class="equity-pool-header">
+                                            <h5>DAO Infrastructure</h5>
+                                            <span class="badge badge-info">Funding</span>
+                                        </div>
+                                        <div class="equity-pool-stats">
+                                            <div class="pool-stat">
+                                                <div class="pool-stat-value">2,500</div>
+                                                <div class="pool-stat-label">SCX-TKN</div>
+                                            </div>
+                                            <div class="pool-stat">
+                                                <div class="pool-stat-value">1</div>
+                                                <div class="pool-stat-label">Investments</div>
+                                            </div>
+                                            <div class="pool-stat">
+                                                <div class="pool-stat-value">--</div>
+                                                <div class="pool-stat-label">ROI</div>
+                                            </div>
+                                        </div>
+                                        <div class="equity-pool-participants">
+                                            <h6>Participants</h6>
+                                            <div class="participant-tiles">
+                                                <span class="participant-tile" title="SCX-SYN-001">S1</span>
+                                                <span class="participant-tile" title="SCX-TIL-073">T73</span>
+                                            </div>
+                                        </div>
+                                        <div class="equity-pool-footer">
+                                            <button class="btn btn-sm btn-outline-info">View Details</button>
+                                            <button class="btn btn-sm btn-outline-secondary">Stake</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mt-4">
+                                <div class="col-md-7">
+                                    <div class="panel-card">
+                                        <div class="panel-header">
+                                            <h4>Portfolio Performance</h4>
+                                        </div>
+                                        <div class="panel-body">
+                                            <div class="chart-container" style="position: relative; height:300px;">
+                                                <canvas id="equity-performance-chart"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="panel-card">
+                                        <div class="panel-header">
+                                            <h4>Share Classes</h4>
+                                        </div>
+                                        <div class="panel-body">
+                                            <div class="share-classes-list" id="share-classes-list">
+                                                <!-- Share classes will be loaded here -->
+                                                <div class="share-class-item">
+                                                    <div class="share-class-name">Class A</div>
+                                                    <div class="share-class-allocation">60%</div>
+                                                    <div class="share-class-voting">Full voting rights</div>
+                                                    <div class="share-class-distribution">Pro-rata distribution</div>
+                                                </div>
+                                                <div class="share-class-item">
+                                                    <div class="share-class-name">Class B</div>
+                                                    <div class="share-class-allocation">30%</div>
+                                                    <div class="share-class-voting">Limited voting rights</div>
+                                                    <div class="share-class-distribution">Fixed distribution</div>
+                                                </div>
+                                                <div class="share-class-item">
+                                                    <div class="share-class-name">Class C</div>
+                                                    <div class="share-class-allocation">10%</div>
+                                                    <div class="share-class-voting">No voting rights</div>
+                                                    <div class="share-class-distribution">Dividend only</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- FintechBot Feed -->
+                        <div class="tab-pane fade" id="fintech-bots">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="panel-card">
+                                        <div class="panel-header">
+                                            <h4>FintechBot Feed</h4>
+                                            <div class="panel-controls">
+                                                <button class="btn btn-sm btn-outline-info" id="toggle-bot-feed">
+                                                    <i class="fas fa-play"></i> Auto-update
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-secondary" id="clear-bot-feed">
+                                                    <i class="fas fa-trash"></i> Clear
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="panel-body p-0">
+                                            <div class="bot-feed" id="bot-feed">
+                                                <!-- Bot feed entries will be loaded here -->
+                                                <div class="bot-feed-item">
+                                                    <div class="bot-feed-header">
+                                                        <span class="bot-name">VaultTracker</span>
+                                                        <span class="bot-time">13:45:22</span>
+                                                    </div>
+                                                    <div class="bot-feed-content">
+                                                        Asset ledger updated: 2 new entries added to vault SCX-VLT-001
+                                                    </div>
+                                                </div>
+                                                <div class="bot-feed-item">
+                                                    <div class="bot-feed-header">
+                                                        <span class="bot-name">TreasuryBot</span>
+                                                        <span class="bot-time">13:42:10</span>
+                                                    </div>
+                                                    <div class="bot-feed-content">
+                                                        Treasury balance increased by 500 SCX-TKN from yield distribution
+                                                    </div>
+                                                </div>
+                                                <div class="bot-feed-item">
+                                                    <div class="bot-feed-header">
+                                                        <span class="bot-name">EquitySync</span>
+                                                        <span class="bot-time">13:37:45</span>
+                                                    </div>
+                                                    <div class="bot-feed-content">
+                                                        New investment opportunity detected: "AI Infrastructure Fund"
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="panel-card">
+                                        <div class="panel-header">
+                                            <h4>Active Bots</h4>
+                                        </div>
+                                        <div class="panel-body p-0">
+                                            <div class="active-bots-list" id="active-bots-list">
+                                                <!-- Active bots will be loaded here -->
+                                                <div class="active-bot-item">
+                                                    <div class="bot-status active"></div>
+                                                    <div class="bot-info">
+                                                        <div class="bot-title">VaultTracker</div>
+                                                        <div class="bot-description">Monitors vault assets and transactions</div>
+                                                    </div>
+                                                    <div class="bot-actions">
+                                                        <button class="btn btn-sm btn-outline-danger">
+                                                            <i class="fas fa-stop"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="active-bot-item">
+                                                    <div class="bot-status active"></div>
+                                                    <div class="bot-info">
+                                                        <div class="bot-title">TreasuryBot</div>
+                                                        <div class="bot-description">Manages treasury balance and transactions</div>
+                                                    </div>
+                                                    <div class="bot-actions">
+                                                        <button class="btn btn-sm btn-outline-danger">
+                                                            <i class="fas fa-stop"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="active-bot-item">
+                                                    <div class="bot-status active"></div>
+                                                    <div class="bot-info">
+                                                        <div class="bot-title">EquitySync</div>
+                                                        <div class="bot-description">Monitors equity pools and investments</div>
+                                                    </div>
+                                                    <div class="bot-actions">
+                                                        <button class="btn btn-sm btn-outline-danger">
+                                                            <i class="fas fa-stop"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="active-bot-item">
+                                                    <div class="bot-status inactive"></div>
+                                                    <div class="bot-info">
+                                                        <div class="bot-title">NFTMentor</div>
+                                                        <div class="bot-description">Provides recommendations for NFT usage</div>
+                                                    </div>
+                                                    <div class="bot-actions">
+                                                        <button class="btn btn-sm btn-outline-success">
+                                                            <i class="fas fa-play"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="panel-card mt-4">
+                                        <div class="panel-header">
+                                            <h4>Bot Actions</h4>
+                                        </div>
+                                        <div class="panel-body">
+                                            <button class="btn btn-block btn-outline-info mb-3">
+                                                <i class="fas fa-plus"></i> Deploy New Bot
+                                            </button>
+                                            <button class="btn btn-block btn-outline-info mb-3">
+                                                <i class="fas fa-cog"></i> Configure Bot Settings
+                                            </button>
+                                            <button class="btn btn-block btn-outline-info">
+                                                <i class="fas fa-history"></i> View Bot Logs
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ritual Triggers -->
+                        <div class="tab-pane fade" id="ritual-triggers">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="panel-card">
+                                        <div class="panel-header">
+                                            <h4>Ritual Activity</h4>
+                                            <div class="panel-controls">
+                                                <button class="btn btn-sm btn-outline-info" id="refresh-rituals">
+                                                    <i class="fas fa-sync"></i> Refresh
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="panel-body p-0">
+                                            <div class="ritual-list" id="ritual-list">
+                                                <!-- Ritual entries will be loaded here -->
+                                                <div class="ritual-item">
+                                                    <div class="ritual-icon">
+                                                        <i class="fas fa-scroll"></i>
+                                                    </div>
+                                                    <div class="ritual-content">
+                                                        <div class="ritual-title">Fibonacci Sequence Match</div>
+                                                        <div class="ritual-details">
+                                                            Input: 360, Result: 732.6 (matching 233×π)
+                                                        </div>
+                                                        <div class="ritual-actions">
+                                                            <span class="ritual-action-badge">Tile Minted: SCX-COMP-042</span>
+                                                            <span class="ritual-action-badge">DAO Proposal: #18</span>
+                                                        </div>
+                                                        <div class="ritual-time">May 4, 2025 - 14:30:12</div>
+                                                    </div>
+                                                </div>
+                                                <div class="ritual-item">
+                                                    <div class="ritual-icon">
+                                                        <i class="fas fa-scroll"></i>
+                                                    </div>
+                                                    <div class="ritual-content">
+                                                        <div class="ritual-title">Field Constant Match</div>
+                                                        <div class="ritual-details">
+                                                            Input: 73468, Result: 73468 (perfect match)
+                                                        </div>
+                                                        <div class="ritual-actions">
+                                                            <span class="ritual-action-badge">Tile Minted: SCX-COMP-041</span>
+                                                            <span class="ritual-action-badge">Treasury Action: Allocation #32</span>
+                                                        </div>
+                                                        <div class="ritual-time">May 3, 2025 - 09:15:47</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="panel-card">
+                                        <div class="panel-header">
+                                            <h4>Ritual Minted Tiles</h4>
+                                        </div>
+                                        <div class="panel-body p-0">
+                                            <div class="ritual-tiles-list" id="ritual-tiles-list">
+                                                <!-- Ritual minted tiles will be loaded here -->
+                                                <div class="ritual-tile-item">
+                                                    <div class="tile-id">SCX-COMP-042</div>
+                                                    <div class="tile-details">
+                                                        <div class="tile-alignment">
+                                                            Alignment: <span class="text-success">99.8%</span>
+                                                        </div>
+                                                        <div class="tile-value">
+                                                            Field Value: 732.6
+                                                        </div>
+                                                    </div>
+                                                    <div class="tile-actions">
+                                                        <button class="btn btn-sm btn-outline-info">View</button>
+                                                    </div>
+                                                </div>
+                                                <div class="ritual-tile-item">
+                                                    <div class="tile-id">SCX-COMP-041</div>
+                                                    <div class="tile-details">
+                                                        <div class="tile-alignment">
+                                                            Alignment: <span class="text-success">100%</span>
+                                                        </div>
+                                                        <div class="tile-value">
+                                                            Field Value: 73468
+                                                        </div>
+                                                    </div>
+                                                    <div class="tile-actions">
+                                                        <button class="btn btn-sm btn-outline-info">View</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="panel-card mt-4">
+                                        <div class="panel-header">
+                                            <h4>Ritual Trigger Statistics</h4>
+                                        </div>
+                                        <div class="panel-body">
+                                            <div class="chart-container" style="position: relative; height:200px;">
+                                                <canvas id="ritual-triggers-chart"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap, jQuery, Popper.js -->
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.js"></script>
+
+<script>
+    // Initialize charts when the DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        // Update field cycle
+        const fieldCycleElement = document.getElementById('field-cycle');
+        const updateFieldCycle = () => {
+            const now = new Date();
+            const hour = now.getHours() + now.getMinutes() / 60;
+            const cycle = ((hour / 24) * 73468).toFixed(2);
+            fieldCycleElement.textContent = cycle;
+        };
+        
+        updateFieldCycle();
+        setInterval(updateFieldCycle, 60000); // Update every minute
+        
+        // Initialize Vault Balance Chart
+        const vaultBalanceCtx = document.getElementById('vault-balance-chart').getContext('2d');
+        const vaultBalanceChart = new Chart(vaultBalanceCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Treasury', 'Asset Vault', 'Token Reserve', 'Community Pool'],
+                datasets: [{
+                    data: [5000, 3000, 2000, 1000],
+                    backgroundColor: [
+                        '#17a2b8',
+                        '#28a745',
+                        '#ffc107',
+                        '#6c757d'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#fff',
+                            padding: 10
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Initialize Token Emission Chart
+        const tokenEmissionCtx = document.getElementById('token-emission-chart').getContext('2d');
+        const tokenEmissionChart = new Chart(tokenEmissionCtx, {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6'],
+                datasets: [{
+                    label: 'Emission Rate',
+                    data: [1000, 2500, 4000, 5500, 7000, 8500],
+                    borderColor: '#17a2b8',
+                    backgroundColor: 'rgba(23, 162, 184, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: '#aaa'
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: '#aaa'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#fff'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Initialize NFT Utility Chart
+        const nftUtilityCtx = document.getElementById('nft-utility-chart').getContext('2d');
+        const nftUtilityChart = new Chart(nftUtilityCtx, {
+            type: 'radar',
+            data: {
+                labels: ['Asset Backing', 'Governance', 'Access', 'Yield', 'Identity', 'Utility'],
+                datasets: [{
+                    label: 'NFT Utility Distribution',
+                    data: [80, 65, 90, 75, 60, 85],
+                    backgroundColor: 'rgba(23, 162, 184, 0.2)',
+                    borderColor: '#17a2b8',
+                    pointBackgroundColor: '#17a2b8',
+                    pointBorderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        pointLabels: {
+                            color: '#fff'
+                        },
+                        ticks: {
+                            backdropColor: 'transparent',
+                            color: '#aaa'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#fff'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Initialize NFT Fractionalization Chart
+        const nftFractionalizationCtx = document.getElementById('nft-fractionalization-chart').getContext('2d');
+        const nftFractionalizationChart = new Chart(nftFractionalizationCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Whole NFTs', 'Fractionalized (2-5)', 'Fractionalized (6-10)', 'Fractionalized (10+)'],
+                datasets: [{
+                    label: 'NFT Count',
+                    data: [25, 15, 8, 3],
+                    backgroundColor: [
+                        '#28a745',
+                        '#17a2b8',
+                        '#ffc107',
+                        '#dc3545'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: '#aaa'
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: '#aaa'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+        
+        // Initialize Treasury Balance Chart
+        const treasuryBalanceCtx = document.getElementById('treasury-balance-chart').getContext('2d');
+        const treasuryBalanceChart = new Chart(treasuryBalanceCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Treasury Balance',
+                    data: [2000, 3500, 5000, 4800, 6500, 8000],
+                    borderColor: '#28a745',
+                    backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: '#aaa'
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: '#aaa'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#fff'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Initialize Equity Performance Chart
+        const equityPerformanceCtx = document.getElementById('equity-performance-chart').getContext('2d');
+        const equityPerformanceChart = new Chart(equityPerformanceCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Web3 Innovation Fund',
+                    data: [1000, 1200, 1500, 1800, 2200, 2500],
+                    borderColor: '#17a2b8',
+                    backgroundColor: 'transparent',
+                    tension: 0.4
+                }, {
+                    label: 'DAO Infrastructure',
+                    data: [800, 900, 1100, 1300, 1700, 2000],
+                    borderColor: '#28a745',
+                    backgroundColor: 'transparent',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: '#aaa'
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: '#aaa'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#fff'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Initialize Ritual Triggers Chart
+        const ritualTriggersCtx = document.getElementById('ritual-triggers-chart').getContext('2d');
+        const ritualTriggersChart = new Chart(ritualTriggersCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Field Constant', 'Fibonacci', 'Divine Alignment', 'Compression Stage'],
+                datasets: [{
+                    data: [10, 15, 8, 5],
+                    backgroundColor: [
+                        '#28a745',
+                        '#17a2b8',
+                        '#ffc107',
+                        '#6c757d'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            color: '#fff',
+                            padding: 10
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Load Vault Count
+        document.getElementById('vault-count').textContent = '5';
+        
+        // Load Tile Count
+        document.getElementById('tile-count').textContent = '42';
+        
+        // Load Token Stats
+        document.getElementById('token-supply').textContent = '100,000';
+        document.getElementById('token-emitted').textContent = '15,000';
+        document.getElementById('token-burned').textContent = '2,500';
+        document.getElementById('token-staked').textContent = '8,000';
+        
+        // Load Treasury Stats
+        document.getElementById('treasury-balance').textContent = '8,000';
+        document.getElementById('treasury-assets').textContent = '15';
+        document.getElementById('treasury-proposals').textContent = '12';
+        
+        // Initialize Navigation
+        document.querySelectorAll('.terminal-nav a').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.terminal-nav a').forEach(link => {
+                    link.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+        });
+        
+        // Toggle Bot Feed Auto-update
+        const toggleBotFeedBtn = document.getElementById('toggle-bot-feed');
+        let botFeedInterval;
+        
+        toggleBotFeedBtn.addEventListener('click', function() {
+            if (this.querySelector('i').classList.contains('fa-play')) {
+                // Start auto-update
+                this.querySelector('i').classList.remove('fa-play');
+                this.querySelector('i').classList.add('fa-pause');
+                
+                // Simulate bot feed updates
+                botFeedInterval = setInterval(addBotFeedEntry, 5000);
+            } else {
+                // Stop auto-update
+                this.querySelector('i').classList.remove('fa-pause');
+                this.querySelector('i').classList.add('fa-play');
+                
+                clearInterval(botFeedInterval);
+            }
+        });
+        
+        // Clear Bot Feed
+        document.getElementById('clear-bot-feed').addEventListener('click', function() {
+            document.getElementById('bot-feed').innerHTML = '';
+        });
+        
+        // Simulate Bot Feed Entries
+        function addBotFeedEntry() {
+            const botFeed = document.getElementById('bot-feed');
+            const botNames = ['VaultTracker', 'TreasuryBot', 'EquitySync', 'NFTMentor', 'TokenBot'];
+            const botActions = [
+                'Asset ledger updated: New entry added to vault SCX-VLT-002',
+                'Treasury balance updated: +200 SCX-TKN from ritual yield',
+                'New investment opportunity detected: "AI Governance Fund"',
+                'NFT utility recommendation: Link SCX-COMP-042 to Asset Vault',
+                'Token staking activated for SCX-TIL-073'
+            ];
+            
+            // Get random bot and action
+            const randomBot = botNames[Math.floor(Math.random() * botNames.length)];
+            const randomAction = botActions[Math.floor(Math.random() * botActions.length)];
+            
+            // Get current time
+            const now = new Date();
+            const time = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+            
+            // Create new feed item
+            const feedItem = document.createElement('div');
+            feedItem.className = 'bot-feed-item';
+            feedItem.innerHTML = `
+                <div class="bot-feed-header">
+                    <span class="bot-name">${randomBot}</span>
+                    <span class="bot-time">${time}</span>
+                </div>
+                <div class="bot-feed-content">
+                    ${randomAction}
+                </div>
+            `;
+            
+            // Add to feed
+            botFeed.insertBefore(feedItem, botFeed.firstChild);
+            
+            // Limit feed entries
+            if (botFeed.children.length > 20) {
+                botFeed.removeChild(botFeed.lastChild);
+            }
+        }
+    });
+</script>
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        background-color: #0a0a0a;
+        color: #e0e0e0;
+    }
+
+    /* Terminal Container */
+    .fintech-terminal-container {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        background-color: #0d0d0d;
+    }
+
+    /* Terminal Header */
+    .terminal-header {
+        background-color: #121212;
+        border-bottom: 1px solid #222;
+        padding: 15px 0;
+    }
+
+    .terminal-title {
+        color: #17a2b8;
+        margin: 0;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+
+    .terminal-subtitle {
+        color: #aaa;
+        margin: 0;
+        font-size: 0.9rem;
+    }
+
+    .terminal-status {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+    }
+
+    .status-item {
+        margin-left: 20px;
+        text-align: center;
+    }
+
+    .status-label {
+        display: block;
+        font-size: 0.7rem;
+        color: #888;
+    }
+
+    .status-value {
+        display: block;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #17a2b8;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Terminal Body */
+    .terminal-body {
+        flex: 1;
+        padding: 20px 0;
+    }
+
+    /* Navigation Sidebar */
+    .terminal-nav {
+        padding: 10px;
+        background-color: #121212;
+        border-radius: 5px;
+        height: 100%;
+    }
+
+    .nav-section {
+        margin-bottom: 20px;
+    }
+
+    .nav-section h6 {
+        color: #888;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        padding-bottom: 5px;
+        border-bottom: 1px solid #333;
+        margin-bottom: 10px;
+    }
+
+    .nav-items {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .nav-items li {
+        margin-bottom: 5px;
+    }
+
+    .nav-items a {
+        display: block;
+        padding: 8px 12px;
+        color: #ccc;
+        text-decoration: none;
+        border-radius: 4px;
+        transition: all 0.2s ease;
+    }
+
+    .nav-items a:hover {
+        background-color: rgba(23, 162, 184, 0.1);
+        color: #17a2b8;
+    }
+
+    .nav-items a.active {
+        background-color: rgba(23, 162, 184, 0.2);
+        color: #17a2b8;
+        font-weight: 500;
+    }
+
+    .nav-items a i {
+        margin-right: 8px;
+        width: 16px;
+        text-align: center;
+    }
+
+    /* Panel Cards */
+    .panel-card {
+        background-color: #121212;
+        border-radius: 5px;
+        overflow: hidden;
+        height: 100%;
+    }
+
+    .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+        background-color: #1a1a1a;
+        border-bottom: 1px solid #222;
+    }
+
+    .panel-header h4 {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #e0e0e0;
+    }
+
+    .panel-body {
+        padding: 15px;
+    }
+
+    .panel-controls {
+        display: flex;
+        gap: 10px;
+    }
+
+    /* Charts */
+    .chart-container {
+        background-color: rgba(0, 0, 0, 0.2);
+        border-radius: 5px;
+        padding: 10px;
+    }
+
+    /* Token Grid */
+    .token-grid-stats {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+
+    .token-stat {
+        text-align: center;
+        flex: 1;
+        padding: 10px;
+        background-color: rgba(0, 0, 0, 0.2);
+        border-radius: 5px;
+    }
+
+    .token-stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #17a2b8;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .token-stat-label {
+        font-size: 0.8rem;
+        color: #aaa;
+        margin-top: 5px;
+    }
+
+    .token-actions {
+        padding: 10px;
+    }
+
+    .token-activity-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .activity-item {
+        display: flex;
+        padding: 12px 15px;
+        border-bottom: 1px solid #222;
+    }
+
+    .activity-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 12px;
+        flex-shrink: 0;
+    }
+
+    .activity-content {
+        flex: 1;
+    }
+
+    .activity-title {
+        font-weight: 500;
+        margin-bottom: 2px;
+    }
+
+    .activity-details {
+        font-size: 0.85rem;
+        color: #aaa;
+    }
+
+    .activity-time {
+        font-size: 0.75rem;
+        color: #666;
+        margin-top: 5px;
+    }
+
+    /* NFT Grid */
+    .nft-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 15px;
+        padding: 15px;
+    }
+
+    /* DAO Finance */
+    .dao-treasury-stats {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+
+    .treasury-stat {
+        text-align: center;
+        flex: 1;
+        padding: 15px;
+        background-color: rgba(0, 0, 0, 0.2);
+        border-radius: 5px;
+    }
+
+    .treasury-stat-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #28a745;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .treasury-stat-label {
+        font-size: 0.8rem;
+        color: #aaa;
+        margin-top: 5px;
+    }
+
+    .proposal-list {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .proposal-item {
+        display: flex;
+        padding: 15px;
+        border-bottom: 1px solid #222;
+    }
+
+    .proposal-status {
+        margin-right: 15px;
+        display: flex;
+        align-items: flex-start;
+    }
+
+    .proposal-content {
+        flex: 1;
+    }
+
+    .proposal-title {
+        font-weight: 500;
+        margin-bottom: 5px;
+    }
+
+    .proposal-details {
+        font-size: 0.85rem;
+        color: #aaa;
+        margin-bottom: 8px;
+    }
+
+    .proposal-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: #888;
+    }
+
+    .audit-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .audit-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 15px;
+        border-bottom: 1px solid #222;
+    }
+
+    .audit-icon {
+        width: 30px;
+        text-align: center;
+        margin-right: 15px;
+        color: #17a2b8;
+    }
+
+    .audit-content {
+        flex: 1;
+    }
+
+    .audit-title {
+        font-weight: 500;
+        margin-bottom: 2px;
+    }
+
+    .audit-details {
+        font-size: 0.85rem;
+        color: #aaa;
+    }
+
+    .audit-time {
+        font-size: 0.75rem;
+        color: #666;
+        margin-top: 2px;
+    }
+
+    /* Private Equity */
+    .equity-pools-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .equity-pools-header h4 {
+        margin: 0;
+    }
+
+    .equity-pool-card {
+        background-color: #121212;
+        border-radius: 5px;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .equity-pool-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+        background-color: #1a1a1a;
+        border-bottom: 1px solid #222;
+    }
+
+    .equity-pool-header h5 {
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    .equity-pool-stats {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px;
+        border-bottom: 1px solid #222;
+    }
+
+    .pool-stat {
+        text-align: center;
+        flex: 1;
+    }
+
+    .pool-stat-value {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #17a2b8;
+    }
+
+    .pool-stat-label {
+        font-size: 0.8rem;
+        color: #aaa;
+        margin-top: 5px;
+    }
+
+    .equity-pool-participants {
+        padding: 15px;
+        border-bottom: 1px solid #222;
+    }
+
+    .equity-pool-participants h6 {
+        margin: 0 0 10px 0;
+        font-size: 0.9rem;
+        color: #aaa;
+    }
+
+    .participant-tiles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .participant-tile {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        background-color: #1a1a1a;
+        border: 1px solid #333;
+        border-radius: 5px;
+        font-size: 0.8rem;
+        color: #fff;
+    }
+
+    .equity-pool-footer {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px;
+    }
+
+    .share-classes-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .share-class-item {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-gap: 10px;
+        padding: 15px;
+        border-bottom: 1px solid #222;
+    }
+
+    .share-class-name {
+        font-weight: 500;
+        grid-column: 1;
+    }
+
+    .share-class-allocation {
+        grid-column: 2;
+        text-align: right;
+        color: #17a2b8;
+    }
+
+    .share-class-voting {
+        grid-column: 1;
+        font-size: 0.85rem;
+        color: #aaa;
+    }
+
+    .share-class-distribution {
+        grid-column: 2;
+        text-align: right;
+        font-size: 0.85rem;
+        color: #aaa;
+    }
+
+    /* FintechBot Feed */
+    .bot-feed {
+        max-height: 500px;
+        overflow-y: auto;
+    }
+
+    .bot-feed-item {
+        padding: 12px 15px;
+        border-bottom: 1px solid #222;
+    }
+
+    .bot-feed-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 5px;
+    }
+
+    .bot-name {
+        font-weight: 500;
+        color: #17a2b8;
+    }
+
+    .bot-time {
+        font-size: 0.8rem;
+        color: #666;
+    }
+
+    .bot-feed-content {
+        font-size: 0.9rem;
+    }
+
+    .active-bots-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .active-bot-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 15px;
+        border-bottom: 1px solid #222;
+    }
+
+    .bot-status {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 15px;
+    }
+
+    .bot-status.active {
+        background-color: #28a745;
+        box-shadow: 0 0 5px rgba(40, 167, 69, 0.5);
+    }
+
+    .bot-status.inactive {
+        background-color: #dc3545;
+    }
+
+    .bot-info {
+        flex: 1;
+    }
+
+    .bot-title {
+        font-weight: 500;
+        margin-bottom: 3px;
+    }
+
+    .bot-description {
+        font-size: 0.85rem;
+        color: #aaa;
+    }
+
+    /* Ritual Triggers */
+    .ritual-list {
+        max-height: 500px;
+        overflow-y: auto;
+    }
+
+    .ritual-item {
+        display: flex;
+        padding: 15px;
+        border-bottom: 1px solid #222;
+    }
+
+    .ritual-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: rgba(23, 162, 184, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        color: #17a2b8;
+        flex-shrink: 0;
+    }
+
+    .ritual-content {
+        flex: 1;
+    }
+
+    .ritual-title {
+        font-weight: 500;
+        margin-bottom: 5px;
+    }
+
+    .ritual-details {
+        font-size: 0.85rem;
+        color: #aaa;
+        margin-bottom: 8px;
+    }
+
+    .ritual-actions {
+        margin-bottom: 8px;
+    }
+
+    .ritual-action-badge {
+        display: inline-block;
+        padding: 3px 8px;
+        background-color: rgba(23, 162, 184, 0.1);
+        color: #17a2b8;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        margin-right: 8px;
+        margin-bottom: 5px;
+    }
+
+    .ritual-time {
+        font-size: 0.75rem;
+        color: #666;
+    }
+
+    .ritual-tiles-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .ritual-tile-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 15px;
+        border-bottom: 1px solid #222;
+    }
+
+    .tile-id {
+        font-weight: 500;
+        color: #17a2b8;
+        margin-right: 15px;
+        width: 120px;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .tile-details {
+        flex: 1;
+    }
+
+    .tile-alignment {
+        font-size: 0.85rem;
+        margin-bottom: 3px;
+    }
+
+    .tile-value {
+        font-size: 0.85rem;
+        color: #aaa;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 767px) {
+        .terminal-nav {
+            margin-bottom: 20px;
+        }
+        
+        .terminal-status {
+            justify-content: flex-start;
+            margin-top: 10px;
+        }
+        
+        .status-item {
+            margin-left: 0;
+            margin-right: 20px;
+        }
+        
+        .token-grid-stats, .dao-treasury-stats {
+            flex-wrap: wrap;
+        }
+        
+        .token-stat, .treasury-stat {
+            flex-basis: 48%;
+            margin-bottom: 15px;
+        }
+    }
+</style>
+{% endblock %}

@@ -409,6 +409,31 @@ def scroll_map():
     """Render the ScrollMap visualization"""
     return render_template('map/index.html', title="ScrollMap - System Visualization")
 
+@app.route('/fintech-terminal')
+def fintech_terminal():
+    """Render the Fintech Terminal dashboard"""
+    return render_template('fintech-terminal/index.html', title="ScrollGuild Fintech Terminal")
+
+@app.route('/scrollgeo')
+def scrollgeo():
+    """Render the ScrollGeo Engine visualization"""
+    return render_template('scrollgeo/index.html', title="ScrollGeo Engine - Shape Staking")
+
+@app.route('/scrollgeo/map')
+def scrollgeo_map():
+    """Render the ScrollGeo Map visualization"""
+    return render_template('scrollgeo/map.html', title="ScrollGeo Map - Staked Shapes Visualization")
+
+@app.route('/scrollgeo/dashboard')
+def scrollgeo_dashboard():
+    """Render the ScrollGeo Dashboard"""
+    return render_template('scrollgeo/dashboard.html', title="ScrollGeo Dashboard - Shape Management")
+
+@app.route('/mint/scrollgeo')
+def mint_scrollgeo():
+    """Render the ScrollGeo Minting Interface"""
+    return render_template('mint/scrollgeo.html', title="Mint ScrollGeo NFTs")
+
 
 @app.route('/api/economy/simulate', methods=['POST'])
 def api_economy_simulate():
@@ -1060,6 +1085,387 @@ def api_field_73468_divine_time():
         
     except Exception as e:
         logger.error(f"Error getting divine time: {e}")
+        return jsonify({"error": str(e)}), 500
+        
+# ScrollGeo API Routes
+@app.route('/api/scrollgeo/shapes', methods=['GET'])
+def api_scrollgeo_shapes():
+    """API endpoint to get all staked shapes"""
+    try:
+        import os
+        import json
+        
+        # Get shapes data
+        shapes_file = os.path.join("vaults", "scrollgeo", "ScrollGeoStakes.json")
+        
+        shapes = []
+        if os.path.exists(shapes_file):
+            with open(shapes_file, 'r') as f:
+                shapes = json.load(f)
+        
+        return jsonify(shapes)
+        
+    except Exception as e:
+        logger.error(f"Error getting shape stakes: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/scrollgeo/stake', methods=['POST'])
+def api_scrollgeo_stake():
+    """API endpoint to stake a shape"""
+    try:
+        import os
+        import json
+        import math
+        import time
+        from datetime import datetime
+        
+        # Get parameters from request
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+        
+        # Validate required fields
+        required_fields = ["tile_id", "bot_id", "shape_type"]
+        for field in required_fields:
+            if field not in data:
+                return jsonify({"error": f"Missing required field: {field}"}), 400
+        
+        # Calculate the shape signature and entropy
+        tile_id = data["tile_id"]
+        bot_id = data["bot_id"]
+        shape_type = data["shape_type"]
+        ritual_trigger = data.get("ritual_trigger", "default")
+        
+        # Generate a signature for the shape based on inputs
+        signature = f"{tile_id}-{bot_id}-{shape_type}-{ritual_trigger}"
+        
+        # Calculate shape entropy using field constant
+        field_constant = 73468
+        entropy = 0
+        
+        # Simple hash function for entropy
+        for char in signature:
+            entropy = (entropy * 31 + ord(char)) % field_constant
+        
+        # Normalize entropy to a value between 0 and 1
+        normalized_entropy = entropy / field_constant
+        
+        # Create stake record
+        stake = {
+            "id": f"SCX-GEO-{int(time.time())}",
+            "tile_id": tile_id,
+            "bot_id": bot_id,
+            "shape_type": shape_type,
+            "ritual_trigger": ritual_trigger,
+            "signature": signature,
+            "entropy": normalized_entropy,
+            "created_at": datetime.now().isoformat(),
+            "vault_share": math.log(normalized_entropy * 100 + 1) * (1 / field_constant) * 100,
+            "execution_rate": 1.0,
+            "status": "active"
+        }
+        
+        # Load existing stakes
+        stakes_file = os.path.join("vaults", "scrollgeo", "ScrollGeoStakes.json")
+        
+        stakes = []
+        if os.path.exists(stakes_file):
+            with open(stakes_file, 'r') as f:
+                stakes = json.load(f)
+        
+        # Add new stake
+        stakes.append(stake)
+        
+        # Save stakes
+        os.makedirs(os.path.dirname(stakes_file), exist_ok=True)
+        with open(stakes_file, 'w') as f:
+            json.dump(stakes, f, indent=2)
+        
+        return jsonify(stake)
+        
+    except Exception as e:
+        logger.error(f"Error staking shape: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/scrollgeo/mint', methods=['POST'])
+def api_scrollgeo_mint():
+    """API endpoint to mint a ScrollGeo NFT"""
+    try:
+        import os
+        import json
+        import time
+        from datetime import datetime
+        
+        # Get parameters from request
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+        
+        # Validate required fields
+        required_fields = ["tile_id", "bot_id", "shape_type", "ritual_trigger"]
+        for field in required_fields:
+            if field not in data:
+                return jsonify({"error": f"Missing required field: {field}"}), 400
+        
+        # Check if the shape matches a ritual
+        from scrollmind.divine_logic import divine_logic
+        
+        # Load existing stakes to check if this is a valid combination
+        stakes_file = os.path.join("vaults", "scrollgeo", "ScrollGeoStakes.json")
+        
+        stake = None
+        if os.path.exists(stakes_file):
+            with open(stakes_file, 'r') as f:
+                stakes = json.load(f)
+                
+                # Find matching stake
+                for s in stakes:
+                    if s["tile_id"] == data["tile_id"] and s["bot_id"] == data["bot_id"] and s["shape_type"] == data["shape_type"]:
+                        stake = s
+                        break
+        
+        if not stake:
+            return jsonify({"error": "No matching stake found. Stake this shape before minting."}), 400
+        
+        # Generate NFT ID
+        nft_id = f"SCX-GEO-NFT-{int(time.time())}"
+        
+        # Create NFT metadata
+        nft = {
+            "id": nft_id,
+            "name": f"{data['shape_type'].capitalize()} Shape NFT - {data['ritual_trigger']}",
+            "description": f"A staked {data['shape_type']} shape bound to {data['tile_id']} and {data['bot_id']}",
+            "image_uri": f"/static/images/shapes/{data['shape_type']}.svg",
+            "created_at": datetime.now().isoformat(),
+            "attributes": {
+                "tile_id": data["tile_id"],
+                "bot_id": data["bot_id"],
+                "shape_type": data["shape_type"],
+                "ritual_trigger": data["ritual_trigger"],
+                "entropy": stake["entropy"],
+                "signature": stake["signature"],
+                "vault_share": stake["vault_share"],
+                "origin_vector": [stake["entropy"] * 100, stake["entropy"] * 200],
+                "seed_result": divine_logic.calculate_field_resonance(1.0, int(stake["entropy"] * 1000)),
+                "vault_hash": f"0x{hex(int(stake['entropy'] * 1000000))[2:]}"
+            }
+        }
+        
+        # Save NFT metadata
+        nft_dir = os.path.join("vaults", "scrollgeo", "nfts")
+        os.makedirs(nft_dir, exist_ok=True)
+        
+        nft_file = os.path.join(nft_dir, f"{nft_id}.json")
+        with open(nft_file, 'w') as f:
+            json.dump(nft, f, indent=2)
+        
+        # Update tile record with NFT
+        from commerce_clusters.qcc_engine import qcc_engine
+        qcc_engine.update_tile_metadata(data["tile_id"], {"scrollgeo_nft": nft_id})
+        
+        return jsonify(nft)
+        
+    except Exception as e:
+        logger.error(f"Error minting ScrollGeo NFT: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/scrollgeo/generate-shape', methods=['POST'])
+def api_scrollgeo_generate_shape():
+    """API endpoint to generate shape visualization data"""
+    try:
+        import math
+        import random
+        
+        # Get parameters from request
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+        
+        # Validate required fields
+        required_fields = ["shape_type", "entropy"]
+        for field in required_fields:
+            if field not in data:
+                return jsonify({"error": f"Missing required field: {field}"}), 400
+        
+        shape_type = data["shape_type"]
+        entropy = float(data["entropy"])
+        
+        # Generate shape data based on type
+        shape_data = {}
+        
+        if shape_type == "torus":
+            # Torus parameters
+            r1 = 50 + entropy * 30  # Major radius
+            r2 = 20 + entropy * 10  # Minor radius
+            segments = 48
+            
+            points = []
+            for i in range(segments):
+                for j in range(segments):
+                    theta = 2 * math.pi * i / segments
+                    phi = 2 * math.pi * j / segments
+                    
+                    x = (r1 + r2 * math.cos(phi)) * math.cos(theta)
+                    y = (r1 + r2 * math.cos(phi)) * math.sin(theta)
+                    z = r2 * math.sin(phi)
+                    
+                    points.append({"x": x, "y": y, "z": z})
+            
+            shape_data = {
+                "type": "torus",
+                "points": points,
+                "params": {
+                    "r1": r1,
+                    "r2": r2,
+                    "segments": segments
+                }
+            }
+            
+        elif shape_type == "spiral":
+            # Spiral parameters
+            a = 10 + entropy * 5  # Growth factor
+            b = 2 + entropy * 3  # Number of turns
+            segments = 500
+            
+            points = []
+            for i in range(segments):
+                t = i / segments * 2 * math.pi * b
+                r = a * t
+                
+                x = r * math.cos(t)
+                y = r * math.sin(t)
+                z = t * 5
+                
+                points.append({"x": x, "y": y, "z": z})
+            
+            shape_data = {
+                "type": "spiral",
+                "points": points,
+                "params": {
+                    "a": a,
+                    "b": b,
+                    "segments": segments
+                }
+            }
+            
+        elif shape_type == "cube":
+            # Cube parameters
+            size = 50 + entropy * 30
+            
+            # Define the 8 vertices of a cube
+            points = [
+                {"x": -size/2, "y": -size/2, "z": -size/2},
+                {"x": size/2, "y": -size/2, "z": -size/2},
+                {"x": size/2, "y": size/2, "z": -size/2},
+                {"x": -size/2, "y": size/2, "z": -size/2},
+                {"x": -size/2, "y": -size/2, "z": size/2},
+                {"x": size/2, "y": -size/2, "z": size/2},
+                {"x": size/2, "y": size/2, "z": size/2},
+                {"x": -size/2, "y": size/2, "z": size/2}
+            ]
+            
+            # Define the 12 edges of a cube (connections between vertices)
+            edges = [
+                [0, 1], [1, 2], [2, 3], [3, 0],
+                [4, 5], [5, 6], [6, 7], [7, 4],
+                [0, 4], [1, 5], [2, 6], [3, 7]
+            ]
+            
+            shape_data = {
+                "type": "cube",
+                "points": points,
+                "edges": edges,
+                "params": {
+                    "size": size
+                }
+            }
+            
+        elif shape_type == "flame":
+            # Flame parameters (using a randomized point cloud)
+            height = 100 + entropy * 50
+            width = 30 + entropy * 20
+            density = 200 + int(entropy * 300)
+            
+            points = []
+            for i in range(density):
+                t = i / density
+                flicker = random.random() * 0.2
+                
+                r = width * (1 - t) * (0.8 + flicker)
+                theta = random.random() * 2 * math.pi
+                
+                x = r * math.cos(theta)
+                y = r * math.sin(theta)
+                z = height * t
+                
+                points.append({"x": x, "y": y, "z": z})
+            
+            shape_data = {
+                "type": "flame",
+                "points": points,
+                "params": {
+                    "height": height,
+                    "width": width,
+                    "density": density
+                }
+            }
+        
+        else:
+            return jsonify({"error": f"Unknown shape type: {shape_type}"}), 400
+        
+        # Add entropy to shape data
+        shape_data["entropy"] = entropy
+        
+        return jsonify(shape_data)
+        
+    except Exception as e:
+        logger.error(f"Error generating shape: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/scrollgeo/nfts', methods=['GET'])
+def api_scrollgeo_nfts():
+    """API endpoint to get all ScrollGeo NFTs"""
+    try:
+        import os
+        import json
+        
+        # Get NFTs data
+        nft_dir = os.path.join("vaults", "scrollgeo", "nfts")
+        os.makedirs(nft_dir, exist_ok=True)
+        
+        nfts = []
+        for filename in os.listdir(nft_dir):
+            if filename.endswith(".json"):
+                with open(os.path.join(nft_dir, filename), 'r') as f:
+                    nft = json.load(f)
+                    nfts.append(nft)
+        
+        return jsonify(nfts)
+        
+    except Exception as e:
+        logger.error(f"Error getting ScrollGeo NFTs: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/scrollgeo/get-nft/<nft_id>', methods=['GET'])
+def api_scrollgeo_get_nft(nft_id):
+    """API endpoint to get a specific ScrollGeo NFT"""
+    try:
+        import os
+        import json
+        
+        # Get NFT data
+        nft_file = os.path.join("vaults", "scrollgeo", "nfts", f"{nft_id}.json")
+        
+        if not os.path.exists(nft_file):
+            return jsonify({"error": f"NFT not found: {nft_id}"}), 404
+        
+        with open(nft_file, 'r') as f:
+            nft = json.load(f)
+        
+        return jsonify(nft)
+        
+    except Exception as e:
+        logger.error(f"Error getting ScrollGeo NFT: {e}")
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/ritual-history', methods=['GET'])
