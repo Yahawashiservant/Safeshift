@@ -1,5 +1,5 @@
 {
-  "status": "Idle",
+  "status": "Active",
   "agents": [
     {
       "name": "FilmBot",
@@ -18,7 +18,7 @@
       "status": "inactive"
     }
   ],
-  "last_trigger": null,
+  "last_trigger": "2025-05-06T10:52:30.700718",
   "vault_assets": [
     {
       "name": "Shape-I",
@@ -28,7 +28,7 @@
     },
     {
       "name": "Shape-II",
-      "value": 217.90,
+      "value": 217.9,
       "stake": 139.3,
       "yield": 4.8
     },

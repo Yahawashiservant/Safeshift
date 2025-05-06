@@ -359,6 +359,60 @@ def api_grid_create_nfts():
         return jsonify({"error": str(e)}), 500
 
 
+@app.route('/economy/simulation')
+def economy_simulation():
+    """Render the ScrollEconomy simulation page"""
+    return render_template('economy/simulation.html', title="ScrollEconomy Simulation")
+
+
+@app.route('/api/economy/simulate', methods=['POST'])
+def api_economy_simulate():
+    """API endpoint to run a ScrollEconomy simulation"""
+    try:
+        # Import here to avoid circular imports
+        from economy.engine import scrolleconomy_engine
+        
+        # Get simulation parameters from request
+        data = request.json or {}
+        days = data.get('days', 90)
+        iterations = data.get('iterations', 5)
+        initial_capital = data.get('initial_capital', 100000)
+        verticals = data.get('verticals', None)
+        
+        # Run simulation
+        simulation_result = scrolleconomy_engine.run_simulation(
+            days=days,
+            iterations=iterations,
+            verticals=verticals
+        )
+        
+        if 'error' in simulation_result:
+            return jsonify({"error": simulation_result["error"]}), 400
+            
+        return jsonify(simulation_result)
+        
+    except Exception as e:
+        logger.error(f"Error running economy simulation: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/economy/yields', methods=['GET'])
+def api_economy_yields():
+    """API endpoint to get current yield rates"""
+    try:
+        # Import here to avoid circular imports
+        from economy.engine import scrolleconomy_engine
+        
+        # Get yield rates
+        yield_rates = scrolleconomy_engine.get_yield_rates()
+            
+        return jsonify(yield_rates)
+        
+    except Exception as e:
+        logger.error(f"Error getting yield rates: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
 @app.errorhandler(404)
 def page_not_found(e):
     return render_template('base.html', title='404 - Page Not Found', error_message='The requested page was not found.'), 404

@@ -1,0 +1,526 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-12 text-center mb-4">
+            <h1>ScrollEconomy Engine</h1>
+            <p class="lead">Layer 50: Recursive Multi-Vertical Yield Simulation</p>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Simulation Configuration</h5>
+                </div>
+                <div class="card-body">
+                    <form id="simulation-form">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="simulation-days">Simulation Days</label>
+                                    <input type="number" class="form-control" id="simulation-days" value="90" min="1" max="365">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="simulation-iterations">Monte Carlo Iterations</label>
+                                    <input type="number" class="form-control" id="simulation-iterations" value="5" min="1" max="20">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="initial-capital">Initial Capital</label>
+                                    <input type="number" class="form-control" id="initial-capital" value="100000" min="1000">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-3">
+                            <div class="col-md-12">
+                                <label>Select Verticals</label>
+                                <div class="form-check">
+                                    <input class="form-check-input vertical-check" type="checkbox" id="vertical-solar" checked>
+                                    <label class="form-check-label" for="vertical-solar">
+                                        Solar (8.5% base yield)
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input vertical-check" type="checkbox" id="vertical-health" checked>
+                                    <label class="form-check-label" for="vertical-health">
+                                        Health (7.5% base yield)
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input vertical-check" type="checkbox" id="vertical-construction" checked>
+                                    <label class="form-check-label" for="vertical-construction">
+                                        Construction (9.0% base yield)
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input vertical-check" type="checkbox" id="vertical-finance" checked>
+                                    <label class="form-check-label" for="vertical-finance">
+                                        Finance (6.5% base yield)
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input vertical-check" type="checkbox" id="vertical-education" checked>
+                                    <label class="form-check-label" for="vertical-education">
+                                        Education (7.0% base yield)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-3">
+                            <div class="col-md-12">
+                                <button type="submit" class="btn btn-primary">Run Simulation</button>
+                                <button type="button" id="reset-btn" class="btn btn-secondary ml-2">Reset</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row" id="results-container" style="display: none;">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Simulation Results</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Summary</h5>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-sm">
+                                        <tbody>
+                                            <tr>
+                                                <th>Initial Value:</th>
+                                                <td id="summary-initial-value">$0</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Final Value:</th>
+                                                <td id="summary-final-value">$0</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Total Yield:</th>
+                                                <td id="summary-yield">$0</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Average APR:</th>
+                                                <td id="summary-apr">0%</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Simulation Date:</th>
+                                                <td id="summary-date">-</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Vertical Performance</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="vertical-chart" height="200"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card mb-3">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Asset Value Over Time</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="value-chart" height="300"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card mb-3">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Entropy Events</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-sm" id="events-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Day</th>
+                                                    <th>Type</th>
+                                                    <th>Vertical</th>
+                                                    <th>Impact</th>
+                                                    <th>Description</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="events-body">
+                                                <!-- Events will be dynamically added here -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="alert alert-primary">
+                                <h5>Divine Resonance</h5>
+                                <p>The Divine Field Constant (73468) resonates through this simulation, providing stability and pattern recognition across verticals.</p>
+                                <p>Current Harmonic Signature: <span id="divine-signature">-</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4" id="loader" style="display: none;">
+        <div class="col-md-12 text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="sr-only">Loading...</span>
+            </div>
+            <p class="mt-2">Running simulation... This may take a moment.</p>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+<script>
+    // Charts
+    let valueChart = null;
+    let verticalChart = null;
+    
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function() {
+        const simulationForm = document.getElementById('simulation-form');
+        const resetButton = document.getElementById('reset-btn');
+        
+        // Form submission
+        simulationForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            runSimulation();
+        });
+        
+        // Reset button
+        resetButton.addEventListener('click', function() {
+            document.getElementById('simulation-days').value = 90;
+            document.getElementById('simulation-iterations').value = 5;
+            document.getElementById('initial-capital').value = 100000;
+            
+            document.querySelectorAll('.vertical-check').forEach(check => {
+                check.checked = true;
+            });
+            
+            document.getElementById('results-container').style.display = 'none';
+        });
+    });
+    
+    function runSimulation() {
+        // Show loader
+        document.getElementById('loader').style.display = 'block';
+        document.getElementById('results-container').style.display = 'none';
+        
+        // Get form values
+        const days = parseInt(document.getElementById('simulation-days').value);
+        const iterations = parseInt(document.getElementById('simulation-iterations').value);
+        const initialCapital = parseInt(document.getElementById('initial-capital').value);
+        
+        // Get selected verticals
+        const verticals = [];
+        if (document.getElementById('vertical-solar').checked) verticals.push('solar');
+        if (document.getElementById('vertical-health').checked) verticals.push('health');
+        if (document.getElementById('vertical-construction').checked) verticals.push('construction');
+        if (document.getElementById('vertical-finance').checked) verticals.push('finance');
+        if (document.getElementById('vertical-education').checked) verticals.push('education');
+        
+        // Prepare request data
+        const requestData = {
+            days: days,
+            iterations: iterations,
+            initial_capital: initialCapital,
+            verticals: verticals
+        };
+        
+        // Call API
+        fetch('/api/economy/simulate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(requestData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Hide loader
+            document.getElementById('loader').style.display = 'none';
+            
+            if (data.error) {
+                alert(`Error: ${data.error}`);
+                return;
+            }
+            
+            // Display results
+            displayResults(data);
+        })
+        .catch(error => {
+            document.getElementById('loader').style.display = 'none';
+            console.error('Error in simulation:', error);
+            alert('Error running simulation. Please try again.');
+        });
+    }
+    
+    function displayResults(data) {
+        // Show results container
+        document.getElementById('results-container').style.display = 'block';
+        
+        // Update summary
+        document.getElementById('summary-initial-value').textContent = formatCurrency(data.summary.total_initial_value);
+        document.getElementById('summary-final-value').textContent = formatCurrency(data.summary.total_final_value);
+        document.getElementById('summary-yield').textContent = formatCurrency(data.summary.total_yield);
+        document.getElementById('summary-apr').textContent = formatPercentage(data.summary.average_apr);
+        
+        // Format date
+        const simDate = new Date(data.summary.simulation_date);
+        document.getElementById('summary-date').textContent = simDate.toLocaleString();
+        
+        // Generate divine signature
+        document.getElementById('divine-signature').textContent = generateDivineSignature();
+        
+        // Display charts
+        displayVerticalChart(data);
+        displayValueChart(data);
+        
+        // Display events
+        displayEvents(data);
+    }
+    
+    function displayVerticalChart(data) {
+        const verticals = data.verticals;
+        const labels = [];
+        const initialValues = [];
+        const finalValues = [];
+        const yields = [];
+        
+        for (const [name, vertical] of Object.entries(verticals)) {
+            labels.push(vertical.display_name);
+            initialValues.push(vertical.initial_value);
+            finalValues.push(vertical.final_value);
+            yields.push(vertical.yield);
+        }
+        
+        const ctx = document.getElementById('vertical-chart').getContext('2d');
+        
+        if (verticalChart) {
+            verticalChart.destroy();
+        }
+        
+        verticalChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Initial Value',
+                        data: initialValues,
+                        backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Final Value',
+                        data: finalValues,
+                        backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Yield',
+                        data: yields,
+                        backgroundColor: 'rgba(255, 159, 64, 0.6)',
+                        borderColor: 'rgba(255, 159, 64, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+    
+    function displayValueChart(data) {
+        const dailyData = data.daily_data;
+        const days = Object.keys(dailyData).map(Number).sort((a, b) => a - b);
+        const totalValues = days.map(day => dailyData[day].total_value);
+        
+        // Get values for each vertical
+        const verticalData = {};
+        
+        for (const [name, vertical] of Object.entries(data.verticals)) {
+            verticalData[name] = days.map(day => vertical.daily_data[day].value);
+        }
+        
+        const datasets = [
+            {
+                label: 'Total Value',
+                data: totalValues,
+                borderColor: 'rgba(255, 99, 132, 1)',
+                backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                borderWidth: 2,
+                fill: true
+            }
+        ];
+        
+        // Colors for verticals
+        const colors = {
+            'solar': 'rgba(255, 206, 86, 1)',
+            'health': 'rgba(75, 192, 192, 1)',
+            'construction': 'rgba(153, 102, 255, 1)',
+            'finance': 'rgba(54, 162, 235, 1)',
+            'education': 'rgba(255, 159, 64, 1)'
+        };
+        
+        // Add datasets for each vertical
+        for (const [name, values] of Object.entries(verticalData)) {
+            datasets.push({
+                label: data.verticals[name].display_name,
+                data: values,
+                borderColor: colors[name] || 'rgba(0, 0, 0, 1)',
+                borderWidth: 1,
+                fill: false
+            });
+        }
+        
+        const ctx = document.getElementById('value-chart').getContext('2d');
+        
+        if (valueChart) {
+            valueChart.destroy();
+        }
+        
+        valueChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: days,
+                datasets: datasets
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Value'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Day'
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    function displayEvents(data) {
+        const eventsBody = document.getElementById('events-body');
+        eventsBody.innerHTML = '';
+        
+        // Collect all events from all days
+        const events = [];
+        
+        for (const [day, dayData] of Object.entries(data.daily_data)) {
+            if (dayData.entropy_events && dayData.entropy_events.length > 0) {
+                for (const event of dayData.entropy_events) {
+                    events.push({
+                        day: parseInt(day),
+                        ...event
+                    });
+                }
+            }
+        }
+        
+        // Sort by day
+        events.sort((a, b) => a.day - b.day);
+        
+        // Create table rows
+        for (const event of events) {
+            const row = document.createElement('tr');
+            
+            // Set row class based on event type
+            if (event.type === 'positive') {
+                row.className = 'table-success';
+            } else {
+                row.className = 'table-danger';
+            }
+            
+            row.innerHTML = `
+                <td>${event.day}</td>
+                <td>${event.type}</td>
+                <td>${event.vertical}</td>
+                <td>${formatPercentage(event.impact)}</td>
+                <td>${event.description}</td>
+            `;
+            
+            eventsBody.appendChild(row);
+        }
+        
+        // If no events, show message
+        if (events.length === 0) {
+            const row = document.createElement('tr');
+            row.innerHTML = '<td colspan="5" class="text-center">No entropy events occurred during the simulation.</td>';
+            eventsBody.appendChild(row);
+        }
+    }
+    
+    // Helper functions
+    function formatCurrency(value) {
+        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
+    }
+    
+    function formatPercentage(value) {
+        return new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 2 }).format(value);
+    }
+    
+    function generateDivineSignature() {
+        // Generate a divine signature based on the field constant (73468)
+        const signatureTemplates = [
+            "Trinity Flow: Harmonic Resonance at 3/8 Phase",
+            "Creation Matrix: 4-Fold Manifestation in Equilibrium",
+            "Infinity Loop: Balanced Opposition in 8-Phase Alignment",
+            "Divine Spark: Primary Emanation with 3-Fold Resonance",
+            "Structure Field: 4-Dimensional Stabilization Complete",
+            "Toroidal Flow: Infinite Recursion with Balanced Polarity"
+        ];
+        
+        return signatureTemplates[Math.floor(Math.random() * signatureTemplates.length)];
+    }
+</script>
+{% endblock %}
