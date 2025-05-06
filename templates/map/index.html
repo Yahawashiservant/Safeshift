@@ -1,0 +1,849 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid p-0 map-container">
+    <div class="overlay-controls">
+        <div class="d-flex justify-content-between align-items-center w-100 px-4 py-3">
+            <h1 class="map-title">ScrollMap <span class="text-muted">| System Visualization</span></h1>
+            <div class="controls">
+                <div class="btn-group mr-2">
+                    <button class="btn btn-outline-light btn-sm" id="zoom-in-btn">
+                        <i class="fas fa-search-plus"></i>
+                    </button>
+                    <button class="btn btn-outline-light btn-sm" id="zoom-out-btn">
+                        <i class="fas fa-search-minus"></i>
+                    </button>
+                    <button class="btn btn-outline-light btn-sm" id="reset-view-btn">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-outline-info btn-sm" id="export-svg-btn">
+                        <i class="fas fa-download"></i> Export SVG
+                    </button>
+                    <button class="btn btn-outline-success btn-sm" id="toggle-labels-btn">
+                        <i class="fas fa-tags"></i> Toggle Labels
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="filter-bar px-4 py-2">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="btn-group entity-filters">
+                        <button class="btn btn-sm btn-success active" data-filter="all">All</button>
+                        <button class="btn btn-sm btn-outline-success" data-filter="bot">Bots</button>
+                        <button class="btn btn-sm btn-outline-info" data-filter="node">Nodes</button>
+                        <button class="btn btn-sm btn-outline-warning" data-filter="module">Modules</button>
+                        <button class="btn btn-sm btn-outline-primary" data-filter="tile">Tiles</button>
+                        <button class="btn btn-sm btn-outline-secondary" data-filter="vault">Vaults</button>
+                        <button class="btn btn-sm btn-outline-light" data-filter="dao">DAO-connected</button>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="input-group input-group-sm">
+                        <input type="text" class="form-control bg-dark text-light border-secondary" placeholder="Search entities..." id="entity-search">
+                        <div class="input-group-append">
+                            <button class="btn btn-outline-info" type="button" id="search-btn">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="map-viewport" id="map-viewport">
+        <div class="d3-container" id="map-container"></div>
+    </div>
+    
+    <div class="entity-detail-panel" id="entity-detail-panel">
+        <div class="detail-header">
+            <h5 class="detail-title" id="detail-title">Select an entity</h5>
+            <button type="button" class="close text-light" id="close-detail-btn">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="detail-content" id="detail-content">
+            <p class="text-muted text-center mt-4">Select a node, bot, tile, or module on the map to see details.</p>
+        </div>
+    </div>
+    
+    <div class="map-legend">
+        <h6>Legend</h6>
+        <div class="legend-item">
+            <span class="legend-color" style="background-color: #28a745;"></span>
+            <span class="legend-label">Bots</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-color" style="background-color: #17a2b8;"></span>
+            <span class="legend-label">Nodes</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-color" style="background-color: #ffc107;"></span>
+            <span class="legend-label">Modules</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-color" style="background-color: #007bff;"></span>
+            <span class="legend-label">Tiles</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-color" style="background-color: #6c757d;"></span>
+            <span class="legend-label">Vaults</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-color" style="background-color: #fff; border: 1px solid #fff;"></span>
+            <span class="legend-label">DAO-connected</span>
+        </div>
+        
+        <div class="harmonic-rings-info mt-3">
+            <h6>Harmonic Rings</h6>
+            <p class="small">Based on Field Constant: 73468</p>
+        </div>
+    </div>
+</div>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // SVG dimensions
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        const centerX = width / 2;
+        const centerY = height / 2;
+        
+        // D3 scales for positioning
+        const radiusScale = d3.scaleLinear().domain([0, 1]).range([50, Math.min(width, height) / 2 - 100]);
+        const angleScale = d3.scaleLinear().domain([0, 100]).range([0, 2 * Math.PI]);
+        
+        // Create the SVG container
+        const svg = d3.select("#map-container")
+            .append("svg")
+            .attr("width", width)
+            .attr("height", height)
+            .attr("viewBox", `0 0 ${width} ${height}`)
+            .attr("id", "map-svg");
+        
+        // Add a background
+        svg.append("rect")
+            .attr("width", width)
+            .attr("height", height)
+            .attr("fill", "#0d0d0d");
+        
+        // Create a group for zoom/pan
+        const g = svg.append("g")
+            .attr("transform", `translate(${centerX}, ${centerY})`);
+        
+        // Add harmonic rings
+        const rings = g.append("g").attr("class", "harmonic-rings");
+        
+        // Define the harmonic rings based on field constant
+        const fieldConstant = 73468;
+        const ringRadii = [
+            { radius: 0.2, label: "1" },
+            { radius: 0.3, label: "3" },
+            { radius: 0.4, label: "4" },
+            { radius: 0.5, label: "8" },
+            { radius: 0.6, label: "7" },
+            { radius: 0.7, label: "64" },
+            { radius: 0.8, label: "Field Constant" }
+        ];
+        
+        // Draw the rings
+        ringRadii.forEach(ring => {
+            rings.append("circle")
+                .attr("r", radiusScale(ring.radius))
+                .attr("fill", "none")
+                .attr("stroke", "#333")
+                .attr("stroke-width", 1)
+                .attr("stroke-dasharray", "3,3");
+                
+            // Add labels to rings
+            rings.append("text")
+                .attr("x", 0)
+                .attr("y", -radiusScale(ring.radius) - 5)
+                .attr("text-anchor", "middle")
+                .attr("fill", "#555")
+                .attr("font-size", "10px")
+                .text(ring.label);
+        });
+        
+        // Add a center node for the field constant
+        g.append("circle")
+            .attr("r", 15)
+            .attr("fill", "#333")
+            .attr("stroke", "#fff")
+            .attr("stroke-width", 2)
+            .attr("class", "center-node");
+            
+        g.append("text")
+            .attr("text-anchor", "middle")
+            .attr("dominant-baseline", "middle")
+            .attr("fill", "#fff")
+            .attr("font-size", "8px")
+            .text("73468");
+            
+        // Load the entity data
+        loadEntityData();
+        
+        // Initialize zoom behavior
+        const zoom = d3.zoom()
+            .scaleExtent([0.1, 10])
+            .on("zoom", (event) => {
+                g.attr("transform", event.transform);
+            });
+            
+        svg.call(zoom);
+        
+        // Initialize entity detail panel as hidden
+        const detailPanel = document.getElementById('entity-detail-panel');
+        detailPanel.style.display = 'none';
+        
+        // Close entity detail panel
+        document.getElementById('close-detail-btn').addEventListener('click', function() {
+            detailPanel.style.display = 'none';
+            
+            // Clear any selected entities
+            d3.selectAll('.entity-node').classed('selected', false);
+        });
+        
+        // Toggle labels
+        let labelsVisible = true;
+        document.getElementById('toggle-labels-btn').addEventListener('click', function() {
+            labelsVisible = !labelsVisible;
+            d3.selectAll('.entity-label').style('display', labelsVisible ? 'block' : 'none');
+            this.innerHTML = labelsVisible ? 
+                '<i class="fas fa-tags"></i> Hide Labels' : 
+                '<i class="fas fa-tags"></i> Show Labels';
+        });
+        
+        // Entity filters
+        document.querySelectorAll('.entity-filters button').forEach(button => {
+            button.addEventListener('click', function() {
+                // Update UI for active filter
+                document.querySelectorAll('.entity-filters button').forEach(btn => {
+                    btn.classList.remove('active');
+                    btn.classList.remove('btn-success', 'btn-info', 'btn-warning', 'btn-primary', 'btn-secondary', 'btn-light');
+                    
+                    if (btn.dataset.filter === 'all') {
+                        btn.classList.add('btn-outline-success');
+                    } else if (btn.dataset.filter === 'bot') {
+                        btn.classList.add('btn-outline-success');
+                    } else if (btn.dataset.filter === 'node') {
+                        btn.classList.add('btn-outline-info');
+                    } else if (btn.dataset.filter === 'module') {
+                        btn.classList.add('btn-outline-warning');
+                    } else if (btn.dataset.filter === 'tile') {
+                        btn.classList.add('btn-outline-primary');
+                    } else if (btn.dataset.filter === 'vault') {
+                        btn.classList.add('btn-outline-secondary');
+                    } else if (btn.dataset.filter === 'dao') {
+                        btn.classList.add('btn-outline-light');
+                    }
+                });
+                
+                this.classList.remove('btn-outline-success', 'btn-outline-info', 'btn-outline-warning', 'btn-outline-primary', 'btn-outline-secondary', 'btn-outline-light');
+                this.classList.add('active');
+                
+                if (this.dataset.filter === 'all') {
+                    this.classList.add('btn-success');
+                } else if (this.dataset.filter === 'bot') {
+                    this.classList.add('btn-success');
+                } else if (this.dataset.filter === 'node') {
+                    this.classList.add('btn-info');
+                } else if (this.dataset.filter === 'module') {
+                    this.classList.add('btn-warning');
+                } else if (this.dataset.filter === 'tile') {
+                    this.classList.add('btn-primary');
+                } else if (this.dataset.filter === 'vault') {
+                    this.classList.add('btn-secondary');
+                } else if (this.dataset.filter === 'dao') {
+                    this.classList.add('btn-light');
+                }
+                
+                // Apply filter
+                const filter = this.dataset.filter;
+                if (filter === 'all') {
+                    d3.selectAll('.entity-node').style('display', 'block');
+                    d3.selectAll('.entity-label').style('display', labelsVisible ? 'block' : 'none');
+                    d3.selectAll('.entity-link').style('display', 'block');
+                } else if (filter === 'dao') {
+                    d3.selectAll('.entity-node').style('display', function(d) {
+                        return d.daoConnected ? 'block' : 'none';
+                    });
+                    d3.selectAll('.entity-label').style('display', function(d) {
+                        return d.daoConnected && labelsVisible ? 'block' : 'none';
+                    });
+                    d3.selectAll('.entity-link').style('display', 'none');
+                } else {
+                    d3.selectAll('.entity-node').style('display', function(d) {
+                        return d.type === filter ? 'block' : 'none';
+                    });
+                    d3.selectAll('.entity-label').style('display', function(d) {
+                        return d.type === filter && labelsVisible ? 'block' : 'none';
+                    });
+                    d3.selectAll('.entity-link').style('display', 'none');
+                }
+            });
+        });
+        
+        // Zoom controls
+        document.getElementById('zoom-in-btn').addEventListener('click', function() {
+            svg.transition().duration(300).call(zoom.scaleBy, 1.3);
+        });
+        
+        document.getElementById('zoom-out-btn').addEventListener('click', function() {
+            svg.transition().duration(300).call(zoom.scaleBy, 0.7);
+        });
+        
+        document.getElementById('reset-view-btn').addEventListener('click', function() {
+            svg.transition().duration(500).call(
+                zoom.transform,
+                d3.zoomIdentity.translate(centerX, centerY)
+            );
+        });
+        
+        // Export SVG
+        document.getElementById('export-svg-btn').addEventListener('click', function() {
+            // Get the SVG data
+            const svgData = document.getElementById('map-svg').outerHTML;
+            const svgBlob = new Blob([svgData], {type: 'image/svg+xml;charset=utf-8'});
+            const svgUrl = URL.createObjectURL(svgBlob);
+            
+            // Create download link
+            const downloadLink = document.createElement('a');
+            downloadLink.href = svgUrl;
+            downloadLink.download = 'scrollmap.svg';
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+        });
+        
+        // Search functionality
+        document.getElementById('search-btn').addEventListener('click', searchEntities);
+        document.getElementById('entity-search').addEventListener('keyup', function(event) {
+            if (event.key === 'Enter') {
+                searchEntities();
+            }
+        });
+        
+        function searchEntities() {
+            const searchTerm = document.getElementById('entity-search').value.toLowerCase();
+            
+            if (!searchTerm) {
+                // Reset all entities to visible
+                d3.selectAll('.entity-node').style('display', 'block');
+                d3.selectAll('.entity-label').style('display', labelsVisible ? 'block' : 'none');
+                d3.selectAll('.entity-link').style('display', 'block');
+                return;
+            }
+            
+            // Filter entities based on search term
+            d3.selectAll('.entity-node').style('display', function(d) {
+                const matches = d.id.toLowerCase().includes(searchTerm) || 
+                              d.name.toLowerCase().includes(searchTerm) ||
+                              (d.description && d.description.toLowerCase().includes(searchTerm));
+                return matches ? 'block' : 'none';
+            });
+            
+            d3.selectAll('.entity-label').style('display', function(d) {
+                const matches = d.id.toLowerCase().includes(searchTerm) || 
+                              d.name.toLowerCase().includes(searchTerm) ||
+                              (d.description && d.description.toLowerCase().includes(searchTerm));
+                return matches && labelsVisible ? 'block' : 'none';
+            });
+            
+            // Hide all links for clean view
+            d3.selectAll('.entity-link').style('display', 'none');
+        }
+        
+        function loadEntityData() {
+            // Fetch data from API
+            fetch('/api/map/entities')
+                .then(response => response.json())
+                .then(data => {
+                    // Process and draw entities
+                    drawEntities(data.entities);
+                    drawLinks(data.links);
+                })
+                .catch(error => {
+                    console.error('Error loading entity data:', error);
+                    // Load demo data
+                    loadDemoData();
+                });
+        }
+        
+        function loadDemoData() {
+            // Generate demo data in the absence of an API response
+            const entityTypes = ['bot', 'node', 'module', 'tile', 'vault'];
+            const prefixes = {
+                'bot': 'BOT',
+                'node': 'NODE',
+                'module': 'MOD',
+                'tile': 'SCX',
+                'vault': 'VAULT'
+            };
+            
+            const entities = [];
+            const links = [];
+            
+            // Generate entities
+            for (let i = 0; i < 100; i++) {
+                const type = entityTypes[Math.floor(Math.random() * entityTypes.length)];
+                const radius = 0.2 + Math.random() * 0.6; // 0.2 to 0.8
+                const angle = Math.random() * 2 * Math.PI;
+                const daoConnected = Math.random() > 0.7;
+                
+                const id = `${prefixes[type]}-${String(i + 1).padStart(3, '0')}`;
+                const name = `${type.charAt(0).toUpperCase() + type.slice(1)} ${i + 1}`;
+                
+                entities.push({
+                    id,
+                    name,
+                    type,
+                    radius,
+                    angle,
+                    daoConnected,
+                    description: `Demo ${type} entity at radius ${radius.toFixed(2)} and angle ${(angle / Math.PI).toFixed(2)}π`,
+                    creationDate: new Date().toISOString(),
+                    lastAction: new Date().toISOString(),
+                    harmonyStatus: Math.random()
+                });
+            }
+            
+            // Create some links between entities
+            for (let i = 0; i < 50; i++) {
+                const source = entities[Math.floor(Math.random() * entities.length)].id;
+                const target = entities[Math.floor(Math.random() * entities.length)].id;
+                
+                if (source !== target) {
+                    links.push({
+                        source,
+                        target,
+                        type: Math.random() > 0.5 ? 'data' : 'control'
+                    });
+                }
+            }
+            
+            drawEntities(entities);
+            drawLinks(links);
+        }
+        
+        function drawEntities(entities) {
+            // Map entity positions using polar coordinates
+            entities.forEach(entity => {
+                // Convert polar to cartesian coordinates
+                entity.x = radiusScale(entity.radius) * Math.cos(entity.angle);
+                entity.y = radiusScale(entity.radius) * Math.sin(entity.angle);
+            });
+            
+            // Create entity nodes
+            const entityNodes = g.selectAll('.entity-node')
+                .data(entities)
+                .enter()
+                .append('circle')
+                .attr('class', 'entity-node')
+                .attr('cx', d => d.x)
+                .attr('cy', d => d.y)
+                .attr('r', d => getNodeRadius(d.type))
+                .attr('fill', d => getNodeColor(d.type))
+                .attr('stroke', d => d.daoConnected ? '#fff' : 'none')
+                .attr('stroke-width', d => d.daoConnected ? 2 : 0)
+                .style('cursor', 'pointer')
+                .on('click', (event, d) => showEntityDetails(d))
+                .on('mouseover', function(event, d) {
+                    d3.select(this)
+                        .transition()
+                        .duration(200)
+                        .attr('r', getNodeRadius(d.type) * 1.2);
+                        
+                    // Highlight connected links
+                    d3.selectAll('.entity-link')
+                        .filter(link => link.source === d.id || link.target === d.id)
+                        .transition()
+                        .duration(200)
+                        .attr('stroke-width', 2)
+                        .attr('stroke-opacity', 1);
+                })
+                .on('mouseout', function(event, d) {
+                    d3.select(this)
+                        .transition()
+                        .duration(200)
+                        .attr('r', getNodeRadius(d.type));
+                        
+                    // Reset links
+                    d3.selectAll('.entity-link')
+                        .transition()
+                        .duration(200)
+                        .attr('stroke-width', 1)
+                        .attr('stroke-opacity', 0.3);
+                });
+                
+            // Add pulsing effect for DAO-connected nodes
+            entityNodes.filter(d => d.daoConnected)
+                .append('animate')
+                .attr('attributeName', 'r')
+                .attr('values', d => `${getNodeRadius(d.type)};${getNodeRadius(d.type) * 1.2};${getNodeRadius(d.type)}`)
+                .attr('dur', '2s')
+                .attr('repeatCount', 'indefinite');
+                
+            // Add entity labels
+            g.selectAll('.entity-label')
+                .data(entities)
+                .enter()
+                .append('text')
+                .attr('class', 'entity-label')
+                .attr('x', d => d.x)
+                .attr('y', d => d.y + getNodeRadius(d.type) + 12)
+                .attr('text-anchor', 'middle')
+                .attr('fill', '#aaa')
+                .attr('font-size', '10px')
+                .text(d => d.id);
+        }
+        
+        function drawLinks(links) {
+            // Create a map of entity IDs to coordinates
+            const entityPositions = {};
+            d3.selectAll('.entity-node').each(function(d) {
+                entityPositions[d.id] = { x: d.x, y: d.y };
+            });
+            
+            // Draw links between entities
+            g.selectAll('.entity-link')
+                .data(links)
+                .enter()
+                .append('line')
+                .attr('class', 'entity-link')
+                .attr('x1', d => entityPositions[d.source]?.x || 0)
+                .attr('y1', d => entityPositions[d.source]?.y || 0)
+                .attr('x2', d => entityPositions[d.target]?.x || 0)
+                .attr('y2', d => entityPositions[d.target]?.y || 0)
+                .attr('stroke', d => getLinkColor(d.type))
+                .attr('stroke-width', 1)
+                .attr('stroke-opacity', 0.3);
+        }
+        
+        function getNodeRadius(type) {
+            switch (type) {
+                case 'bot': return 6;
+                case 'node': return 8;
+                case 'module': return 5;
+                case 'tile': return 7;
+                case 'vault': return 9;
+                default: return 6;
+            }
+        }
+        
+        function getNodeColor(type) {
+            switch (type) {
+                case 'bot': return '#28a745'; // green
+                case 'node': return '#17a2b8'; // cyan
+                case 'module': return '#ffc107'; // yellow
+                case 'tile': return '#007bff'; // blue
+                case 'vault': return '#6c757d'; // gray
+                default: return '#dc3545'; // red
+            }
+        }
+        
+        function getLinkColor(type) {
+            switch (type) {
+                case 'data': return '#6c757d'; // gray
+                case 'control': return '#ffc107'; // yellow
+                default: return '#aaa';
+            }
+        }
+        
+        function showEntityDetails(entity) {
+            // Clear any previous selection
+            d3.selectAll('.entity-node').classed('selected', false);
+            
+            // Mark this entity as selected
+            d3.selectAll('.entity-node')
+                .filter(d => d.id === entity.id)
+                .classed('selected', true);
+            
+            const detailPanel = document.getElementById('entity-detail-panel');
+            const detailTitle = document.getElementById('detail-title');
+            const detailContent = document.getElementById('detail-content');
+            
+            // Update panel title and content
+            detailTitle.textContent = entity.name;
+            detailTitle.className = 'detail-title';
+            detailTitle.classList.add(`text-${getEntityColorClass(entity.type)}`);
+            
+            // Format creation and last action dates
+            const creationDate = new Date(entity.creationDate).toLocaleDateString();
+            const lastAction = new Date(entity.lastAction).toLocaleString();
+            
+            // Calculate harmony status class and text
+            let harmonyClass = 'danger';
+            let harmonyText = 'Low Harmony';
+            
+            if (entity.harmonyStatus >= 0.7) {
+                harmonyClass = 'success';
+                harmonyText = 'High Harmony';
+            } else if (entity.harmonyStatus >= 0.4) {
+                harmonyClass = 'warning';
+                harmonyText = 'Medium Harmony';
+            }
+            
+            // Generate detail content HTML
+            detailContent.innerHTML = `
+                <div class="entity-badge text-${getEntityColorClass(entity.type)}">
+                    <i class="${getEntityIcon(entity.type)}"></i> ${entity.type.toUpperCase()}
+                    ${entity.daoConnected ? '<span class="dao-badge ml-2">DAO</span>' : ''}
+                </div>
+                
+                <div class="detail-id mt-2">${entity.id}</div>
+                
+                <div class="detail-section mt-3">
+                    <h6>Description</h6>
+                    <p>${entity.description || 'No description available'}</p>
+                </div>
+                
+                <div class="detail-section">
+                    <h6>Metadata</h6>
+                    <ul class="detail-metadata">
+                        <li><strong>Created:</strong> ${creationDate}</li>
+                        <li><strong>Last Action:</strong> ${lastAction}</li>
+                        <li><strong>Harmony Status:</strong> <span class="text-${harmonyClass}">${harmonyText} (${(entity.harmonyStatus * 100).toFixed(1)}%)</span></li>
+                        <li><strong>Position:</strong> Radius ${entity.radius.toFixed(2)}, Angle ${(entity.angle / Math.PI).toFixed(2)}π</li>
+                    </ul>
+                </div>
+                
+                <div class="detail-actions mt-3">
+                    <button class="btn btn-sm btn-outline-${getEntityColorClass(entity.type)} mr-2" onclick="window.location.href='/${entity.type}s/${entity.id}'">
+                        View Details
+                    </button>
+                    ${entity.type === 'tile' ? `
+                        <button class="btn btn-sm btn-outline-primary" onclick="window.location.href='/commerce-clusters/tile/${entity.id}'">
+                            View Tile
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+            
+            // Show the panel
+            detailPanel.style.display = 'block';
+        }
+        
+        function getEntityColorClass(type) {
+            switch (type) {
+                case 'bot': return 'success';
+                case 'node': return 'info';
+                case 'module': return 'warning';
+                case 'tile': return 'primary';
+                case 'vault': return 'secondary';
+                default: return 'danger';
+            }
+        }
+        
+        function getEntityIcon(type) {
+            switch (type) {
+                case 'bot': return 'fas fa-robot';
+                case 'node': return 'fas fa-server';
+                case 'module': return 'fas fa-puzzle-piece';
+                case 'tile': return 'fas fa-th';
+                case 'vault': return 'fas fa-vault';
+                default: return 'fas fa-question-circle';
+            }
+        }
+    });
+</script>
+
+<style>
+    body {
+        overflow: hidden;
+        margin: 0;
+        padding: 0;
+    }
+    
+    .map-container {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        background-color: #0d0d0d;
+        overflow: hidden;
+    }
+    
+    .overlay-controls {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        background: rgba(0, 0, 0, 0.8);
+        border-bottom: 1px solid #333;
+    }
+    
+    .map-title {
+        color: #17a2b8;
+        margin: 0;
+        font-size: 1.5rem;
+    }
+    
+    .filter-bar {
+        background: rgba(0, 0, 0, 0.6);
+        border-bottom: 1px solid #333;
+    }
+    
+    .map-viewport {
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+    }
+    
+    .map-viewport:active {
+        cursor: grabbing;
+    }
+    
+    .d3-container {
+        width: 100%;
+        height: 100%;
+    }
+    
+    .entity-node {
+        transition: r 0.2s;
+    }
+    
+    .entity-node.selected {
+        stroke: #fff;
+        stroke-width: 2;
+        filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.8));
+    }
+    
+    .entity-label {
+        pointer-events: none;
+    }
+    
+    .entity-detail-panel {
+        position: absolute;
+        top: 120px;
+        right: 20px;
+        width: 350px;
+        background: rgba(0, 0, 0, 0.8);
+        border: 1px solid #333;
+        border-radius: 5px;
+        z-index: 20;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    }
+    
+    .detail-header {
+        padding: 12px 15px;
+        border-bottom: 1px solid #333;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .detail-title {
+        margin: 0;
+        font-size: 1.2rem;
+    }
+    
+    .detail-content {
+        padding: 15px;
+        max-height: calc(100vh - 200px);
+        overflow-y: auto;
+    }
+    
+    .detail-section {
+        margin-bottom: 15px;
+    }
+    
+    .detail-section h6 {
+        color: #aaa;
+        margin-bottom: 5px;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+    }
+    
+    .entity-badge {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 3px;
+        background: rgba(0, 0, 0, 0.5);
+        font-size: 0.8rem;
+        font-weight: bold;
+    }
+    
+    .dao-badge {
+        background: #fff;
+        color: #000;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-size: 0.7rem;
+    }
+    
+    .detail-id {
+        font-family: monospace;
+        font-size: 1.2rem;
+        color: #fff;
+    }
+    
+    .detail-metadata {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .detail-metadata li {
+        padding: 4px 0;
+        border-bottom: 1px dotted #333;
+    }
+    
+    .map-legend {
+        position: absolute;
+        bottom: 20px;
+        left: 20px;
+        background: rgba(0, 0, 0, 0.8);
+        border: 1px solid #333;
+        border-radius: 5px;
+        padding: 12px;
+        z-index: 20;
+    }
+    
+    .map-legend h6 {
+        color: #fff;
+        margin-top: 0;
+        margin-bottom: 10px;
+    }
+    
+    .legend-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 5px;
+    }
+    
+    .legend-color {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 8px;
+    }
+    
+    .legend-label {
+        color: #aaa;
+        font-size: 0.8rem;
+    }
+    
+    .harmonic-rings-info {
+        border-top: 1px solid #333;
+        padding-top: 10px;
+    }
+    
+    .harmonic-rings-info p {
+        color: #aaa;
+        margin: 0;
+    }
+    
+    @media (max-width: 768px) {
+        .entity-detail-panel {
+            width: 90%;
+            right: 5%;
+            left: 5%;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,176 @@
+{
+  "version": 2,
+  "name": "scrollguild-fintech-stack",
+  "build": {
+    "env": {
+      "FIELD_CONSTANT": "73468",
+      "SCROLL_COMPRESSION": "1→3→4→8→7→64→1→∞"
+    }
+  },
+  "routes": [
+    {
+      "src": "/fintech-terminal/?",
+      "dest": "/fintech-terminal.js"
+    },
+    {
+      "src": "/fintech-terminal/(.*)",
+      "dest": "/fintech-terminal.js"
+    },
+    {
+      "src": "/vault-dashboard/?",
+      "dest": "/vault-dashboard.js"
+    },
+    {
+      "src": "/tokenomics/?",
+      "dest": "/tokenomics.js"
+    },
+    {
+      "src": "/mint-nft-toolkit/?",
+      "dest": "/mint-nft-toolkit.js"
+    },
+    {
+      "src": "/nft-market/?",
+      "dest": "/nft-market.js"
+    },
+    {
+      "src": "/equity/overview/?",
+      "dest": "/equity/overview.js"
+    },
+    {
+      "src": "/equity/(.*)/?",
+      "dest": "/equity/$1.js"
+    },
+    {
+      "src": "/fin-ai/?",
+      "dest": "/fin-ai.js"
+    },
+    {
+      "src": "/vault/mint/?",
+      "dest": "/api/vault/mint.js"
+    },
+    {
+      "src": "/airdrop/?",
+      "dest": "/api/airdrop.js"
+    },
+    {
+      "src": "/api/vault/(.*)/?",
+      "dest": "/api/vault/$1.js"
+    },
+    {
+      "src": "/api/token/(.*)/?",
+      "dest": "/api/token/$1.js"
+    },
+    {
+      "src": "/api/nft/(.*)/?",
+      "dest": "/api/nft/$1.js"
+    },
+    {
+      "src": "/api/equity/(.*)/?",
+      "dest": "/api/equity/$1.js"
+    },
+    {
+      "src": "/api/fintech/(.*)/?",
+      "dest": "/api/fintech/$1.js"
+    }
+  ],
+  "builds": [
+    {
+      "src": "*.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "fintech-terminal.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "vault-dashboard.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "tokenomics.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "mint-nft-toolkit.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "nft-market.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "equity/overview.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "equity/*.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "fin-ai.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "api/vault/*.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "api/token/*.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "api/nft/*.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "api/equity/*.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "api/fintech/*.js",
+      "use": "@vercel/node"
+    }
+  ],
+  "env": {
+    "FIELD_CONSTANT": "73468",
+    "SCROLL_COMPRESSION": "1→3→4→8→7→64→1→∞",
+    "NODE_VERSION": "18.x",
+    "DATABASE_URL": "@database_url",
+    "REPLIT_DB_URL": "@replit_db_url",
+    "PERPLEXITY_API_KEY": "@perplexity_api_key",
+    "SENDGRID_API_KEY": "@sendgrid_api_key",
+    "VERCEL_TOKEN": "@vercel_token",
+    "GITHUB_TOKEN": "@github_token"
+  },
+  "build": {
+    "env": {
+      "FIELD_CONSTANT": "73468"
+    }
+  },
+  "github": {
+    "silent": true,
+    "autoJobCancelation": true
+  },
+  "functions": {
+    "api/vault/*.js": {
+      "memory": 1024,
+      "maxDuration": 60
+    },
+    "api/token/*.js": {
+      "memory": 1024,
+      "maxDuration": 60
+    },
+    "api/nft/*.js": {
+      "memory": 1024,
+      "maxDuration": 60
+    },
+    "api/equity/*.js": {
+      "memory": 1024,
+      "maxDuration": 60
+    },
+    "api/fintech/*.js": {
+      "memory": 1024,
+      "maxDuration": 60
+    }
+  }
+}

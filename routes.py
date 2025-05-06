@@ -399,6 +399,16 @@ def field_73468():
     """Render the Divine Compute Panel interface"""
     return render_template('field_73468/index.html', title="Divine Compute Panel - Field 73468")
 
+@app.route('/ritual-history')
+def ritual_history():
+    """Render the Ritual History page"""
+    return render_template('ritual_history/index.html', title="ScrollChain Ritual History")
+
+@app.route('/map')
+def scroll_map():
+    """Render the ScrollMap visualization"""
+    return render_template('map/index.html', title="ScrollMap - System Visualization")
+
 
 @app.route('/api/economy/simulate', methods=['POST'])
 def api_economy_simulate():
@@ -822,6 +832,400 @@ def api_scrollgpt_divine_insight():
 # Field 73468 Compute API Routes
 @app.route('/api/field-73468/compute', methods=['POST'])
 def api_field_73468_compute():
+    """API endpoint to perform divine field computations"""
+    try:
+        # Import here to avoid circular imports
+        from scrollmind.divine_logic import divine_logic
+        import math
+        import time
+        import os
+        import json
+        from datetime import datetime
+        
+        # Get parameters from request
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+        
+        # Validate required fields
+        if "input" not in data:
+            return jsonify({"error": "Missing required field: input"}), 400
+        
+        # Get input value and operation
+        input_value = float(data.get("input"))
+        operation = data.get("operation", "field_resonance")
+        
+        # Perform computation based on operation
+        result = None
+        if operation == "field_resonance":
+            # Calculate field resonance
+            harmony_weight = 1.0
+            exec_count = int(input_value)
+            result = {
+                "value": divine_logic.calculate_field_resonance(harmony_weight, exec_count),
+                "harmony_weight": harmony_weight,
+                "exec_count": exec_count,
+                "operation": "field_resonance"
+            }
+        elif operation == "harmonic_value":
+            # Calculate harmonic value
+            compression_stage = divine_logic.get_compression_stage(input_value)
+            result = {
+                "value": divine_logic.calculate_harmonic_value(compression_stage),
+                "compression_stage": compression_stage,
+                "operation": "harmonic_value"
+            }
+        elif operation == "compression_stage":
+            # Get compression stage
+            result = {
+                "value": divine_logic.get_compression_stage(input_value),
+                "input": input_value,
+                "operation": "compression_stage"
+            }
+        elif operation == "divine_alignment":
+            # Calculate divine alignment
+            text = str(input_value)
+            result = {
+                "value": divine_logic.calculate_divine_alignment(text),
+                "input": input_value,
+                "operation": "divine_alignment"
+            }
+        elif operation == "fibonacci_sequence":
+            # Generate Fibonacci sequence up to input value
+            fib_sequence = [0, 1]
+            while True:
+                next_fib = fib_sequence[-1] + fib_sequence[-2]
+                if next_fib > input_value:
+                    break
+                fib_sequence.append(next_fib)
+            
+            # Calculate golden ratio approximation
+            golden_ratio = fib_sequence[-1] / fib_sequence[-2] if len(fib_sequence) >= 2 else 1.618
+            
+            result = {
+                "value": fib_sequence,
+                "golden_ratio": golden_ratio,
+                "input": input_value,
+                "operation": "fibonacci_sequence"
+            }
+        else:
+            return jsonify({"error": f"Unknown operation: {operation}"}), 400
+        
+        # Calculate alignment with field constant
+        alignment = 0.0
+        
+        # Check if result is divisible by field constant
+        result_value = result["value"]
+        if isinstance(result_value, list):
+            # For Fibonacci sequence, check if any number in the sequence is close to a field constant multiple
+            for value in result_value:
+                if abs(value % divine_logic.FIELD_CONSTANT) < 1:
+                    alignment = 1.0
+                    break
+                ratio = value / divine_logic.FIELD_CONSTANT
+                closest_multiple = round(ratio)
+                if abs(ratio - closest_multiple) < 0.01:
+                    alignment = 0.95
+                    break
+        else:
+            # For numeric results
+            if isinstance(result_value, (int, float)):
+                if result_value % divine_logic.FIELD_CONSTANT == 0:
+                    alignment = 1.0
+                else:
+                    # Check how close it is to a multiple of the field constant
+                    ratio = result_value / divine_logic.FIELD_CONSTANT
+                    closest_multiple = round(ratio)
+                    alignment = max(0, 1 - abs(ratio - closest_multiple))
+        
+        # Check for Fibonacci + π alignment
+        if isinstance(result_value, (int, float)):
+            fib_numbers = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987]
+            pi = 3.14159265359
+            
+            for fib in fib_numbers:
+                fib_pi = fib * pi
+                if abs(result_value - fib_pi) / max(1, fib_pi) < 0.01:
+                    alignment = max(alignment, 0.99)
+                    break
+        
+        # Check for triggers based on results
+        triggers = []
+        
+        # Tile trigger: result divisible by field constant or Fibonacci + π harmonic
+        if alignment >= 0.99:
+            triggers.append({
+                "type": "tile",
+                "action": "mint",
+                "description": "Divine field alignment detected - eligible for ScrollTile minting"
+            })
+        
+        # DAO trigger: result divisible by field constant
+        if isinstance(result_value, (int, float)) and result_value % divine_logic.FIELD_CONSTANT == 0:
+            triggers.append({
+                "type": "dao",
+                "action": "treasury_allocation",
+                "description": "Perfect field constant alignment - triggering treasury allocation proposal"
+            })
+        
+        # DAO trigger: result is close to 233 * π
+        if isinstance(result_value, (int, float)):
+            fib_pi_target = 233 * math.pi
+            if abs(result_value - fib_pi_target) / fib_pi_target < 0.01:
+                triggers.append({
+                    "type": "dao",
+                    "action": "service_expansion",
+                    "description": "Fibonacci Spiral compression reached - triggering service expansion proposal"
+                })
+        
+        # Record computation in ritual history
+        ritual_history_dir = os.path.join("vaults", "ritual_history")
+        os.makedirs(ritual_history_dir, exist_ok=True)
+        
+        ritual_history_file = os.path.join(ritual_history_dir, "ritual_history.json")
+        
+        ritual_history = []
+        if os.path.exists(ritual_history_file):
+            try:
+                with open(ritual_history_file, 'r') as f:
+                    ritual_history = json.load(f)
+            except Exception as e:
+                logger.error(f"Error loading ritual history: {e}")
+        
+        # Create new ritual record
+        ritual_record = {
+            "id": f"RITUAL-{len(ritual_history) + 1:03d}",
+            "timestamp": datetime.now().isoformat(),
+            "input": input_value,
+            "operation": operation,
+            "result": result_value if not isinstance(result_value, list) else str(result_value),
+            "alignment": alignment,
+            "triggered_action": None,
+            "tile_id": None,
+            "proposal_id": None
+        }
+        
+        # Set triggered action
+        if len(triggers) > 0:
+            trigger_types = [t["type"] for t in triggers]
+            if "tile" in trigger_types and "dao" in trigger_types:
+                ritual_record["triggered_action"] = "both"
+            elif "tile" in trigger_types:
+                ritual_record["triggered_action"] = "tile_mint"
+            elif "dao" in trigger_types:
+                ritual_record["triggered_action"] = "dao_proposal"
+        
+        # Add to ritual history
+        ritual_history.insert(0, ritual_record)
+        
+        # Only keep the last 100 rituals
+        if len(ritual_history) > 100:
+            ritual_history = ritual_history[:100]
+        
+        # Save ritual history
+        try:
+            with open(ritual_history_file, 'w') as f:
+                json.dump(ritual_history, f, indent=2)
+        except Exception as e:
+            logger.error(f"Error saving ritual history: {e}")
+        
+        # Prepare response
+        response = {
+            "result": result,
+            "field_constant": divine_logic.FIELD_CONSTANT,
+            "alignment": alignment,
+            "divine_time": divine_logic.get_divine_time(),
+            "divine_phrase": divine_logic.get_random_scroll_phrase(),
+            "triggers": triggers,
+            "ritual_id": ritual_record["id"]
+        }
+        
+        return jsonify(response)
+        
+    except Exception as e:
+        logger.error(f"Error computing field value: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/field-73468/divine-time', methods=['GET'])
+def api_field_73468_divine_time():
+    """API endpoint to get the current divine time"""
+    try:
+        # Import here to avoid circular imports
+        from scrollmind.divine_logic import divine_logic
+        
+        # Get divine time
+        divine_time = divine_logic.get_divine_time()
+        
+        return jsonify(divine_time)
+        
+    except Exception as e:
+        logger.error(f"Error getting divine time: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/ritual-history', methods=['GET'])
+def api_ritual_history():
+    """API endpoint to get ritual history data"""
+    try:
+        import os
+        import json
+        from datetime import datetime
+        
+        # Get ritual history
+        ritual_history_file = os.path.join("vaults", "ritual_history", "ritual_history.json")
+        
+        rituals = []
+        if os.path.exists(ritual_history_file):
+            try:
+                with open(ritual_history_file, 'r') as f:
+                    rituals = json.load(f)
+            except Exception as e:
+                logger.error(f"Error loading ritual history: {e}")
+        
+        # Get ritual tiles
+        ritual_tiles = []
+        from commerce_clusters.qcc_engine import qcc_engine
+        tiles = qcc_engine.get_all_tiles()
+        
+        for tile in tiles:
+            if tile.get("tile_type") == "computation" or tile.get("realm") == "compute":
+                ritual_tiles.append({
+                    "id": tile.get("id"),
+                    "owner": tile.get("owner"),
+                    "alignment": tile.get("attributes", {}).get("alignment", 0),
+                    "created_at": tile.get("created_at")
+                })
+        
+        # Get DAO ritual proposals
+        from dao.scroll_syndicate import scroll_syndicate_dao
+        all_proposals = scroll_syndicate_dao.get_all_proposals()
+        
+        # Filter for ritual-triggered proposals
+        ritual_proposals = []
+        for proposal_id, proposal in all_proposals.items():
+            if "trigger_description" in proposal or "ritual" in proposal.get("proposal_type", "").lower():
+                ritual_proposals.append({
+                    "id": proposal_id,
+                    "title": proposal.get("title"),
+                    "trigger_description": proposal.get("trigger_description"),
+                    "status": proposal.get("status"),
+                    "creation_date": proposal.get("creation_date")
+                })
+        
+        # Calculate statistics
+        total_rituals = len(rituals)
+        tiles_minted = len(ritual_tiles)
+        dao_proposals = len(ritual_proposals)
+        
+        # Calculate average alignment
+        alignments = [r.get("alignment", 0) for r in rituals]
+        avg_alignment = sum(alignments) / len(alignments) if alignments else 0
+        
+        # Count harmonic distribution
+        harmonic_distribution = {
+            "field": 0,
+            "fibonacci": 0,
+            "compression": 0
+        }
+        
+        for ritual in rituals:
+            triggered_action = ritual.get("triggered_action")
+            if triggered_action == "both":
+                harmonic_distribution["field"] += 1
+                harmonic_distribution["fibonacci"] += 1
+            elif triggered_action == "tile_mint":
+                harmonic_distribution["fibonacci"] += 1
+            elif triggered_action == "dao_proposal":
+                harmonic_distribution["field"] += 1
+        
+        statistics = {
+            "total_rituals": total_rituals,
+            "tiles_minted": tiles_minted,
+            "dao_proposals": dao_proposals,
+            "avg_alignment": avg_alignment,
+            "harmonic_distribution": harmonic_distribution
+        }
+        
+        return jsonify({
+            "rituals": rituals,
+            "tiles": ritual_tiles,
+            "proposals": ritual_proposals,
+            "statistics": statistics
+        })
+        
+    except Exception as e:
+        logger.error(f"Error getting ritual history: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/dao/scroll-syndicate/vote-batch', methods=['POST'])
+def api_dao_scroll_syndicate_vote_batch():
+    """API endpoint to vote on a DAO proposal with multiple tiles"""
+    try:
+        # Import here to avoid circular imports
+        from dao.scroll_syndicate import scroll_syndicate_dao
+        
+        # Get parameters from request
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+        
+        # Validate required fields
+        required_fields = ["proposal_id", "tile_ids", "vote"]
+        for field in required_fields:
+            if field not in data:
+                return jsonify({"error": f"Missing required field: {field}"}), 400
+        
+        if not isinstance(data.get("tile_ids"), list) or len(data.get("tile_ids")) == 0:
+            return jsonify({"error": "tile_ids must be a non-empty list"}), 400
+        
+        # Vote with each tile
+        results = []
+        for tile_id in data.get("tile_ids"):
+            try:
+                result = scroll_syndicate_dao.vote_on_proposal(
+                    proposal_id=data.get("proposal_id"),
+                    tile_id=tile_id,
+                    vote=data.get("vote")
+                )
+                results.append({
+                    "tile_id": tile_id,
+                    "success": True,
+                    "result": result
+                })
+            except Exception as e:
+                results.append({
+                    "tile_id": tile_id,
+                    "success": False,
+                    "error": str(e)
+                })
+        
+        # Return results
+        return jsonify({
+            "proposal_id": data.get("proposal_id"),
+            "tile_count": len(data.get("tile_ids")),
+            "vote": data.get("vote"),
+            "results": results
+        })
+        
+    except Exception as e:
+        logger.error(f"Error voting on proposal: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/commerce-clusters/user-tiles', methods=['GET'])
+def api_commerce_clusters_user_tiles():
+    """API endpoint to get tiles owned by the user"""
+    try:
+        # Import here to avoid circular imports
+        from commerce_clusters.qcc_engine import qcc_engine
+        
+        # In a real system, this would filter by the logged-in user
+        # For demo purposes, we'll return all tiles
+        tiles = qcc_engine.get_all_tiles()
+        
+        return jsonify(tiles)
+        
+    except Exception as e:
+        logger.error(f"Error getting user tiles: {e}")
+        return jsonify({"error": str(e)}), 500
     """API endpoint to perform divine field computations"""
     try:
         # Import here to avoid circular imports
