@@ -1,0 +1,171 @@
+{
+  "version": "1.0",
+  "created_at": "2025-05-06T10:00:00Z",
+  "updated_at": "2025-05-06T10:00:00Z",
+  "weighting_factors": {
+    "reputation_score": 0.4,
+    "nft_tier": 0.3,
+    "scrolldao_record": 0.3
+  },
+  "entities": {
+    "entity1": {
+      "reputation_score": 85,
+      "nft_tier": "pioneer",
+      "scrolldao_record": {
+        "proposals_created": 12,
+        "votes_cast": 47,
+        "approved_votes": 39,
+        "rejected_votes": 8,
+        "participation_rate": 0.89,
+        "first_activity": "2024-12-01T12:00:00Z",
+        "last_activity": "2025-05-05T14:30:00Z"
+      },
+      "voting_power": 87.5
+    },
+    "entity2": {
+      "reputation_score": 70,
+      "nft_tier": "contributor",
+      "scrolldao_record": {
+        "proposals_created": 5,
+        "votes_cast": 31,
+        "approved_votes": 28,
+        "rejected_votes": 3,
+        "participation_rate": 0.75,
+        "first_activity": "2025-01-05T09:15:00Z",
+        "last_activity": "2025-05-04T11:20:00Z"
+      },
+      "voting_power": 68.5
+    },
+    "entity3": {
+      "reputation_score": 55,
+      "nft_tier": "member",
+      "scrolldao_record": {
+        "proposals_created": 2,
+        "votes_cast": 22,
+        "approved_votes": 17,
+        "rejected_votes": 5,
+        "participation_rate": 0.65,
+        "first_activity": "2025-02-10T16:45:00Z",
+        "last_activity": "2025-05-01T10:10:00Z"
+      },
+      "voting_power": 51.0
+    },
+    "entity4": {
+      "reputation_score": 40,
+      "nft_tier": "observer",
+      "scrolldao_record": {
+        "proposals_created": 0,
+        "votes_cast": 15,
+        "approved_votes": 11,
+        "rejected_votes": 4,
+        "participation_rate": 0.50,
+        "first_activity": "2025-03-03T08:20:00Z",
+        "last_activity": "2025-04-28T15:35:00Z"
+      },
+      "voting_power": 35.0
+    },
+    "entity5": {
+      "reputation_score": 25,
+      "nft_tier": "none",
+      "scrolldao_record": {
+        "proposals_created": 0,
+        "votes_cast": 8,
+        "approved_votes": 6,
+        "rejected_votes": 2,
+        "participation_rate": 0.35,
+        "first_activity": "2025-04-01T14:50:00Z",
+        "last_activity": "2025-04-25T09:05:00Z"
+      },
+      "voting_power": 21.5
+    }
+  },
+  "proposals": {
+    "prop-001": {
+      "id": "prop-001",
+      "title": "Solar Vertical Expansion",
+      "description": "Expand the solar vertical with new lead generation capabilities and advanced AI matching.",
+      "creator": "entity1",
+      "created_at": "2025-05-01T10:00:00Z",
+      "status": "approved",
+      "votes": {
+        "entity1": {"vote": "approve", "weight": 87.5, "timestamp": "2025-05-01T10:05:00Z"},
+        "entity2": {"vote": "approve", "weight": 68.5, "timestamp": "2025-05-01T11:30:00Z"},
+        "entity3": {"vote": "approve", "weight": 51.0, "timestamp": "2025-05-01T13:45:00Z"},
+        "entity4": {"vote": "reject", "weight": 35.0, "timestamp": "2025-05-01T14:20:00Z"},
+        "entity5": {"vote": "approve", "weight": 21.5, "timestamp": "2025-05-01T15:10:00Z"}
+      },
+      "total_votes": 263.5,
+      "approved_votes": 228.5,
+      "approval_ratio": 0.867
+    },
+    "prop-002": {
+      "id": "prop-002",
+      "title": "Construction Vertical Integration",
+      "description": "Integrate the construction vertical with the solar vertical for seamless lead sharing and project coordination.",
+      "creator": "entity2",
+      "created_at": "2025-05-02T09:00:00Z",
+      "status": "approved",
+      "votes": {
+        "entity1": {"vote": "approve", "weight": 87.5, "timestamp": "2025-05-02T09:30:00Z"},
+        "entity2": {"vote": "approve", "weight": 68.5, "timestamp": "2025-05-02T09:05:00Z"},
+        "entity3": {"vote": "approve", "weight": 51.0, "timestamp": "2025-05-02T10:40:00Z"},
+        "entity4": {"vote": "approve", "weight": 35.0, "timestamp": "2025-05-02T11:15:00Z"}
+      },
+      "total_votes": 242.0,
+      "approved_votes": 242.0,
+      "approval_ratio": 1.0
+    },
+    "prop-003": {
+      "id": "prop-003",
+      "title": "NFT Marketplace Launch",
+      "description": "Launch a dedicated marketplace for ScrollChain NFTs with reputation-based access and yield opportunities.",
+      "creator": "entity1",
+      "created_at": "2025-05-03T14:00:00Z",
+      "status": "approved",
+      "votes": {
+        "entity1": {"vote": "approve", "weight": 87.5, "timestamp": "2025-05-03T14:05:00Z"},
+        "entity2": {"vote": "approve", "weight": 68.5, "timestamp": "2025-05-03T15:20:00Z"},
+        "entity3": {"vote": "reject", "weight": 51.0, "timestamp": "2025-05-03T16:10:00Z"},
+        "entity4": {"vote": "approve", "weight": 35.0, "timestamp": "2025-05-03T16:45:00Z"},
+        "entity5": {"vote": "approve", "weight": 21.5, "timestamp": "2025-05-03T17:30:00Z"}
+      },
+      "total_votes": 263.5,
+      "approved_votes": 212.5,
+      "approval_ratio": 0.806
+    },
+    "prop-004": {
+      "id": "prop-004",
+      "title": "HealerBot License Structure",
+      "description": "Establish a licensing framework for HealerBot with tiered access levels and revenue sharing.",
+      "creator": "entity3",
+      "created_at": "2025-05-04T11:00:00Z",
+      "status": "approved",
+      "votes": {
+        "entity1": {"vote": "approve", "weight": 87.5, "timestamp": "2025-05-04T11:40:00Z"},
+        "entity2": {"vote": "approve", "weight": 68.5, "timestamp": "2025-05-04T12:15:00Z"},
+        "entity3": {"vote": "approve", "weight": 51.0, "timestamp": "2025-05-04T11:05:00Z"},
+        "entity5": {"vote": "reject", "weight": 21.5, "timestamp": "2025-05-04T14:30:00Z"}
+      },
+      "total_votes": 228.5,
+      "approved_votes": 207.0,
+      "approval_ratio": 0.906
+    },
+    "prop-005": {
+      "id": "prop-005",
+      "title": "DAO Treasury Allocation",
+      "description": "Allocate DAO treasury funds to incentivize vertical development and user acquisition.",
+      "creator": "entity2",
+      "created_at": "2025-05-05T13:00:00Z",
+      "status": "pending",
+      "votes": {
+        "entity1": {"vote": "approve", "weight": 87.5, "timestamp": "2025-05-05T13:45:00Z"},
+        "entity2": {"vote": "approve", "weight": 68.5, "timestamp": "2025-05-05T13:05:00Z"},
+        "entity4": {"vote": "reject", "weight": 35.0, "timestamp": "2025-05-05T15:20:00Z"}
+      },
+      "total_votes": 191.0,
+      "approved_votes": 156.0,
+      "approval_ratio": 0.817
+    }
+  },
+  "votes": {}
+}

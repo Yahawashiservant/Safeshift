@@ -1,0 +1,80 @@
+{
+  "id": "prop-nft-001",
+  "name": "Solar Vertical Expansion Proposal NFT",
+  "type": "proposal_wrapper",
+  "proposal_id": "prop-001",
+  "realm": "realm-core",
+  "cid": "QmSolarExpansionProposal123456789",
+  "description": "This NFT represents a wrapped DAO proposal for expanding the solar vertical with new lead generation capabilities and advanced AI matching.",
+  "attributes": {
+    "tier": "pioneer",
+    "access_level": "full",
+    "transferable": true,
+    "proposal_status": "approved",
+    "approval_ratio": 0.867,
+    "total_votes": 263.5,
+    "creator": "entity1",
+    "vertical": "solar",
+    "importance": "high"
+  },
+  "monetization_dna": {
+    "royalty": {
+      "creator_royalty": 5.0,
+      "platform_fee": 2.5,
+      "dao_treasury": 2.5
+    },
+    "yield_profile": "governance",
+    "revenue_streams": [
+      "dao_rewards",
+      "execution_fees",
+      "outcome_share"
+    ],
+    "token_economics": {
+      "initial_value": 500.0,
+      "token_type": "proposal_token",
+      "yield_mechanism": "implementation-based"
+    }
+  },
+  "voting_summary": {
+    "entity1": {"vote": "approve", "weight": 87.5, "timestamp": "2025-05-01T10:05:00Z"},
+    "entity2": {"vote": "approve", "weight": 68.5, "timestamp": "2025-05-01T11:30:00Z"},
+    "entity3": {"vote": "approve", "weight": 51.0, "timestamp": "2025-05-01T13:45:00Z"},
+    "entity4": {"vote": "reject", "weight": 35.0, "timestamp": "2025-05-01T14:20:00Z"},
+    "entity5": {"vote": "approve", "weight": 21.5, "timestamp": "2025-05-01T15:10:00Z"}
+  },
+  "execution_stages": [
+    {
+      "stage": "implementation",
+      "status": "completed",
+      "completion_date": "2025-05-10T14:00:00Z",
+      "executor": "entity1",
+      "verification": "entity2"
+    },
+    {
+      "stage": "deployment",
+      "status": "completed",
+      "completion_date": "2025-05-15T09:30:00Z",
+      "executor": "entity1",
+      "verification": "entity3"
+    },
+    {
+      "stage": "monitoring",
+      "status": "active",
+      "start_date": "2025-05-15T10:00:00Z",
+      "responsible": "entity2",
+      "metrics": ["lead_quality", "conversion_rate", "ai_accuracy"]
+    }
+  ],
+  "outcomes": {
+    "expected_yield": 15.0,
+    "realms_affected": ["realm-solar"],
+    "verticals_enhanced": ["solar"],
+    "capital_allocated": 2500.0,
+    "expected_completion": "2025-06-15T00:00:00Z"
+  },
+  "wrapped_at": "2025-05-06T10:00:00Z",
+  "ipfs_uri": "ipfs://QmSolarExpansionProposal123456789",
+  "ens_uri": "scrollchain.grid.eth/dao/prop-nft-001",
+  "token_standard": "ERC-721",
+  "collection_name": "ScrollChain DAO Proposals"
+}

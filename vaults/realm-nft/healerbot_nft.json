@@ -1,0 +1,83 @@
+{
+  "id": "healerbot-nft-001",
+  "name": "HealerBot AI Agent",
+  "realm": "realm-health",
+  "purpose": "Intelligent health analysis and frequency recommendation",
+  "description": "The HealerBot NFT grants access to an AI-powered health analysis system capable of frequency matching, document healing intake, and vault-backed diagnostic chain verification.",
+  "attributes": {
+    "tier": "pioneer",
+    "access_level": "full",
+    "transferable": true,
+    "agent_type": "ai_health",
+    "capabilities": [
+      "frequency_matching",
+      "document_healing_intake",
+      "vault_backed_diagnostic_chain",
+      "scroll_analysis",
+      "recovery_planning"
+    ],
+    "industry": "health",
+    "rarity": "legendary",
+    "license_type": "commercial"
+  },
+  "monetization_dna": {
+    "royalty": {
+      "creator_royalty": 7.5,
+      "platform_fee": 2.5,
+      "dao_treasury": 2.0
+    },
+    "yield_profile": "premium",
+    "revenue_streams": [
+      "license",
+      "usage_fees",
+      "secondary_sales",
+      "healing_actions",
+      "frequency_reports"
+    ],
+    "token_economics": {
+      "initial_value": 1000.0,
+      "token_type": "agent_token",
+      "yield_mechanism": "usage-based"
+    }
+  },
+  "agent_specifications": {
+    "training_data": "Comprehensive health frequency analysis from multiple verified sources",
+    "model_version": "HealerBot v1.0",
+    "accuracy_rating": 94.5,
+    "analysis_time": "3-5 seconds",
+    "update_frequency": "Weekly",
+    "security_level": "HIPAA Compliant",
+    "data_handling": "Privacy-focused with zero permanent storage of personal health information"
+  },
+  "service_tiers": {
+    "basic": {
+      "price": 50.0,
+      "features": ["Basic frequency analysis", "Simple reports", "Limited consultations"],
+      "request_limit": 10
+    },
+    "professional": {
+      "price": 200.0,
+      "features": ["Advanced frequency analysis", "Detailed reports", "Unlimited consultations", "Priority support"],
+      "request_limit": 50
+    },
+    "enterprise": {
+      "price": 500.0,
+      "features": ["Full-spectrum analysis", "Custom reporting", "Dedicated support", "White-label options", "API access"],
+      "request_limit": "Unlimited"
+    }
+  },
+  "marketplace_listing": {
+    "status": "active",
+    "listed_at": "2025-05-06T10:00:00Z",
+    "current_price": 1000.0,
+    "currency": "USD",
+    "available_licenses": 50,
+    "licenses_sold": 12
+  },
+  "cid": "QmHealerBot123456789",
+  "ipfs_uri": "ipfs://QmHealerBot123456789",
+  "ens_uri": "scrollchain.grid.eth/reputation/healerbot-nft-001",
+  "created_at": "2025-05-06T10:00:00Z",
+  "token_standard": "ERC-721",
+  "collection_name": "ScrollChain Agent NFTs"
+}

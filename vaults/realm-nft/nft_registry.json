@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "created_at": "2025-05-06T10:00:00Z",
-  "updated_at": "2025-05-06T10:00:00Z",
+  "updated_at": "2025-05-06T10:15:00Z",
   "nfts": {
     "solarvault-token-001": {
       "id": "solarvault-token-001",
@@ -38,6 +38,29 @@
       "cid": "QmRepX123456789",
       "created_at": "2025-05-06T10:00:00Z",
       "metadata_path": "vaults/realm-nft/reputationbond_x.json"
+    },
+    "healerbot-nft-001": {
+      "id": "healerbot-nft-001",
+      "name": "HealerBot AI Agent",
+      "realm": "realm-health",
+      "purpose": "Intelligent health analysis and frequency recommendation",
+      "cid": "QmHealerBot123456789",
+      "created_at": "2025-05-06T10:15:00Z",
+      "metadata_path": "vaults/realm-nft/healerbot_nft.json",
+      "marketplace_status": "active",
+      "licenses_available": 50,
+      "licenses_sold": 12
+    },
+    "prop-nft-001": {
+      "id": "prop-nft-001",
+      "name": "Solar Vertical Expansion Proposal NFT",
+      "realm": "realm-core",
+      "purpose": "Wrapped DAO proposal for solar vertical expansion",
+      "cid": "QmSolarExpansionProposal123456789",
+      "created_at": "2025-05-06T10:10:00Z",
+      "metadata_path": "vaults/dao/proposals/prop-001.json",
+      "proposal_status": "approved",
+      "execution_status": "in_progress"
     }
   },
   "metadata": {
@@ -45,5 +68,15 @@
     "base_ens_uri": "scrollchain.grid.eth",
     "token_standard": "ERC-721",
     "collection_name": "ScrollChain Reputation NFTs"
+  },
+  "collections": {
+    "reputation": ["solarvault-token-001", "roofingcred-nft-001", "scrollmint-pioneer-001", "reputationbond-x-001"],
+    "agents": ["healerbot-nft-001"],
+    "proposals": ["prop-nft-001"]
+  },
+  "marketplace": {
+    "active_listings": ["healerbot-nft-001"],
+    "featured": ["healerbot-nft-001", "reputationbond-x-001"],
+    "recently_sold": []
   }
 }

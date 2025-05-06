@@ -1,0 +1,89 @@
+{
+  "version": "1.0",
+  "created_at": "2025-05-06T10:00:00Z",
+  "updated_at": "2025-05-06T10:00:00Z",
+  "energy_index_configuration": {
+    "entropy_weight": 0.35,
+    "genesis_signal_weight": 0.25,
+    "dao_alignment_weight": 0.20,
+    "market_activity_weight": 0.20
+  },
+  "tier_multipliers": {
+    "pioneer": 1.5,
+    "contributor": 1.25,
+    "member": 1.0,
+    "observer": 0.75,
+    "none": 0.5
+  },
+  "vertical_weights": {
+    "realm-solar": 1.2,
+    "realm-construction": 1.1,
+    "realm-finance": 1.15,
+    "realm-health": 1.05,
+    "realm-mint": 1.3,
+    "realm-core": 1.4
+  },
+  "token_weights": {
+    "solarvault-token-001": {
+      "entropy_value": 87,
+      "genesis_signal_score": 82,
+      "dao_alignment_percentage": 91,
+      "market_activity": 78,
+      "weighted_score": 84.95,
+      "last_updated": "2025-05-06T10:00:00Z"
+    },
+    "roofingcred-nft-001": {
+      "entropy_value": 72,
+      "genesis_signal_score": 67,
+      "dao_alignment_percentage": 75,
+      "market_activity": 65,
+      "weighted_score": 70.15,
+      "last_updated": "2025-05-06T10:00:00Z"
+    },
+    "scrollmint-pioneer-001": {
+      "entropy_value": 92,
+      "genesis_signal_score": 88,
+      "dao_alignment_percentage": 85,
+      "market_activity": 95,
+      "weighted_score": 90.2,
+      "last_updated": "2025-05-06T10:00:00Z"
+    },
+    "reputationbond-x-001": {
+      "entropy_value": 95,
+      "genesis_signal_score": 94,
+      "dao_alignment_percentage": 96,
+      "market_activity": 92,
+      "weighted_score": 94.45,
+      "last_updated": "2025-05-06T10:00:00Z"
+    },
+    "prop-nft-001": {
+      "entropy_value": 81,
+      "genesis_signal_score": 79,
+      "dao_alignment_percentage": 86,
+      "market_activity": 70,
+      "weighted_score": 79.55,
+      "last_updated": "2025-05-06T10:00:00Z"
+    },
+    "healerbot-nft-001": {
+      "entropy_value": 88,
+      "genesis_signal_score": 83,
+      "dao_alignment_percentage": 90,
+      "market_activity": 85,
+      "weighted_score": 86.85,
+      "last_updated": "2025-05-06T10:00:00Z"
+    }
+  },
+  "quantum_liquidity_factors": {
+    "cross_chain_multiplier": 1.25,
+    "liquidity_depth_factor": 1.1,
+    "temporal_consistency": 0.95,
+    "prophecy_alignment": 1.15
+  },
+  "market_conditions": {
+    "bull_market_multiplier": 1.2,
+    "bear_market_multiplier": 0.8,
+    "current_sentiment": "neutral",
+    "current_multiplier": 1.0,
+    "last_updated": "2025-05-06T10:00:00Z"
+  }
+}
