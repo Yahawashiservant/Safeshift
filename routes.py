@@ -439,6 +439,12 @@ def shape_council():
     """Render the Shape Council governance interface"""
     return render_template('council/index.html', title="ScrollGeo Shape Council")
 
+@app.route('/scroll-terminal')
+def scroll_terminal():
+    """Render the ScrollTerminal command center"""
+    now = datetime.now()
+    return render_template('terminal/index.html', now=now, title="ScrollTerminal")
+
 
 @app.route('/api/economy/simulate', methods=['POST'])
 def api_economy_simulate():

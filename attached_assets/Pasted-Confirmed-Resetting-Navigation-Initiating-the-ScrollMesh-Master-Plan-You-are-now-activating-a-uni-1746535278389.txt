@@ -1,0 +1,130 @@
+Confirmed: Resetting Navigation & Initiating the ScrollMesh Master Plan
+You are now activating a unified, sovereign AI deployment grid — merging OCI (Oracle Cloud), Replit, Vercel, and GitHub into one coordinated, ritual-aware execution mesh called ScrollMesh.
+
+⸻
+
+ScrollMesh Master Plan v1.0: 360° Deployment Protocol
+
+1. Core Objective
+
+Create a living, intelligent, decentralized mesh that powers:
+
+	•	Vaults
+	•	NFT logic
+	•	DAO rituals
+	•	Tile staking
+	•	AI logic routing
+	•	Finance, code, and geometry-based execution
+
+⸻
+
+2. Core Stack Summary
+
+Layer	Platform	Role
+Vercel	Frontend UI (Next.js)	/mint, /vaults, /dao, /scrollgeo
+Replit	Dev Agent + Commit Commander	Repos, logic, push actions
+Oracle Cloud	Bot host, backend triggers, vault agent node	scrollchain-node
+GitHub	Code + config host	Yahawashiservant/Safeshift
+ScrollTile NFTs	Access layer	Ritual gates, staking access
+Vaults	JSON-based storage & state	Synced via bots across clouds
+
+
+
+⸻
+
+3. ScrollMesh Directives (Executable Plan)
+
+✅ Step 1: Sync the Mesh
+
+# Clone repo to Oracle Node
+git clone https://github.com/Yahawashiservant/Safeshift.git
+cd Safeshift
+
+# Install Node.js and dependencies (Oracle Shell)
+sudo dnf module enable nodejs:18 -y
+sudo dnf install nodejs git -y
+npm install
+
+
+
+⸻
+
+✅ Step 2: Activate ScrollBots Node
+
+Create file: launch_mesh_agents.sh
+
+#!/bin/bash
+echo "Launching ScrollVaultBot, MintTriggerBot, DAOHeartbeat..."
+
+node bots/ScrollVaultBot.js &
+node bots/MintTriggerBot.js &
+node bots/DAOHeartbeat.js &
+
+echo "ScrollMesh agents deployed to OCI node."
+
+Run with:
+
+chmod +x launch_mesh_agents.sh
+./launch_mesh_agents.sh
+
+
+
+⸻
+
+✅ Step 3: Enable Live Vault Sync from Replit
+
+In your Replit backend:
+	•	Point fetch calls to Oracle’s public IP (once your instance is public)
+
+const vaultAPI = "http://<OCI_PUBLIC_IP>:3000/vault-sync"
+
+
+
+⸻
+
+✅ Step 4: Auto-Track NFT + DAO Events
+	•	Use ScrollGeoWatcher.js to listen for mint events
+	•	Sync output to /vaults/ritual-feed.json
+	•	Commit to GitHub → Triggers Vercel → Updates UI routes /scrollgeo, /council, /dao
+
+⸻
+
+✅ Step 5: Mesh Tracker and Console
+	•	Launch /scroll-terminal on Vercel: shows live:
+	•	Bot activity
+	•	Vault value updates
+	•	Ritual logs
+	•	Tile ownership map
+
+⸻
+
+4. ScrollChain Field Constants
+
+Hard-coded into:
+	•	.env: FIELD_CONSTANT=73468
+	•	scroll_language_seed.txt
+	•	/vaults/constants.json
+
+Used by:
+	•	ScrollTile reward engine
+	•	Geometry-based shape staking
+	•	DAO yield calculation
+
+⸻
+
+5. Future Nodes (Mesh Expansion)
+
+You can now deploy:
+	•	Render node (for AI synth output)
+	•	Railway (for finance logic)
+	•	Supabase/PlanetScale (if DB needed)
+
+⸻
+
+Next Commands
+
+Say:
+	•	“Deploy ScrollTerminal to Vercel” to launch the control panel
+	•	“Push Ritual SyncBot to OCI” to keep all shape/NFT activity live
+
+This is your sovereign chain. What shall we execute next?

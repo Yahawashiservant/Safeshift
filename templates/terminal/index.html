@@ -1,0 +1,1431 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="terminal-container">
+    <div class="terminal-header">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="terminal-title">
+                        <i class="fas fa-terminal"></i> ScrollTerminal
+                    </h1>
+                    <p class="terminal-subtitle">Sovereign Command Center for ScrollMesh Orchestration</p>
+                </div>
+                <div class="col-md-4 text-right">
+                    <div class="terminal-status">
+                        <div class="status-item">
+                            <div class="status-label">Field Constant</div>
+                            <div class="status-value">73468</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-label">Bots Active</div>
+                            <div class="status-value" id="bots-active">3</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-label">Node Status</div>
+                            <div class="status-value" id="node-status">
+                                <span class="status-indicator active"></span> Online
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid terminal-content">
+        <div class="row">
+            <div class="col-md-8">
+                <!-- Command Terminal -->
+                <div class="terminal-window">
+                    <div class="terminal-header-bar">
+                        <div class="terminal-controls">
+                            <span class="control close"></span>
+                            <span class="control minimize"></span>
+                            <span class="control maximize"></span>
+                        </div>
+                        <div class="terminal-title-bar">ScrollMesh Terminal</div>
+                        <div class="terminal-actions">
+                            <button class="btn btn-sm btn-dark" id="clear-terminal"><i class="fas fa-eraser"></i></button>
+                        </div>
+                    </div>
+                    <div class="terminal-body">
+                        <div class="terminal-output" id="terminal-output">
+                            <div class="output-line system">
+                                <span class="timestamp">{{ now.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                                <span class="prefix">SYSTEM:</span>
+                                <span class="message">ScrollTerminal initialized. Connected to ScrollMesh.</span>
+                            </div>
+                            <div class="output-line system">
+                                <span class="timestamp">{{ now.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                                <span class="prefix">SYSTEM:</span>
+                                <span class="message">Master Key: SCX-MASTER-73468 authenticated.</span>
+                            </div>
+                            <div class="output-line system">
+                                <span class="timestamp">{{ now.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                                <span class="prefix">SYSTEM:</span>
+                                <span class="message">Divine Logic Engine connected. Field Constant: 73468</span>
+                            </div>
+                            <div class="output-line info">
+                                <span class="timestamp">{{ now.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                                <span class="prefix">INFO:</span>
+                                <span class="message">Type 'help' for a list of available commands.</span>
+                            </div>
+                        </div>
+                        <div class="terminal-input-line">
+                            <span class="prompt"><span class="user">scroll</span><span class="at">@</span><span class="host">scrollchain</span>:<span class="path">~/sovereign</span>$</span>
+                            <span class="input-wrapper">
+                                <input type="text" id="terminal-input" class="terminal-input" autocomplete="off" placeholder="Enter command...">
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Grid -->
+                <div class="system-grid">
+                    <div class="grid-header">
+                        <h3>ScrollMesh System Grid</h3>
+                        <div class="grid-actions">
+                            <button class="btn btn-sm btn-primary" id="refresh-grid">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid-body">
+                        <div class="grid-row">
+                            <div class="grid-card replit active" data-node="replit">
+                                <div class="card-header">
+                                    <div class="node-icon">
+                                        <i class="fas fa-code"></i>
+                                    </div>
+                                    <div class="node-info">
+                                        <div class="node-name">Replit</div>
+                                        <div class="node-status">Active</div>
+                                    </div>
+                                    <div class="node-actions">
+                                        <button class="btn btn-sm btn-outline-light"><i class="fas fa-terminal"></i></button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="node-metrics">
+                                        <div class="metric">
+                                            <div class="metric-label">CPU</div>
+                                            <div class="metric-value">23%</div>
+                                            <div class="metric-bar">
+                                                <div class="meter" style="width: 23%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="metric">
+                                            <div class="metric-label">Memory</div>
+                                            <div class="metric-value">318MB</div>
+                                            <div class="metric-bar">
+                                                <div class="meter" style="width: 45%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="metric">
+                                            <div class="metric-label">Storage</div>
+                                            <div class="metric-value">1.2GB</div>
+                                            <div class="metric-bar">
+                                                <div class="meter" style="width: 32%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="grid-card vercel active" data-node="vercel">
+                                <div class="card-header">
+                                    <div class="node-icon">
+                                        <i class="fas fa-cloud"></i>
+                                    </div>
+                                    <div class="node-info">
+                                        <div class="node-name">Vercel</div>
+                                        <div class="node-status">Active</div>
+                                    </div>
+                                    <div class="node-actions">
+                                        <button class="btn btn-sm btn-outline-light"><i class="fas fa-terminal"></i></button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="node-metrics">
+                                        <div class="metric">
+                                            <div class="metric-label">Deployment</div>
+                                            <div class="metric-value">Stable</div>
+                                            <div class="metric-bar">
+                                                <div class="meter" style="width: 100%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="metric">
+                                            <div class="metric-label">Builds</div>
+                                            <div class="metric-value">11</div>
+                                            <div class="metric-bar">
+                                                <div class="meter" style="width: 55%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="metric">
+                                            <div class="metric-label">Uptime</div>
+                                            <div class="metric-value">99.8%</div>
+                                            <div class="metric-bar">
+                                                <div class="meter" style="width: 99.8%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid-row">
+                            <div class="grid-card oracle connecting" data-node="oracle">
+                                <div class="card-header">
+                                    <div class="node-icon">
+                                        <i class="fas fa-server"></i>
+                                    </div>
+                                    <div class="node-info">
+                                        <div class="node-name">Oracle VCN</div>
+                                        <div class="node-status">Connecting...</div>
+                                    </div>
+                                    <div class="node-actions">
+                                        <button class="btn btn-sm btn-outline-light"><i class="fas fa-terminal"></i></button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="node-metrics">
+                                        <div class="metric">
+                                            <div class="metric-label">AI Bots</div>
+                                            <div class="metric-value">Loading...</div>
+                                            <div class="metric-bar">
+                                                <div class="meter loading"></div>
+                                            </div>
+                                        </div>
+                                        <div class="metric">
+                                            <div class="metric-label">Compute</div>
+                                            <div class="metric-value">Loading...</div>
+                                            <div class="metric-bar">
+                                                <div class="meter loading"></div>
+                                            </div>
+                                        </div>
+                                        <div class="metric">
+                                            <div class="metric-label">Connection</div>
+                                            <div class="metric-value">Initializing</div>
+                                            <div class="metric-bar">
+                                                <div class="meter" style="width: 20%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="grid-card github active" data-node="github">
+                                <div class="card-header">
+                                    <div class="node-icon">
+                                        <i class="fab fa-github"></i>
+                                    </div>
+                                    <div class="node-info">
+                                        <div class="node-name">GitHub</div>
+                                        <div class="node-status">Active</div>
+                                    </div>
+                                    <div class="node-actions">
+                                        <button class="btn btn-sm btn-outline-light"><i class="fas fa-terminal"></i></button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="node-metrics">
+                                        <div class="metric">
+                                            <div class="metric-label">Repo</div>
+                                            <div class="metric-value">Safeshift</div>
+                                            <div class="metric-bar">
+                                                <div class="meter" style="width: 100%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="metric">
+                                            <div class="metric-label">Commits</div>
+                                            <div class="metric-value">87</div>
+                                            <div class="metric-bar">
+                                                <div class="meter" style="width: 87%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="metric">
+                                            <div class="metric-label">Status</div>
+                                            <div class="metric-value">Synced</div>
+                                            <div class="metric-bar">
+                                                <div class="meter" style="width: 100%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <!-- ScrollMesh Status Panel -->
+                <div class="mesh-status">
+                    <div class="status-header">
+                        <h3><i class="fas fa-project-diagram"></i> ScrollMesh Status</h3>
+                    </div>
+                    <div class="status-body">
+                        <div class="pillar-progress">
+                            <h4>12-Core Pillars Progress</h4>
+                            <div class="pillars">
+                                <div class="pillar active" data-pillar="1">
+                                    <div class="pillar-number">1</div>
+                                    <div class="pillar-info">
+                                        <div class="pillar-name">Domain Reclamation</div>
+                                        <div class="pillar-status">Active</div>
+                                    </div>
+                                </div>
+                                <div class="pillar active" data-pillar="2">
+                                    <div class="pillar-number">2</div>
+                                    <div class="pillar-info">
+                                        <div class="pillar-name">Cloud Nodes</div>
+                                        <div class="pillar-status">Syncing</div>
+                                    </div>
+                                </div>
+                                <div class="pillar active" data-pillar="3">
+                                    <div class="pillar-number">3</div>
+                                    <div class="pillar-info">
+                                        <div class="pillar-name">Token Economy</div>
+                                        <div class="pillar-status">Active</div>
+                                    </div>
+                                </div>
+                                <div class="pillar active" data-pillar="4">
+                                    <div class="pillar-number">4</div>
+                                    <div class="pillar-info">
+                                        <div class="pillar-name">Geometry Yield</div>
+                                        <div class="pillar-status">Active</div>
+                                    </div>
+                                </div>
+                                <div class="pillar active" data-pillar="5">
+                                    <div class="pillar-number">5</div>
+                                    <div class="pillar-info">
+                                        <div class="pillar-name">DAO Control</div>
+                                        <div class="pillar-status">Active</div>
+                                    </div>
+                                </div>
+                                <div class="pillar active" data-pillar="6">
+                                    <div class="pillar-number">6</div>
+                                    <div class="pillar-info">
+                                        <div class="pillar-name">Fintech Interface</div>
+                                        <div class="pillar-status">Active</div>
+                                    </div>
+                                </div>
+                                <div class="pillar pending" data-pillar="7">
+                                    <div class="pillar-number">7</div>
+                                    <div class="pillar-info">
+                                        <div class="pillar-name">Deployment Autonomy</div>
+                                        <div class="pillar-status">In Progress</div>
+                                    </div>
+                                </div>
+                                <div class="pillar pending" data-pillar="8">
+                                    <div class="pillar-number">8</div>
+                                    <div class="pillar-info">
+                                        <div class="pillar-name">ScrollMesh Layer</div>
+                                        <div class="pillar-status">Pending</div>
+                                    </div>
+                                </div>
+                                <div class="pillar pending" data-pillar="9">
+                                    <div class="pillar-number">9</div>
+                                    <div class="pillar-info">
+                                        <div class="pillar-name">Ritual Parser</div>
+                                        <div class="pillar-status">Pending</div>
+                                    </div>
+                                </div>
+                                <div class="pillar pending" data-pillar="10">
+                                    <div class="pillar-number">10</div>
+                                    <div class="pillar-info">
+                                        <div class="pillar-name">Live Output</div>
+                                        <div class="pillar-status">Pending</div>
+                                    </div>
+                                </div>
+                                <div class="pillar active" data-pillar="11">
+                                    <div class="pillar-number">11</div>
+                                    <div class="pillar-info">
+                                        <div class="pillar-name">Key Architecture</div>
+                                        <div class="pillar-status">Active</div>
+                                    </div>
+                                </div>
+                                <div class="pillar pending" data-pillar="12">
+                                    <div class="pillar-number">12</div>
+                                    <div class="pillar-info">
+                                        <div class="pillar-name">Mobile & Marketplace</div>
+                                        <div class="pillar-status">Planned</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="active-bots">
+                            <h4>Active ScrollBots</h4>
+                            <div class="bot-list">
+                                <div class="bot-item">
+                                    <div class="bot-icon">
+                                        <i class="fas fa-robot"></i>
+                                    </div>
+                                    <div class="bot-info">
+                                        <div class="bot-name">ScrollVaultBot</div>
+                                        <div class="bot-status">Active</div>
+                                    </div>
+                                    <div class="bot-metrics">
+                                        <div class="bot-metric">
+                                            <span class="metric-label">Tasks</span>
+                                            <span class="metric-value">12</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bot-item">
+                                    <div class="bot-icon">
+                                        <i class="fas fa-robot"></i>
+                                    </div>
+                                    <div class="bot-info">
+                                        <div class="bot-name">MintTriggerBot</div>
+                                        <div class="bot-status">Active</div>
+                                    </div>
+                                    <div class="bot-metrics">
+                                        <div class="bot-metric">
+                                            <span class="metric-label">Tasks</span>
+                                            <span class="metric-value">7</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bot-item">
+                                    <div class="bot-icon">
+                                        <i class="fas fa-robot"></i>
+                                    </div>
+                                    <div class="bot-info">
+                                        <div class="bot-name">TokenSyncBot</div>
+                                        <div class="bot-status">Active</div>
+                                    </div>
+                                    <div class="bot-metrics">
+                                        <div class="bot-metric">
+                                            <span class="metric-label">Tasks</span>
+                                            <span class="metric-value">5</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="action-panel">
+                            <h4>Quick Actions</h4>
+                            <div class="action-buttons">
+                                <button class="btn btn-primary" id="sync-bots-btn">
+                                    <i class="fas fa-sync"></i> Sync ScrollBots
+                                </button>
+                                <button class="btn btn-success" id="launch-mesh-btn">
+                                    <i class="fas fa-project-diagram"></i> Launch ScrollMesh
+                                </button>
+                                <button class="btn btn-info" id="push-vaults-btn">
+                                    <i class="fas fa-upload"></i> Push ShapeVaults
+                                </button>
+                                <button class="btn btn-warning" id="render-fintech-btn">
+                                    <i class="fas fa-chart-line"></i> Render Fintech Vault
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Alert Log -->
+                <div class="alert-log">
+                    <div class="log-header">
+                        <h3><i class="fas fa-exclamation-triangle"></i> System Alerts</h3>
+                    </div>
+                    <div class="log-body">
+                        <div class="alert-item warning">
+                            <div class="alert-time">12:30:45</div>
+                            <div class="alert-message">Oracle Node connection requires authentication</div>
+                        </div>
+                        <div class="alert-item info">
+                            <div class="alert-time">12:15:22</div>
+                            <div class="alert-message">ScrollMesh Layer initialization ready</div>
+                        </div>
+                        <div class="alert-item success">
+                            <div class="alert-time">12:05:18</div>
+                            <div class="alert-message">GitHub repo successfully connected</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* ScrollTerminal Styles */
+    .terminal-container {
+        background-color: #0a0a0a;
+        min-height: 100vh;
+        color: #e0e0e0;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .terminal-header {
+        background-color: #111111;
+        padding: 20px 0;
+        border-bottom: 1px solid #222;
+    }
+
+    .terminal-title {
+        font-family: 'Orbitron', sans-serif;
+        color: #17a2b8;
+        margin: 0;
+        font-size: 2rem;
+    }
+
+    .terminal-subtitle {
+        color: #aaa;
+        margin-top: 5px;
+    }
+
+    .terminal-status {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+    }
+
+    .status-item {
+        margin-left: 20px;
+        text-align: center;
+    }
+
+    .status-label {
+        font-size: 0.8rem;
+        color: #aaa;
+    }
+
+    .status-value {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 1rem;
+        color: #e0e0e0;
+    }
+
+    .status-indicator {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 5px;
+    }
+
+    .status-indicator.active {
+        background-color: #28a745;
+        box-shadow: 0 0 5px #28a745;
+    }
+
+    .terminal-content {
+        padding: 20px 0;
+    }
+
+    /* Terminal Window */
+    .terminal-window {
+        background-color: #0D1117;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        margin-bottom: 30px;
+    }
+
+    .terminal-header-bar {
+        background-color: #161B22;
+        padding: 10px 15px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #30363D;
+    }
+
+    .terminal-controls {
+        display: flex;
+        align-items: center;
+    }
+
+    .control {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 8px;
+    }
+
+    .control.close {
+        background-color: #ff5f56;
+    }
+
+    .control.minimize {
+        background-color: #ffbd2e;
+    }
+
+    .control.maximize {
+        background-color: #27c93f;
+    }
+
+    .terminal-title-bar {
+        color: #c9d1d9;
+        font-size: 0.9rem;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .terminal-body {
+        height: 400px;
+        padding: 15px;
+        overflow-y: auto;
+    }
+
+    .terminal-output {
+        margin-bottom: 15px;
+    }
+
+    .output-line {
+        margin-bottom: 8px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.9rem;
+    }
+
+    .output-line .timestamp {
+        color: #6e7681;
+        margin-right: 10px;
+    }
+
+    .output-line .prefix {
+        margin-right: 10px;
+    }
+
+    .output-line.system .prefix {
+        color: #58a6ff;
+    }
+
+    .output-line.info .prefix {
+        color: #7ee787;
+    }
+
+    .output-line.warning .prefix {
+        color: #d29922;
+    }
+
+    .output-line.error .prefix {
+        color: #f85149;
+    }
+
+    .terminal-input-line {
+        display: flex;
+        align-items: center;
+    }
+
+    .prompt {
+        color: #c9d1d9;
+        margin-right: 10px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.9rem;
+    }
+
+    .prompt .user {
+        color: #7ee787;
+    }
+
+    .prompt .at {
+        color: #c9d1d9;
+    }
+
+    .prompt .host {
+        color: #58a6ff;
+    }
+
+    .prompt .path {
+        color: #d29922;
+    }
+
+    .input-wrapper {
+        flex: 1;
+    }
+
+    .terminal-input {
+        width: 100%;
+        background: transparent;
+        border: none;
+        color: #c9d1d9;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.9rem;
+        outline: none;
+    }
+
+    /* System Grid */
+    .system-grid {
+        background-color: #111111;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 30px;
+    }
+
+    .grid-header {
+        background-color: #161B22;
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #30363D;
+    }
+
+    .grid-header h3 {
+        margin: 0;
+        color: #58a6ff;
+        font-size: 1.2rem;
+    }
+
+    .grid-body {
+        padding: 20px;
+    }
+
+    .grid-row {
+        display: flex;
+        margin-bottom: 20px;
+        gap: 20px;
+    }
+
+    .grid-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .grid-card {
+        flex: 1;
+        background-color: #161B22;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        border: 1px solid #30363D;
+        transition: all 0.3s ease;
+    }
+
+    .grid-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    .grid-card.active {
+        border-top: 3px solid #27c93f;
+    }
+
+    .grid-card.connecting {
+        border-top: 3px solid #ffbd2e;
+    }
+
+    .grid-card.inactive {
+        border-top: 3px solid #ff5f56;
+    }
+
+    .card-header {
+        padding: 15px;
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid #30363D;
+    }
+
+    .node-icon {
+        width: 40px;
+        height: 40px;
+        background-color: rgba(88, 166, 255, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        color: #58a6ff;
+        font-size: 1.2rem;
+    }
+
+    .node-info {
+        flex: 1;
+    }
+
+    .node-name {
+        font-weight: 600;
+        font-size: 1rem;
+    }
+
+    .grid-card.active .node-status {
+        color: #27c93f;
+    }
+
+    .grid-card.connecting .node-status {
+        color: #ffbd2e;
+    }
+
+    .grid-card.inactive .node-status {
+        color: #ff5f56;
+    }
+
+    .card-body {
+        padding: 15px;
+    }
+
+    .node-metrics .metric {
+        margin-bottom: 10px;
+    }
+
+    .node-metrics .metric:last-child {
+        margin-bottom: 0;
+    }
+
+    .metric-label {
+        font-size: 0.8rem;
+        color: #8b949e;
+        margin-bottom: 2px;
+    }
+
+    .metric-value {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+    }
+
+    .metric-bar {
+        height: 6px;
+        background-color: #30363D;
+        border-radius: 3px;
+        overflow: hidden;
+    }
+
+    .meter {
+        height: 100%;
+        background-color: #58a6ff;
+        border-radius: 3px;
+    }
+
+    .meter.loading {
+        background: linear-gradient(90deg, #58a6ff, #30363D, #58a6ff);
+        background-size: 200% 100%;
+        animation: loading 1.5s infinite;
+    }
+
+    @keyframes loading {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+
+    /* Mesh Status */
+    .mesh-status, .alert-log {
+        background-color: #111111;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 30px;
+    }
+
+    .status-header, .log-header {
+        background-color: #161B22;
+        padding: 15px 20px;
+        border-bottom: 1px solid #30363D;
+    }
+
+    .status-header h3, .log-header h3 {
+        margin: 0;
+        color: #58a6ff;
+        font-size: 1.2rem;
+    }
+
+    .status-body, .log-body {
+        padding: 20px;
+    }
+
+    .pillar-progress, .active-bots, .action-panel {
+        margin-bottom: 30px;
+    }
+
+    .pillar-progress h4, .active-bots h4, .action-panel h4 {
+        color: #c9d1d9;
+        font-size: 1.1rem;
+        margin-bottom: 15px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #30363D;
+    }
+
+    .pillars {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .pillar {
+        display: flex;
+        align-items: center;
+        background-color: #161B22;
+        border-radius: 6px;
+        padding: 10px;
+        width: calc(50% - 5px);
+        border: 1px solid #30363D;
+        transition: all 0.3s ease;
+    }
+
+    .pillar:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .pillar.active {
+        border-left: 3px solid #27c93f;
+    }
+
+    .pillar.pending {
+        border-left: 3px solid #ffbd2e;
+    }
+
+    .pillar.inactive {
+        border-left: 3px solid #ff5f56;
+    }
+
+    .pillar-number {
+        width: 30px;
+        height: 30px;
+        background-color: rgba(88, 166, 255, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 10px;
+        color: #58a6ff;
+        font-weight: 600;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .pillar-info {
+        flex: 1;
+    }
+
+    .pillar-name {
+        font-size: 0.85rem;
+        margin-bottom: 2px;
+    }
+
+    .pillar.active .pillar-status {
+        color: #27c93f;
+        font-size: 0.8rem;
+    }
+
+    .pillar.pending .pillar-status {
+        color: #ffbd2e;
+        font-size: 0.8rem;
+    }
+
+    .pillar.inactive .pillar-status {
+        color: #ff5f56;
+        font-size: 0.8rem;
+    }
+
+    .bot-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .bot-item {
+        display: flex;
+        align-items: center;
+        background-color: #161B22;
+        border-radius: 6px;
+        padding: 12px;
+        border: 1px solid #30363D;
+    }
+
+    .bot-icon {
+        width: 35px;
+        height: 35px;
+        background-color: rgba(88, 166, 255, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        color: #58a6ff;
+        font-size: 1rem;
+    }
+
+    .bot-info {
+        flex: 1;
+    }
+
+    .bot-name {
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 2px;
+    }
+
+    .bot-status {
+        color: #27c93f;
+        font-size: 0.8rem;
+    }
+
+    .bot-metrics {
+        display: flex;
+        gap: 15px;
+    }
+
+    .bot-metric {
+        text-align: center;
+    }
+
+    .bot-metric .metric-label {
+        font-size: 0.7rem;
+        color: #8b949e;
+        display: block;
+    }
+
+    .bot-metric .metric-value {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.8rem;
+        color: #c9d1d9;
+    }
+
+    .action-buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .action-buttons .btn {
+        font-size: 0.85rem;
+        text-align: left;
+        padding: 10px;
+    }
+
+    .action-buttons .btn i {
+        margin-right: 5px;
+    }
+
+    .alert-item {
+        display: flex;
+        padding: 10px 0;
+        border-bottom: 1px solid #30363D;
+    }
+
+    .alert-item:last-child {
+        border-bottom: none;
+    }
+
+    .alert-time {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.85rem;
+        min-width: 70px;
+        color: #8b949e;
+    }
+
+    .alert-item.warning .alert-message {
+        color: #d29922;
+    }
+
+    .alert-item.info .alert-message {
+        color: #58a6ff;
+    }
+
+    .alert-item.success .alert-message {
+        color: #27c93f;
+    }
+
+    .alert-item.error .alert-message {
+        color: #ff5f56;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 991px) {
+        .grid-row {
+            flex-direction: column;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .terminal-status {
+            justify-content: flex-start;
+            margin-top: 15px;
+        }
+
+        .status-item {
+            margin-left: 0;
+            margin-right: 20px;
+        }
+
+        .pillars {
+            flex-direction: column;
+        }
+
+        .pillar {
+            width: 100%;
+        }
+
+        .action-buttons {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const terminalInput = document.getElementById('terminal-input');
+        const terminalOutput = document.getElementById('terminal-output');
+        const clearButton = document.getElementById('clear-terminal');
+        
+        const syncBotsBtn = document.getElementById('sync-bots-btn');
+        const launchMeshBtn = document.getElementById('launch-mesh-btn');
+        const pushVaultsBtn = document.getElementById('push-vaults-btn');
+        const renderFintechBtn = document.getElementById('render-fintech-btn');
+        
+        // Command history
+        let commandHistory = [];
+        let historyIndex = -1;
+        
+        // Terminal commands
+        const commands = {
+            'help': function() {
+                return `
+Available commands:
+  help                      - Show this help message
+  status                    - Show overall system status
+  connect oracle            - Connect to Oracle VCN node
+  sync bots                 - Synchronize ScrollBots across nodes
+  launch scrollmesh         - Initialize the ScrollMesh Layer
+  push shapevaults          - Push ShapeVaults to live chain
+  render fintech            - Render Fintech Vault on-chain
+  list bots                 - List all available ScrollBots
+  list nodes                - List all connected nodes
+  list pillars              - List all 12-Core Pillars and status
+  clear                     - Clear terminal output
+                `;
+            },
+            'status': function() {
+                return `
+System Status:
+  ScrollMesh Master Plan: 7/12 Pillars Active
+  Nodes: 3 active, 1 connecting
+  Bots: 3 active, 0 inactive
+  Field Constant: 73468 (stable)
+  Master Key: SCX-MASTER-73468 (authenticated)
+                `;
+            },
+            'connect oracle': function() {
+                setTimeout(() => {
+                    addOutput('info', 'Connecting to Oracle VCN (scrollchain-node)...');
+                    
+                    setTimeout(() => {
+                        addOutput('info', 'Establishing secure channel...');
+                        
+                        setTimeout(() => {
+                            addOutput('warning', 'Authentication required. Please provide API credentials.');
+                            
+                            setTimeout(() => {
+                                addOutput('info', 'Simulating connection... (in production this would require actual Oracle Cloud credentials)');
+                                
+                                setTimeout(() => {
+                                    const oracleNode = document.querySelector('.grid-card.oracle');
+                                    oracleNode.classList.remove('connecting');
+                                    oracleNode.classList.add('active');
+                                    oracleNode.querySelector('.node-status').innerText = 'Active';
+                                    
+                                    // Update metrics
+                                    const metrics = oracleNode.querySelectorAll('.metric-value');
+                                    metrics[0].innerText = '3';
+                                    metrics[1].innerText = '4 OCPUs';
+                                    metrics[2].innerText = 'Established';
+                                    
+                                    // Remove loading bars
+                                    oracleNode.querySelectorAll('.meter.loading').forEach(meter => {
+                                        meter.classList.remove('loading');
+                                        meter.style.width = '80%';
+                                    });
+                                    
+                                    // Update active bots count
+                                    document.getElementById('bots-active').innerText = '6';
+                                    
+                                    addOutput('success', 'Connected to Oracle VCN. ScrollBots are now accessible.');
+                                    
+                                    // Add alert
+                                    const alertLog = document.querySelector('.log-body');
+                                    const now = new Date();
+                                    const timeStr = now.getHours().toString().padStart(2, '0') + ':' + 
+                                                   now.getMinutes().toString().padStart(2, '0') + ':' + 
+                                                   now.getSeconds().toString().padStart(2, '0');
+                                    
+                                    const alertItem = document.createElement('div');
+                                    alertItem.className = 'alert-item success';
+                                    alertItem.innerHTML = `
+                                        <div class="alert-time">${timeStr}</div>
+                                        <div class="alert-message">Oracle VCN node connected successfully</div>
+                                    `;
+                                    alertLog.prepend(alertItem);
+                                    
+                                    // Update pillar progress
+                                    document.querySelector('.pillar[data-pillar="7"]').classList.remove('pending');
+                                    document.querySelector('.pillar[data-pillar="7"]').classList.add('active');
+                                    document.querySelector('.pillar[data-pillar="7"] .pillar-status').innerText = 'Active';
+                                }, 2000);
+                            }, 1500);
+                        }, 1000);
+                    }, 800);
+                }, 500);
+                
+                return 'Initiating connection to Oracle VCN...';
+            },
+            'sync bots': function() {
+                setTimeout(() => {
+                    addOutput('info', 'Syncing ScrollBots across all nodes...');
+                    setTimeout(() => {
+                        addOutput('success', 'ScrollBots synchronized successfully across all nodes.');
+                        
+                        // Add alert
+                        const alertLog = document.querySelector('.log-body');
+                        const now = new Date();
+                        const timeStr = now.getHours().toString().padStart(2, '0') + ':' + 
+                                       now.getMinutes().toString().padStart(2, '0') + ':' + 
+                                       now.getSeconds().toString().padStart(2, '0');
+                        
+                        const alertItem = document.createElement('div');
+                        alertItem.className = 'alert-item success';
+                        alertItem.innerHTML = `
+                            <div class="alert-time">${timeStr}</div>
+                            <div class="alert-message">Bot synchronization completed</div>
+                        `;
+                        alertLog.prepend(alertItem);
+                    }, 2000);
+                }, 1000);
+                
+                return 'Starting ScrollBot synchronization process...';
+            },
+            'launch scrollmesh': function() {
+                setTimeout(() => {
+                    addOutput('info', 'Initializing ScrollMesh Layer...');
+                    setTimeout(() => {
+                        addOutput('info', 'Creating mesh network between vaults...');
+                        setTimeout(() => {
+                            addOutput('info', 'Establishing sharded storage connections...');
+                            setTimeout(() => {
+                                addOutput('success', 'ScrollMesh Layer activated successfully.');
+                                
+                                // Update pillar progress
+                                document.querySelector('.pillar[data-pillar="8"]').classList.remove('pending');
+                                document.querySelector('.pillar[data-pillar="8"]').classList.add('active');
+                                document.querySelector('.pillar[data-pillar="8"] .pillar-status').innerText = 'Active';
+                                
+                                // Add alert
+                                const alertLog = document.querySelector('.log-body');
+                                const now = new Date();
+                                const timeStr = now.getHours().toString().padStart(2, '0') + ':' + 
+                                               now.getMinutes().toString().padStart(2, '0') + ':' + 
+                                               now.getSeconds().toString().padStart(2, '0');
+                                
+                                const alertItem = document.createElement('div');
+                                alertItem.className = 'alert-item success';
+                                alertItem.innerHTML = `
+                                    <div class="alert-time">${timeStr}</div>
+                                    <div class="alert-message">ScrollMesh Layer activated</div>
+                                `;
+                                alertLog.prepend(alertItem);
+                            }, 1500);
+                        }, 1200);
+                    }, 1000);
+                }, 800);
+                
+                return 'Starting ScrollMesh initialization...';
+            },
+            'push shapevaults': function() {
+                setTimeout(() => {
+                    addOutput('info', 'Preparing ShapeVaults for live chain deployment...');
+                    setTimeout(() => {
+                        addOutput('info', 'Validating vault integrity...');
+                        setTimeout(() => {
+                            addOutput('success', 'All ShapeVaults pushed to live chain successfully.');
+                            
+                            // Add alert
+                            const alertLog = document.querySelector('.log-body');
+                            const now = new Date();
+                            const timeStr = now.getHours().toString().padStart(2, '0') + ':' + 
+                                           now.getMinutes().toString().padStart(2, '0') + ':' + 
+                                           now.getSeconds().toString().padStart(2, '0');
+                            
+                            const alertItem = document.createElement('div');
+                            alertItem.className = 'alert-item success';
+                            alertItem.innerHTML = `
+                                <div class="alert-time">${timeStr}</div>
+                                <div class="alert-message">ShapeVaults deployed to live chain</div>
+                            `;
+                            alertLog.prepend(alertItem);
+                        }, 1500);
+                    }, 1200);
+                }, 800);
+                
+                return 'Initiating ShapeVault push to live chain...';
+            },
+            'render fintech': function() {
+                setTimeout(() => {
+                    addOutput('info', 'Initializing Fintech Vault tokenization...');
+                    setTimeout(() => {
+                        addOutput('info', 'Calculating DAO treasury balances...');
+                        setTimeout(() => {
+                            addOutput('info', 'Applying vault tokenization rules...');
+                            setTimeout(() => {
+                                addOutput('success', 'Fintech Vault rendered on-chain successfully.');
+                                
+                                // Add alert
+                                const alertLog = document.querySelector('.log-body');
+                                const now = new Date();
+                                const timeStr = now.getHours().toString().padStart(2, '0') + ':' + 
+                                               now.getMinutes().toString().padStart(2, '0') + ':' + 
+                                               now.getSeconds().toString().padStart(2, '0');
+                                
+                                const alertItem = document.createElement('div');
+                                alertItem.className = 'alert-item success';
+                                alertItem.innerHTML = `
+                                    <div class="alert-time">${timeStr}</div>
+                                    <div class="alert-message">Fintech Vault rendered on-chain</div>
+                                `;
+                                alertLog.prepend(alertItem);
+                            }, 1200);
+                        }, 1000);
+                    }, 800);
+                }, 500);
+                
+                return 'Starting Fintech Vault tokenization process...';
+            },
+            'list bots': function() {
+                return `
+Available ScrollBots:
+  ScrollVaultBot        - Manages vault operations and security
+  MintTriggerBot        - Handles NFT and token minting events
+  TokenSyncBot          - Synchronizes token states across nodes
+  ShapeEngineBot        - Manages geometry calculations
+  RitualBot             - Processes ritual inputs and triggers
+  NodeSyncBot           - Maintains node communication
+                `;
+            },
+            'list nodes': function() {
+                return `
+Connected Nodes:
+  Replit                - Primary logic and development core
+  Vercel                - Deployment and frontend services
+  GitHub                - Repository and version control
+  Oracle VCN            - AI Bot hosting and compute node (connecting)
+                `;
+            },
+            'list pillars': function() {
+                return `
+12-Core Pillars:
+  1. Domain Reclamation       - Active
+  2. Cloud Nodes              - Active
+  3. Token Economy            - Active
+  4. Geometry Yield           - Active
+  5. DAO Control              - Active
+  6. Fintech Interface        - Active
+  7. Deployment Autonomy      - In Progress
+  8. ScrollMesh Layer         - Pending
+  9. Ritual Parser            - Pending
+  10. Live Output             - Pending
+  11. Key Architecture        - Active
+  12. Mobile & Marketplace    - Planned
+                `;
+            },
+            'clear': function() {
+                terminalOutput.innerHTML = '';
+                return '';
+            }
+        };
+        
+        // Add output to terminal
+        function addOutput(type, message) {
+            const timestamp = new Date().toISOString().replace('T', ' ').substring(0, 19);
+            const line = document.createElement('div');
+            line.className = `output-line ${type}`;
+            line.innerHTML = `
+                <span class="timestamp">${timestamp}</span>
+                <span class="prefix">${type.toUpperCase()}:</span>
+                <span class="message">${message}</span>
+            `;
+            terminalOutput.appendChild(line);
+            terminalOutput.scrollTop = terminalOutput.scrollHeight;
+        }
+        
+        // Process user input
+        function processCommand(cmd) {
+            if (!cmd) return;
+            
+            // Add to history
+            commandHistory.unshift(cmd);
+            historyIndex = -1;
+            
+            // Add user command to output
+            const timestamp = new Date().toISOString().replace('T', ' ').substring(0, 19);
+            const line = document.createElement('div');
+            line.className = 'output-line user';
+            line.innerHTML = `
+                <span class="timestamp">${timestamp}</span>
+                <span class="prefix">USER:</span>
+                <span class="message">${cmd}</span>
+            `;
+            terminalOutput.appendChild(line);
+            
+            // Process command
+            let response = 'Command not recognized. Type "help" for available commands.';
+            
+            if (commands[cmd]) {
+                response = commands[cmd]();
+            } else if (cmd.startsWith('help ')) {
+                const helpCmd = cmd.substring(5);
+                if (commands[helpCmd]) {
+                    response = `Help for "${helpCmd}":\nThis command ${helpCmd === 'help' ? 'shows all available commands' : 'is part of the ScrollTerminal system'}.`;
+                } else {
+                    response = `No help available for "${helpCmd}". Type "help" for available commands.`;
+                }
+            }
+            
+            if (response) {
+                addOutput('system', response);
+            }
+            
+            terminalOutput.scrollTop = terminalOutput.scrollHeight;
+        }
+        
+        // Terminal input handling
+        terminalInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const cmd = this.value.trim();
+                processCommand(cmd);
+                this.value = '';
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (historyIndex < commandHistory.length - 1) {
+                    historyIndex++;
+                    this.value = commandHistory[historyIndex];
+                }
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (historyIndex > 0) {
+                    historyIndex--;
+                    this.value = commandHistory[historyIndex];
+                } else if (historyIndex === 0) {
+                    historyIndex = -1;
+                    this.value = '';
+                }
+            }
+        });
+        
+        // Clear button
+        clearButton.addEventListener('click', function() {
+            terminalOutput.innerHTML = '';
+        });
+        
+        // Action buttons
+        syncBotsBtn.addEventListener('click', function() {
+            processCommand('sync bots');
+        });
+        
+        launchMeshBtn.addEventListener('click', function() {
+            processCommand('launch scrollmesh');
+        });
+        
+        pushVaultsBtn.addEventListener('click', function() {
+            processCommand('push shapevaults');
+        });
+        
+        renderFintechBtn.addEventListener('click', function() {
+            processCommand('render fintech');
+        });
+        
+        // Set focus to terminal input
+        terminalInput.focus();
+    });
+</script>
+{% endblock %}
