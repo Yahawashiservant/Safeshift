@@ -1,82 +1,252 @@
 {
   "version": "1.0",
-  "created_at": "2025-05-06T10:00:00Z",
-  "updated_at": "2025-05-06T10:15:00Z",
-  "nfts": {
-    "solarvault-token-001": {
-      "id": "solarvault-token-001",
-      "name": "SolarVault Token",
-      "realm": "realm-solar",
-      "purpose": "Represents verified lead vault",
-      "cid": "QmSolarNFT123456789",
-      "created_at": "2025-05-06T10:00:00Z",
-      "metadata_path": "vaults/realm-nft/solarvault_token.json"
-    },
-    "roofingcred-nft-001": {
-      "id": "roofingcred-nft-001",
-      "name": "RoofingCred NFT",
-      "realm": "realm-construction",
-      "purpose": "Reputation NFT for lead + claim",
-      "cid": "QmRoof123456789",
-      "created_at": "2025-05-06T10:00:00Z",
-      "metadata_path": "vaults/realm-nft/roofingcred_nft.json"
-    },
-    "scrollmint-pioneer-001": {
-      "id": "scrollmint-pioneer-001",
-      "name": "ScrollMint Pioneer",
-      "realm": "realm-mint",
-      "purpose": "Early asset tokenization access",
-      "cid": "QmMint123456789",
-      "created_at": "2025-05-06T10:00:00Z",
-      "metadata_path": "vaults/realm-nft/scrollmint_pioneer.json"
-    },
-    "reputationbond-x-001": {
-      "id": "reputationbond-x-001",
-      "name": "ReputationBond X",
-      "realm": "realm-core",
-      "purpose": "Weighted vault-backed reputation pass",
-      "cid": "QmRepX123456789",
-      "created_at": "2025-05-06T10:00:00Z",
-      "metadata_path": "vaults/realm-nft/reputationbond_x.json"
-    },
-    "healerbot-nft-001": {
-      "id": "healerbot-nft-001",
-      "name": "HealerBot AI Agent",
+  "created_at": "2025-05-06T15:30:00Z",
+  "updated_at": "2025-05-06T15:30:00Z",
+  "realm_counts": {
+    "realm-core": 5,
+    "realm-solar": 3,
+    "realm-health": 4,
+    "realm-construction": 2,
+    "realm-finance": 3,
+    "realm-mint": 2,
+    "realm-dao": 1,
+    "realm-oracle": 1
+  },
+  "nfts": [
+    {
+      "id": "healerbot-001",
+      "name": "HealerBot Intelligence",
       "realm": "realm-health",
-      "purpose": "Intelligent health analysis and frequency recommendation",
-      "cid": "QmHealerBot123456789",
-      "created_at": "2025-05-06T10:15:00Z",
-      "metadata_path": "vaults/realm-nft/healerbot_nft.json",
-      "marketplace_status": "active",
-      "licenses_available": 50,
-      "licenses_sold": 12
+      "type": "agent",
+      "rarity": "rare",
+      "creator": "VaultBrain-Core",
+      "created_at": "2025-04-10T08:22:17Z",
+      "description": "HealerBot analyzes health data patterns to find frequency matches and optimal protocols",
+      "attributes": {
+        "intelligence": 0.91,
+        "healing_factor": 0.87,
+        "frequency_matching": 0.92,
+        "diagnostic_depth": 0.89,
+        "response_time": 0.85
+      },
+      "monetization": {
+        "token_id": "HEAL-001",
+        "license_type": "subscription",
+        "base_price": 100,
+        "usage_fee": 0.5,
+        "royalty_split": {
+          "creator": 0.7,
+          "dao": 0.2,
+          "vault": 0.1
+        }
+      },
+      "image_uri": "ipfs://QmXyZ123..."
     },
-    "prop-nft-001": {
-      "id": "prop-nft-001",
-      "name": "Solar Vertical Expansion Proposal NFT",
+    {
+      "id": "bitforce-001",
+      "name": "BitForce Lead Intelligence",
+      "realm": "realm-solar",
+      "type": "agent",
+      "rarity": "uncommon",
+      "creator": "VaultBrain-Core",
+      "created_at": "2025-04-12T10:45:33Z",
+      "description": "BitForce agent specializing in optimizing lead conversion and qualification",
+      "attributes": {
+        "intelligence": 0.88,
+        "conversion_optimization": 0.93,
+        "lead_qualification": 0.90,
+        "market_analysis": 0.85,
+        "response_time": 0.89
+      },
+      "monetization": {
+        "token_id": "BIT-001",
+        "license_type": "usage",
+        "base_price": 75,
+        "usage_fee": 0.25,
+        "royalty_split": {
+          "creator": 0.6,
+          "dao": 0.3,
+          "vault": 0.1
+        }
+      },
+      "image_uri": "ipfs://QmAbC456..."
+    },
+    {
+      "id": "vaultguardian-001",
+      "name": "VaultGuardian Protocol",
       "realm": "realm-core",
-      "purpose": "Wrapped DAO proposal for solar vertical expansion",
-      "cid": "QmSolarExpansionProposal123456789",
-      "created_at": "2025-05-06T10:10:00Z",
-      "metadata_path": "vaults/dao/proposals/prop-001.json",
-      "proposal_status": "approved",
-      "execution_status": "in_progress"
+      "type": "security",
+      "rarity": "legendary",
+      "creator": "ScrollCommander",
+      "created_at": "2025-04-07T14:12:52Z",
+      "description": "Core security protocol protecting vault integrity and access control",
+      "attributes": {
+        "intelligence": 0.95,
+        "encryption_level": 0.98,
+        "breach_detection": 0.96,
+        "recovery_protocol": 0.92,
+        "response_time": 0.97
+      },
+      "monetization": {
+        "token_id": "GUARD-001",
+        "license_type": "perpetual",
+        "base_price": 500,
+        "usage_fee": 0,
+        "royalty_split": {
+          "creator": 0.5,
+          "dao": 0.4,
+          "vault": 0.1
+        }
+      },
+      "image_uri": "ipfs://QmDeF789..."
+    },
+    {
+      "id": "prophet-001",
+      "name": "ProphecyEngine Alpha",
+      "realm": "realm-oracle",
+      "type": "prediction",
+      "rarity": "epic",
+      "creator": "VaultBrain-Core",
+      "created_at": "2025-04-15T09:33:21Z",
+      "description": "Advanced prediction engine analyzing temporal patterns and future outcomes",
+      "attributes": {
+        "intelligence": 0.93,
+        "prediction_accuracy": 0.86,
+        "temporal_range": 0.85,
+        "pattern_recognition": 0.94,
+        "complexity_handling": 0.91
+      },
+      "monetization": {
+        "token_id": "PROPH-001",
+        "license_type": "time-locked",
+        "base_price": 300,
+        "usage_fee": 1.0,
+        "royalty_split": {
+          "creator": 0.6,
+          "dao": 0.3,
+          "vault": 0.1
+        }
+      },
+      "image_uri": "ipfs://QmGhI123..."
+    },
+    {
+      "id": "yield-001",
+      "name": "YieldBrain Financial Oracle",
+      "realm": "realm-finance",
+      "type": "financial",
+      "rarity": "rare",
+      "creator": "DAOBrain-Core",
+      "created_at": "2025-04-17T11:05:42Z",
+      "description": "Financial intelligence optimizing yield across assets and investments",
+      "attributes": {
+        "intelligence": 0.94,
+        "yield_optimization": 0.95,
+        "risk_assessment": 0.92,
+        "market_timing": 0.87,
+        "portfolio_balancing": 0.93
+      },
+      "monetization": {
+        "token_id": "YIELD-001",
+        "license_type": "performance",
+        "base_price": 250,
+        "usage_fee": 0.1,
+        "performance_fee": 0.05,
+        "royalty_split": {
+          "creator": 0.5,
+          "dao": 0.4,
+          "vault": 0.1
+        }
+      },
+      "image_uri": "ipfs://QmJkL456..."
+    },
+    {
+      "id": "shapemint-001",
+      "name": "ShapeMint Creative Intelligence",
+      "realm": "realm-mint",
+      "type": "creative",
+      "rarity": "uncommon",
+      "creator": "VaultBrain-Core",
+      "created_at": "2025-04-19T15:28:17Z",
+      "description": "Creative intelligence for NFT design and asset generation",
+      "attributes": {
+        "intelligence": 0.86,
+        "aesthetic_rating": 0.92,
+        "originality": 0.89,
+        "adaptability": 0.85,
+        "trend_awareness": 0.88
+      },
+      "monetization": {
+        "token_id": "SHAPE-001",
+        "license_type": "royalty",
+        "base_price": 150,
+        "usage_fee": 0,
+        "royalty_rate": 0.03,
+        "royalty_split": {
+          "creator": 0.7,
+          "dao": 0.2,
+          "vault": 0.1
+        }
+      },
+      "image_uri": "ipfs://QmMnO789..."
+    },
+    {
+      "id": "guardian-commander-001",
+      "name": "Guardian Command Center",
+      "realm": "realm-core",
+      "type": "control",
+      "rarity": "mythic",
+      "creator": "ScrollCommander",
+      "created_at": "2025-05-06T15:30:00Z",
+      "description": "Master control interface with override capabilities for ScrollChain ecosystem",
+      "attributes": {
+        "intelligence": 0.98,
+        "override_authority": 1.0,
+        "system_awareness": 0.99,
+        "decision_making": 0.97,
+        "realm_access": 1.0
+      },
+      "monetization": {
+        "token_id": "GUARD-CMD-001",
+        "license_type": "unique",
+        "transferable": false,
+        "royalty_split": {
+          "creator": 1.0,
+          "dao": 0,
+          "vault": 0
+        }
+      },
+      "image_uri": "ipfs://QmPqR123...",
+      "owner": "ScrollCommander"
     }
-  },
-  "metadata": {
-    "base_ipfs_uri": "ipfs://Qm",
-    "base_ens_uri": "scrollchain.grid.eth",
-    "token_standard": "ERC-721",
-    "collection_name": "ScrollChain Reputation NFTs"
-  },
-  "collections": {
-    "reputation": ["solarvault-token-001", "roofingcred-nft-001", "scrollmint-pioneer-001", "reputationbond-x-001"],
-    "agents": ["healerbot-nft-001"],
-    "proposals": ["prop-nft-001"]
-  },
-  "marketplace": {
-    "active_listings": ["healerbot-nft-001"],
-    "featured": ["healerbot-nft-001", "reputationbond-x-001"],
-    "recently_sold": []
+  ],
+  "license_types": {
+    "subscription": {
+      "description": "Recurring payment for access over time",
+      "duration_options": ["monthly", "quarterly", "yearly"]
+    },
+    "usage": {
+      "description": "Pay per use or transaction",
+      "minimum_fee": 0.1
+    },
+    "perpetual": {
+      "description": "One-time purchase for permanent access",
+      "includes_updates": false
+    },
+    "time-locked": {
+      "description": "Access for specific time period, then must renew",
+      "default_period": "90days"
+    },
+    "performance": {
+      "description": "Base fee plus percentage of gains or performance",
+      "performance_calculation": "net_output - base_input"
+    },
+    "royalty": {
+      "description": "Percentage of revenue generated using the NFT",
+      "collection_method": "smart_contract"
+    },
+    "unique": {
+      "description": "One-of-a-kind NFT with special privileges",
+      "transferable": false
+    }
   }
 }

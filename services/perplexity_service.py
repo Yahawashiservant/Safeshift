@@ -1,12 +1,12 @@
 """
-ScrollChain Perplexity AI Integration
-Implements intelligent search and response generation using the Perplexity API
+Perplexity API Service
+Provides a service to interact with the Perplexity API.
 """
 import os
 import json
 import logging
 import requests
-from datetime import datetime
+from typing import List, Dict, Any, Optional, Union
 
 # Configure logging
 logging.basicConfig(level=logging.DEBUG, 
@@ -14,568 +14,214 @@ logging.basicConfig(level=logging.DEBUG,
 logger = logging.getLogger(__name__)
 
 class PerplexityService:
-    """Perplexity AI Integration Service"""
+    """Service for interacting with Perplexity's AI system"""
     
-    def __init__(self):
+    def __init__(self, api_key: Optional[str] = None):
         """Initialize the Perplexity service"""
-        self.api_key = os.environ.get("PERPLEXITY_API_KEY")
-        self.base_url = "https://api.perplexity.ai/chat/completions"
-        self.default_model = "llama-3.1-sonar-small-128k-online"
-        self.logs_dir = os.path.join("logs", "perplexity")
+        self.api_key = api_key or os.environ.get("PERPLEXITY_API_KEY")
+        self.api_base_url = "https://api.perplexity.ai"
+        self.session = requests.Session()
         
-        # Ensure directory structure exists
-        os.makedirs(self.logs_dir, exist_ok=True)
-        
-        # Check if API key is available
         if not self.api_key:
-            logger.warning("PERPLEXITY_API_KEY environment variable is not set. API calls will fail.")
+            logger.warning("No Perplexity API key provided. Set PERPLEXITY_API_KEY environment variable.")
     
-    def ask(self, query, system_message=None, model=None, temperature=0.2, 
-           max_tokens=None, search_recency_filter="month", stream=False):
+    def ask(
+        self, 
+        query: str, 
+        system_message: Optional[str] = None,
+        model: str = "llama-3.1-sonar-small-128k-online",
+        temperature: float = 0.2,
+        max_tokens: Optional[int] = None,
+        search_recency_filter: str = "month", 
+        stream: bool = False
+    ) -> Dict[str, Any]:
         """
-        Send a query to Perplexity API
+        Process a query through the Perplexity API
         
         Args:
-            query (str): The user query to process
-            system_message (str, optional): System message for context
-            model (str, optional): Model to use for processing
-            temperature (float, optional): Sampling temperature
-            max_tokens (int, optional): Maximum tokens to generate
-            search_recency_filter (str, optional): How recent search results should be
-            stream (bool, optional): Whether to stream the response
+            query: The query/question to ask
+            system_message: Optional system message to set the behavior of the AI
+            model: Model to use (default: llama-3.1-sonar-small-128k-online)
+            temperature: Controls randomness (0-1)
+            max_tokens: Optional maximum tokens in response
+            search_recency_filter: Recency filter for search results (day, week, month, etc.)
+            stream: Whether to stream responses (default: False)
             
         Returns:
-            dict: The response from Perplexity API
+            Dict containing the response
         """
         if not self.api_key:
-            logger.error("Perplexity API key is not set")
-            return {
-                "error": "API key not configured",
-                "message": "Please set the PERPLEXITY_API_KEY environment variable"
-            }
+            logger.error("Cannot process query: No Perplexity API key available")
+            raise ValueError("Perplexity API key is required")
         
-        # Prepare messages
+        # Construct the messages
         messages = []
+        
+        # Add system message if provided
         if system_message:
             messages.append({
                 "role": "system",
                 "content": system_message
             })
+        else:
+            # Default system message
+            messages.append({
+                "role": "system",
+                "content": "Be precise and concise."
+            })
         
+        # Add user message
         messages.append({
             "role": "user",
             "content": query
         })
         
-        # Prepare request data
-        data = {
-            "model": model or self.default_model,
+        # Build the request payload
+        payload = {
+            "model": model,
             "messages": messages,
             "temperature": temperature,
-            "top_p": 0.9,
-            "search_domain_filter": ["perplexity.ai"],
-            "return_images": False,
-            "return_related_questions": False,
             "search_recency_filter": search_recency_filter,
-            "top_k": 0,
-            "stream": stream,
-            "presence_penalty": 0,
-            "frequency_penalty": 1
+            "stream": stream
         }
         
-        if max_tokens:
-            data["max_tokens"] = max_tokens
+        # Add max_tokens if provided
+        if max_tokens is not None:
+            payload["max_tokens"] = max_tokens
         
+        # Set request headers
         headers = {
-            "Authorization": f"Bearer {self.api_key}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self.api_key}"
         }
+        
+        logger.debug(f"Sending query to Perplexity API: {query[:50]}...")
         
         try:
-            # Log the request
-            self._log_request(query, data)
-            
-            # Make the API call
-            response = requests.post(self.base_url, headers=headers, json=data)
+            # Make the API request
+            response = self.session.post(
+                f"{self.api_base_url}/chat/completions",
+                headers=headers,
+                json=payload
+            )
             
             # Check if the request was successful
-            if response.status_code == 200:
-                result = response.json()
-                
-                # Log successful response
-                self._log_response(query, result)
-                
-                return result
-            else:
-                # Log error response
-                error_data = {
-                    "status_code": response.status_code,
-                    "error": response.text
-                }
-                self._log_error(query, error_data)
-                
-                return {
-                    "error": f"API request failed with status {response.status_code}",
-                    "details": response.text
-                }
-                
-        except Exception as e:
-            error_info = {
-                "error": str(e),
-                "type": type(e).__name__
-            }
-            self._log_error(query, error_info)
+            response.raise_for_status()
+            
+            # Parse the response
+            result = response.json()
+            logger.debug(f"Received response from Perplexity API: {str(result)[:100]}...")
+            
+            return result
+            
+        except requests.exceptions.RequestException as e:
+            logger.error(f"Error making request to Perplexity API: {str(e)}")
+            
+            # Try to extract error details if available
+            error_message = "Unknown error"
+            try:
+                error_data = e.response.json() if hasattr(e, 'response') else {}
+                error_message = error_data.get('error', {}).get('message', str(e))
+            except:
+                error_message = str(e)
             
             return {
-                "error": "Exception during API call",
-                "message": str(e)
+                "error": error_message,
+                "status": "error"
             }
     
-    def get_agent_response(self, agent_name, query, context=None, attributes=None):
+    def search(
+        self, 
+        query: str,
+        system_message: Optional[str] = None,
+        search_recency_filter: str = "week"
+    ) -> Dict[str, Any]:
         """
-        Get a response from a Perplexity agent with specific characteristics
+        Enhanced search through Perplexity with focus on research
         
         Args:
-            agent_name (str): Name of the agent
-            query (str): The query to process
-            context (str, optional): Additional context
-            attributes (dict, optional): Attributes to customize agent behavior
+            query: The search query
+            system_message: Optional system message to guide the search
+            search_recency_filter: Recency filter for results (day, week, month, etc.)
             
         Returns:
-            dict: Response information including the agent's answer
+            Dict containing the search results with sources
         """
-        # Set default attributes if none provided
-        if attributes is None:
-            attributes = {}
+        # Use a research-focused system message if none provided
+        if not system_message:
+            system_message = "You are a helpful research assistant. Find accurate and recent information, and cite your sources."
         
-        # Get agent system message based on agent name
-        system_message = self._get_agent_system_message(agent_name, attributes)
-        
-        # Combine query with context if provided
-        full_query = query
-        if context:
-            full_query = f"{context}\n\n{query}"
-        
-        # Set model based on agent complexity
-        model = attributes.get("model", self.default_model)
-        temperature = attributes.get("temperature", 0.2)
-        
-        # Get response from Perplexity
-        response = self.ask(
-            full_query, 
+        return self.ask(
+            query=query,
             system_message=system_message,
-            model=model,
-            temperature=temperature
+            model="llama-3.1-sonar-small-128k-online",
+            temperature=0.1,  # Lower temperature for more factual responses
+            search_recency_filter=search_recency_filter
         )
-        
-        # Format and return the result
-        if "error" in response:
-            return {
-                "agent": agent_name,
-                "query": query,
-                "success": False,
-                "error": response.get("error"),
-                "message": response.get("message", "Unknown error")
-            }
-        
-        # Extract the content from the response
-        content = ""
-        citations = []
-        
-        if "choices" in response and len(response["choices"]) > 0:
-            content = response["choices"][0]["message"]["content"]
-        
-        if "citations" in response:
-            citations = response["citations"]
-        
-        return {
-            "agent": agent_name,
-            "query": query,
-            "success": True,
-            "content": content,
-            "citations": citations,
-            "timestamp": datetime.utcnow().isoformat(),
-            "agent_attributes": attributes
-        }
     
-    def analyze_document(self, document_text, analysis_type="summary", attributes=None):
+    def summarize(
+        self, 
+        text: str,
+        request_type: str = "summarize",
+        output_length: str = "medium"
+    ) -> Dict[str, Any]:
         """
-        Analyze a document using Perplexity AI
+        Summarize a piece of text
         
         Args:
-            document_text (str): The document text to analyze
-            analysis_type (str): Type of analysis to perform (summary, sentiment, extraction, etc.)
-            attributes (dict, optional): Additional analysis attributes
+            text: The text to summarize
+            request_type: Type of summarization (summarize, key_points, etc.)
+            output_length: Length of the summary (short, medium, long)
             
         Returns:
-            dict: Analysis results
+            Dict containing the summarized text
         """
-        # Set default attributes if none provided
-        if attributes is None:
-            attributes = {}
+        # Define system messages based on request type
+        system_messages = {
+            "summarize": f"Summarize the following text concisely. Output length: {output_length}.",
+            "key_points": f"Extract the key points from the following text. Output length: {output_length}.",
+            "simplify": f"Simplify the following text to make it more accessible. Output length: {output_length}."
+        }
         
-        # Determine system message based on analysis type
-        system_message = "Analyze the following document and provide detailed insights."
+        system_message = system_messages.get(request_type, system_messages["summarize"])
         
-        if analysis_type == "summary":
-            system_message = "Provide a concise summary of the following document, highlighting key points and insights."
-        elif analysis_type == "sentiment":
-            system_message = "Analyze the sentiment of the following document, identifying positive, negative, or neutral tone."
-        elif analysis_type == "extraction":
-            system_message = "Extract key information from the following document, including dates, names, organizations, and important facts."
-        
-        # Customize system message if provided in attributes
-        if "system_message" in attributes:
-            system_message = attributes["system_message"]
-        
-        # Construct query based on analysis type
-        query = f"Analysis type: {analysis_type}\n\nDocument text:\n{document_text}"
-        
-        # Get response from Perplexity
-        response = self.ask(
-            query,
+        return self.ask(
+            query=text,
             system_message=system_message,
-            model=attributes.get("model", self.default_model),
-            temperature=attributes.get("temperature", 0.2)
+            model="llama-3.1-sonar-small-128k-online",
+            temperature=0.1  # Lower temperature for more consistent summaries
         )
-        
-        # Format and return the result
-        if "error" in response:
-            return {
-                "analysis_type": analysis_type,
-                "success": False,
-                "error": response.get("error"),
-                "message": response.get("message", "Unknown error")
-            }
-        
-        # Extract the content from the response
-        content = ""
-        citations = []
-        
-        if "choices" in response and len(response["choices"]) > 0:
-            content = response["choices"][0]["message"]["content"]
-        
-        if "citations" in response:
-            citations = response["citations"]
-        
-        return {
-            "analysis_type": analysis_type,
-            "success": True,
-            "result": content,
-            "citations": citations,
-            "timestamp": datetime.utcnow().isoformat()
-        }
     
-    def search_domain_info(self, query, domain, attributes=None):
+    def extract_data(
+        self, 
+        text: str, 
+        data_format: str = "json",
+        schema: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
         """
-        Search for information related to a specific domain
+        Extract structured data from text
         
         Args:
-            query (str): The search query
-            domain (str): The domain to focus on (e.g., "solar", "construction", "health")
-            attributes (dict, optional): Additional search attributes
+            text: The text to extract data from
+            data_format: Format of the output (json, csv, etc.)
+            schema: Optional schema for the data extraction
             
         Returns:
-            dict: Search results
+            Dict containing the extracted data
         """
-        # Set default attributes if none provided
-        if attributes is None:
-            attributes = {}
+        # Construct system message based on schema
+        if schema:
+            schema_str = json.dumps(schema, indent=2)
+            system_message = f"Extract data from the following text according to this schema: {schema_str}. Return the data in {data_format} format only, with no additional explanations."
+        else:
+            system_message = f"Extract the key structured data from the following text. Return the data in {data_format} format only, with no additional explanations."
         
-        # Create system message for domain-specific search
-        system_message = f"You are an expert in {domain}. Provide accurate and detailed information about {domain} topics."
-        
-        # Customize system message if provided in attributes
-        if "system_message" in attributes:
-            system_message = attributes["system_message"]
-        
-        # Get response from Perplexity
-        response = self.ask(
-            query,
+        return self.ask(
+            query=text,
             system_message=system_message,
-            model=attributes.get("model", self.default_model),
-            temperature=attributes.get("temperature", 0.2),
-            search_recency_filter=attributes.get("search_recency_filter", "month")
+            model="llama-3.1-sonar-small-128k-online",
+            temperature=0.1  # Lower temperature for more accurate extraction
         )
-        
-        # Format and return the result
-        if "error" in response:
-            return {
-                "domain": domain,
-                "query": query,
-                "success": False,
-                "error": response.get("error"),
-                "message": response.get("message", "Unknown error")
-            }
-        
-        # Extract the content from the response
-        content = ""
-        citations = []
-        
-        if "choices" in response and len(response["choices"]) > 0:
-            content = response["choices"][0]["message"]["content"]
-        
-        if "citations" in response:
-            citations = response["citations"]
-        
-        return {
-            "domain": domain,
-            "query": query,
-            "success": True,
-            "result": content,
-            "citations": citations,
-            "timestamp": datetime.utcnow().isoformat()
-        }
-    
-    def generate_market_report(self, vertical, timeframe="current", focus=None, attributes=None):
-        """
-        Generate a market report for a specific vertical
-        
-        Args:
-            vertical (str): The vertical to analyze (e.g., "solar", "construction", "health")
-            timeframe (str): The timeframe to focus on (e.g., "current", "1y", "5y")
-            focus (str, optional): Specific focus area within the vertical
-            attributes (dict, optional): Additional report attributes
-            
-        Returns:
-            dict: Market report data
-        """
-        # Set default attributes if none provided
-        if attributes is None:
-            attributes = {}
-        
-        # Create system message for market report
-        system_message = f"You are a market analyst specializing in the {vertical} industry. Provide a detailed market report with data-driven insights."
-        
-        # Customize system message if provided in attributes
-        if "system_message" in attributes:
-            system_message = attributes["system_message"]
-        
-        # Construct query for market report
-        query = f"Generate a comprehensive market report for the {vertical} industry"
-        
-        if focus:
-            query += f" with a focus on {focus}"
-        
-        query += f" for the {timeframe} timeframe. Include market trends, key players, opportunities, challenges, and future outlook."
-        
-        # Get response from Perplexity
-        response = self.ask(
-            query,
-            system_message=system_message,
-            model=attributes.get("model", self.default_model),
-            temperature=attributes.get("temperature", 0.2),
-            search_recency_filter=attributes.get("search_recency_filter", "month")
-        )
-        
-        # Format and return the result
-        if "error" in response:
-            return {
-                "vertical": vertical,
-                "timeframe": timeframe,
-                "focus": focus,
-                "success": False,
-                "error": response.get("error"),
-                "message": response.get("message", "Unknown error")
-            }
-        
-        # Extract the content from the response
-        content = ""
-        citations = []
-        
-        if "choices" in response and len(response["choices"]) > 0:
-            content = response["choices"][0]["message"]["content"]
-        
-        if "citations" in response:
-            citations = response["citations"]
-        
-        # Parse the content to extract structured report sections
-        report_sections = self._parse_report_sections(content)
-        
-        return {
-            "vertical": vertical,
-            "timeframe": timeframe,
-            "focus": focus,
-            "success": True,
-            "report": {
-                "full_text": content,
-                "sections": report_sections
-            },
-            "citations": citations,
-            "timestamp": datetime.utcnow().isoformat()
-        }
-    
-    def _get_agent_system_message(self, agent_name, attributes=None):
-        """
-        Get the system message for a specific agent
-        
-        Args:
-            agent_name (str): Name of the agent
-            attributes (dict, optional): Agent attributes
-            
-        Returns:
-            str: System message for the agent
-        """
-        if attributes and "system_message" in attributes:
-            return attributes["system_message"]
-        
-        # Default agent system messages
-        agent_messages = {
-            "BitForceBot": "You are BitForceBot, an AI assistant specializing in lead generation and user interaction for business applications. Provide concise, accurate, and helpful responses.",
-            
-            "ScrollYieldAgent": "You are ScrollYieldAgent, a financial analysis expert specializing in yield calculation, market forecasting, and economic modeling. Provide data-driven insights and clear financial analysis.",
-            
-            "HealerBot": "You are HealerBot, a specialized AI designed to diagnose and repair issues in systems, applications, and data. Provide focused troubleshooting and actionable solutions.",
-            
-            "TokenScribe": "You are TokenScribe, an expert in tokenomics, blockchain systems, and digital asset management. Provide detailed analysis of token mechanisms, market forces, and blockchain applications.",
-            
-            "ShapeBot": "You are ShapeBot, a specialist in market dynamics, economic patterns, and business intelligence. Analyze trends, identify opportunities, and provide strategic recommendations."
-        }
-        
-        # Return default message if agent not found
-        return agent_messages.get(agent_name, "You are an AI assistant. Provide accurate and helpful responses.")
-    
-    def _parse_report_sections(self, report_text):
-        """
-        Parse report text into structured sections
-        
-        Args:
-            report_text (str): The full report text
-            
-        Returns:
-            dict: Structured report sections
-        """
-        # Simple section parser based on headers
-        sections = {}
-        current_section = "overview"
-        current_content = []
-        
-        for line in report_text.split('\n'):
-            line = line.strip()
-            
-            # Skip empty lines
-            if not line:
-                continue
-            
-            # Check if line is a header
-            if line.startswith('#') or line.isupper() or (len(line) < 50 and line.endswith(':')):
-                # Save previous section if it has content
-                if current_content:
-                    sections[current_section] = '\n'.join(current_content)
-                    current_content = []
-                
-                # Extract new section name
-                section_name = line.lower().replace('#', '').replace(':', '').strip()
-                current_section = section_name
-            else:
-                current_content.append(line)
-        
-        # Save the last section
-        if current_content:
-            sections[current_section] = '\n'.join(current_content)
-        
-        return sections
-    
-    def _log_request(self, query, data):
-        """Log API request details"""
-        log_file = os.path.join(self.logs_dir, "requests.json")
-        
-        try:
-            # Read existing logs if file exists
-            logs = []
-            if os.path.exists(log_file):
-                with open(log_file, 'r') as f:
-                    logs = json.load(f)
-            
-            # Add new log entry
-            log_entry = {
-                "timestamp": datetime.utcnow().isoformat(),
-                "query": query,
-                "request_data": {
-                    "model": data["model"],
-                    "messages": data["messages"],
-                    "temperature": data["temperature"]
-                }
-            }
-            
-            logs.append(log_entry)
-            
-            # Keep only the last 100 logs
-            if len(logs) > 100:
-                logs = logs[-100:]
-            
-            # Save logs
-            with open(log_file, 'w') as f:
-                json.dump(logs, f, indent=2)
-                
-        except Exception as e:
-            logger.error(f"Error logging request: {str(e)}")
-    
-    def _log_response(self, query, response):
-        """Log successful API response"""
-        log_file = os.path.join(self.logs_dir, "responses.json")
-        
-        try:
-            # Read existing logs if file exists
-            logs = []
-            if os.path.exists(log_file):
-                with open(log_file, 'r') as f:
-                    logs = json.load(f)
-            
-            # Extract relevant info from response
-            content = ""
-            if "choices" in response and len(response["choices"]) > 0:
-                content = response["choices"][0]["message"]["content"]
-            
-            # Add new log entry
-            log_entry = {
-                "timestamp": datetime.utcnow().isoformat(),
-                "query": query,
-                "model": response.get("model", "unknown"),
-                "content": content[:500] + ("..." if len(content) > 500 else ""),  # Truncate long responses
-                "tokens": response.get("usage", {})
-            }
-            
-            logs.append(log_entry)
-            
-            # Keep only the last 100 logs
-            if len(logs) > 100:
-                logs = logs[-100:]
-            
-            # Save logs
-            with open(log_file, 'w') as f:
-                json.dump(logs, f, indent=2)
-                
-        except Exception as e:
-            logger.error(f"Error logging response: {str(e)}")
-    
-    def _log_error(self, query, error_data):
-        """Log API error"""
-        log_file = os.path.join(self.logs_dir, "errors.json")
-        
-        try:
-            # Read existing logs if file exists
-            logs = []
-            if os.path.exists(log_file):
-                with open(log_file, 'r') as f:
-                    logs = json.load(f)
-            
-            # Add new log entry
-            log_entry = {
-                "timestamp": datetime.utcnow().isoformat(),
-                "query": query,
-                "error": error_data
-            }
-            
-            logs.append(log_entry)
-            
-            # Keep only the last 100 logs
-            if len(logs) > 100:
-                logs = logs[-100:]
-            
-            # Save logs
-            with open(log_file, 'w') as f:
-                json.dump(logs, f, indent=2)
-                
-        except Exception as e:
-            logger.error(f"Error logging API error: {str(e)}")
+
+# Create a singleton instance
+perplexity_service = PerplexityService()

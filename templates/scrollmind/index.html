@@ -1,183 +1,84 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 
 {% block content %}
-<div class="scrollmind-container">
-    <div class="row mb-4">
-        <div class="col-md-12">
-            <div class="card dark-card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title">ScrollMind.AI - Master Intelligence Assistant</h5>
-                    <div class="dropdown">
-                        <button class="btn btn-outline-primary dropdown-toggle" type="button" id="verticalDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                            {% if current_vertical %}{{ current_vertical|capitalize }}{% else %}Select Vertical{% endif %}
-                        </button>
-                        <ul class="dropdown-menu" aria-labelledby="verticalDropdown">
-                            {% for vertical in verticals %}
-                            <li><a class="dropdown-item" href="#" data-vertical="{{ vertical }}">{{ vertical|capitalize }}</a></li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <div class="scrollmind-conversation" id="conversation">
-                        <div class="system-message">
-                            <div class="message-avatar">
-                                <i class="fas fa-robot"></i>
-                            </div>
-                            <div class="message-content">
-                                <p>Hello, I'm ScrollMind.AI, your intelligent assistant for the ScrollChain ecosystem. I can help you with queries, deployment, analysis, and more across all verticals.</p>
-                                <p>What would you like to do today?</p>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="input-group mt-4">
-                        <input type="text" id="scrollmind-input" class="form-control" placeholder="Ask a question or enter a command..." aria-label="Query">
-                        <button class="btn btn-primary" id="send-query">
-                            <i class="fas fa-paper-plane"></i>
-                        </button>
-                    </div>
-                    
-                    <div class="suggestions mt-3">
-                        <span class="suggestion-chip" data-query="What can you help me with?">What can you help me with?</span>
-                        <span class="suggestion-chip" data-query="Deploy a new solar app">Deploy a new solar app</span>
-                        <span class="suggestion-chip" data-query="Mint an NFT for my healthcare project">Mint an NFT</span>
-                        <span class="suggestion-chip" data-query="Simulate token growth for 30 days">Simulate token growth</span>
-                    </div>
-                </div>
-            </div>
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-12 text-center mb-4">
+            <h1>ScrollMind.AI</h1>
+            <p class="lead">Intelligent Assistant powered by Perplexity</p>
         </div>
     </div>
     
-    <!-- System Stats Panel -->
     <div class="row">
-        <div class="col-md-12">
-            <div class="card dark-card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title">System Overview</h5>
-                    <button class="btn btn-sm btn-info" id="refresh-stats">
-                        <i class="fas fa-sync-alt"></i> Refresh
-                    </button>
-                </div>
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
                 <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-3">
-                            <div class="stat-card">
-                                <div class="stat-title">Conversations</div>
-                                <div class="stat-value" id="conversations-count">-</div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="stat-card">
-                                <div class="stat-title">Commands Executed</div>
-                                <div class="stat-value" id="commands-count">-</div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="stat-card">
-                                <div class="stat-title">Active Sessions</div>
-                                <div class="stat-value" id="sessions-count">-</div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="stat-card">
-                                <div class="stat-title">System Uptime</div>
-                                <div class="stat-value" id="uptime">-</div>
+                    <div id="chat-container" class="mb-3" style="height: 400px; overflow-y: auto;">
+                        <div class="chat-messages" id="chat-messages">
+                            <div class="message system-message">
+                                <div class="message-content">
+                                    <p>Hello! I'm ScrollMind, your intelligent assistant. How can I help you today?</p>
+                                </div>
                             </div>
                         </div>
                     </div>
                     
-                    <div class="row mt-4">
-                        <div class="col-md-6">
-                            <h6>Top Verticals</h6>
-                            <ul class="list-group" id="top-verticals">
-                                <li class="list-group-item">Loading...</li>
-                            </ul>
+                    <form id="query-form">
+                        <div class="input-group">
+                            <input type="text" id="query-input" class="form-control" placeholder="Ask me anything..." required>
+                            <div class="input-group-append">
+                                <button class="btn btn-primary" type="submit">
+                                    <i class="fas fa-paper-plane"></i> Send
+                                </button>
+                            </div>
                         </div>
-                        <div class="col-md-6">
-                            <h6>Top Queries</h6>
-                            <ul class="list-group" id="top-queries">
-                                <li class="list-group-item">Loading...</li>
-                            </ul>
-                        </div>
-                    </div>
+                    </form>
                 </div>
             </div>
         </div>
     </div>
 </div>
-{% endblock %}
 
-{% block scripts %}
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const conversationContainer = document.getElementById('conversation');
-    const inputField = document.getElementById('scrollmind-input');
-    const sendButton = document.getElementById('send-query');
-    const sessionId = "{{ session_id }}";
+    // Session management
+    let sessionId = localStorage.getItem('scrollmind_session');
     
-    // Load system stats
-    loadSystemStats();
-    
-    // Vertical selection
-    document.querySelectorAll('[data-vertical]').forEach(item => {
-        item.addEventListener('click', function() {
-            const vertical = this.getAttribute('data-vertical');
-            document.getElementById('verticalDropdown').textContent = vertical.charAt(0).toUpperCase() + vertical.slice(1);
-            
-            // Create a new session with this vertical
-            fetch('/scrollmind/api/session', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    vertical: vertical
-                })
-            })
-            .then(response => response.json())
-            .then(data => {
-                // Add vertical selection message
-                addSystemMessage(`Vertical switched to ${vertical}. How can I assist you with ${vertical}-related tasks?`);
-            })
-            .catch(error => console.error('Error:', error));
+    // Create a new session if none exists
+    if (!sessionId) {
+        fetch('/scrollmind/api/sessions', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            sessionId = data.session_id;
+            localStorage.setItem('scrollmind_session', sessionId);
+            console.log("Created new session:", sessionId);
+        })
+        .catch(error => {
+            console.error("Error creating session:", error);
         });
-    });
+    }
     
-    // Suggestion chips
-    document.querySelectorAll('.suggestion-chip').forEach(chip => {
-        chip.addEventListener('click', function() {
-            const query = this.getAttribute('data-query');
-            inputField.value = query;
-            sendQuery();
-        });
-    });
-    
-    // Send query when Enter key is pressed
-    inputField.addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-            sendQuery();
-        }
-    });
-    
-    // Send query when button is clicked
-    sendButton.addEventListener('click', sendQuery);
-    
-    // Refresh stats button
-    document.getElementById('refresh-stats').addEventListener('click', loadSystemStats);
-    
-    function sendQuery() {
-        const query = inputField.value.trim();
+    // Query form submission
+    document.getElementById('query-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const queryInput = document.getElementById('query-input');
+        const query = queryInput.value.trim();
+        
         if (!query) return;
         
-        // Add user message to conversation
-        addUserMessage(query);
+        // Add user message to chat
+        addMessageToChat('user', query);
         
-        // Clear input field
-        inputField.value = '';
+        // Clear input
+        queryInput.value = '';
         
         // Show loading indicator
-        const loadingId = addLoadingMessage();
+        addLoadingMessage();
         
         // Send query to API
         fetch('/scrollmind/api/query', {
@@ -192,490 +93,183 @@ document.addEventListener('DOMContentLoaded', function() {
         })
         .then(response => response.json())
         .then(data => {
-            // Remove loading message
-            removeLoadingMessage(loadingId);
+            // Remove loading indicator
+            removeLoadingMessage();
             
-            // Add response to conversation
             if (data.error) {
-                addErrorMessage(data.error);
-            } else {
-                addAssistantMessage(data);
+                addMessageToChat('system', `Error: ${data.error}`);
+                return;
             }
             
-            // Refresh stats
-            loadSystemStats();
+            // Add response to chat
+            addMessageToChat('assistant', data.response);
+            
+            // Add citations if available
+            if (data.citations && data.citations.length > 0) {
+                addCitationsToChat(data.citations);
+            }
         })
         .catch(error => {
-            // Remove loading message
-            removeLoadingMessage(loadingId);
+            // Remove loading indicator
+            removeLoadingMessage();
             
-            // Add error message
-            addErrorMessage("An error occurred while processing your request. Please try again.");
-            console.error('Error:', error);
+            console.error("Error querying API:", error);
+            addMessageToChat('system', `Error: ${error.message || 'Unknown error'}`);
         });
+    });
+    
+    // Add message to chat
+    function addMessageToChat(role, content) {
+        const chatMessages = document.getElementById('chat-messages');
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${role}-message`;
+        
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'message-content';
+        
+        const paragraph = document.createElement('p');
+        paragraph.innerHTML = formatMessage(content);
+        
+        contentDiv.appendChild(paragraph);
+        messageDiv.appendChild(contentDiv);
+        chatMessages.appendChild(messageDiv);
+        
+        // Scroll to bottom
+        const chatContainer = document.getElementById('chat-container');
+        chatContainer.scrollTop = chatContainer.scrollHeight;
     }
     
-    function addUserMessage(message) {
-        const messageElement = document.createElement('div');
-        messageElement.className = 'user-message';
-        messageElement.innerHTML = `
-            <div class="message-avatar">
-                <i class="fas fa-user"></i>
-            </div>
-            <div class="message-content">
-                <p>${escapeHtml(message)}</p>
-            </div>
-        `;
-        conversationContainer.appendChild(messageElement);
-        scrollToBottom();
+    // Add citations to chat
+    function addCitationsToChat(citations) {
+        const chatMessages = document.getElementById('chat-messages');
+        const citationsDiv = document.createElement('div');
+        citationsDiv.className = 'citations';
+        
+        const heading = document.createElement('h6');
+        heading.textContent = 'Sources:';
+        citationsDiv.appendChild(heading);
+        
+        const list = document.createElement('ul');
+        citations.forEach(citation => {
+            const item = document.createElement('li');
+            const link = document.createElement('a');
+            link.href = citation;
+            link.target = '_blank';
+            link.textContent = citation;
+            item.appendChild(link);
+            list.appendChild(item);
+        });
+        
+        citationsDiv.appendChild(list);
+        chatMessages.appendChild(citationsDiv);
+        
+        // Scroll to bottom
+        const chatContainer = document.getElementById('chat-container');
+        chatContainer.scrollTop = chatContainer.scrollHeight;
     }
     
-    function addAssistantMessage(data) {
-        const messageElement = document.createElement('div');
-        messageElement.className = 'assistant-message';
-        
-        // Format the response text with proper styling
-        let responseText = data.text || "No response";
-        
-        // Convert markdown-style formatting
-        responseText = responseText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-        responseText = responseText.replace(/\*(.*?)\*/g, '<em>$1</em>');
-        
-        // Convert line breaks to paragraphs
-        responseText = responseText.split('\n\n').map(p => `<p>${p}</p>`).join('');
-        responseText = responseText.replace(/\n/g, '<br>');
-        
-        let commandInfo = '';
-        
-        // Add command-specific info
-        if (data.command_type) {
-            switch (data.command_type) {
-                case 'deploy':
-                    if (data.deployment) {
-                        commandInfo = `
-                            <div class="command-info">
-                                <div class="command-badge deploy">Deploy</div>
-                                <div class="info-content">
-                                    <p><strong>${data.deployment.name}</strong> (${data.deployment.type})</p>
-                                    <p>Status: ${data.deployment.status}</p>
-                                </div>
-                            </div>
-                        `;
-                    }
-                    break;
-                    
-                case 'mint':
-                    if (data.asset) {
-                        commandInfo = `
-                            <div class="command-info">
-                                <div class="command-badge mint">Mint</div>
-                                <div class="info-content">
-                                    <p><strong>${data.asset.name}</strong> (${data.asset.type})</p>
-                                    <p>Status: ${data.asset.status}</p>
-                                </div>
-                            </div>
-                        `;
-                    }
-                    break;
-                    
-                case 'simulate':
-                    if (data.simulation) {
-                        commandInfo = `
-                            <div class="command-info">
-                                <div class="command-badge simulate">Simulate</div>
-                                <div class="info-content">
-                                    <p><strong>${data.simulation.type}</strong> (${data.simulation.days} days)</p>
-                                    <p>Result: ${data.simulation.result || 'Completed'}</p>
-                                </div>
-                            </div>
-                        `;
-                    }
-                    break;
-                    
-                case 'execute':
-                    if (data.agent) {
-                        commandInfo = `
-                            <div class="command-info">
-                                <div class="command-badge execute">Execute</div>
-                                <div class="info-content">
-                                    <p><strong>${data.agent.name}</strong> Agent</p>
-                                </div>
-                            </div>
-                        `;
-                    } else if (data.action) {
-                        commandInfo = `
-                            <div class="command-info">
-                                <div class="command-badge execute">Execute</div>
-                                <div class="info-content">
-                                    <p><strong>${data.action.description}</strong></p>
-                                    <p>Status: ${data.action.status}</p>
-                                </div>
-                            </div>
-                        `;
-                    }
-                    break;
-            }
-        }
-        
-        messageElement.innerHTML = `
-            <div class="message-avatar">
-                <i class="fas fa-robot"></i>
-            </div>
-            <div class="message-content">
-                ${responseText}
-                ${commandInfo}
-            </div>
-        `;
-        conversationContainer.appendChild(messageElement);
-        scrollToBottom();
-    }
-    
-    function addSystemMessage(message) {
-        const messageElement = document.createElement('div');
-        messageElement.className = 'system-message';
-        messageElement.innerHTML = `
-            <div class="message-avatar">
-                <i class="fas fa-robot"></i>
-            </div>
-            <div class="message-content">
-                <p>${message}</p>
-            </div>
-        `;
-        conversationContainer.appendChild(messageElement);
-        scrollToBottom();
-    }
-    
-    function addErrorMessage(message) {
-        const messageElement = document.createElement('div');
-        messageElement.className = 'error-message';
-        messageElement.innerHTML = `
-            <div class="message-avatar">
-                <i class="fas fa-exclamation-triangle"></i>
-            </div>
-            <div class="message-content">
-                <p>${message}</p>
-            </div>
-        `;
-        conversationContainer.appendChild(messageElement);
-        scrollToBottom();
-    }
-    
+    // Add loading message
     function addLoadingMessage() {
-        const id = 'loading-' + Date.now();
-        const messageElement = document.createElement('div');
-        messageElement.className = 'assistant-message loading';
-        messageElement.id = id;
-        messageElement.innerHTML = `
-            <div class="message-avatar">
-                <i class="fas fa-robot"></i>
-            </div>
-            <div class="message-content">
-                <div class="typing-indicator">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </div>
-            </div>
-        `;
-        conversationContainer.appendChild(messageElement);
-        scrollToBottom();
-        return id;
+        const chatMessages = document.getElementById('chat-messages');
+        const loadingDiv = document.createElement('div');
+        loadingDiv.className = 'message system-message loading-message';
+        loadingDiv.id = 'loading-message';
+        
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'message-content';
+        
+        const loadingText = document.createElement('p');
+        loadingText.innerHTML = 'Thinking...';
+        
+        contentDiv.appendChild(loadingText);
+        loadingDiv.appendChild(contentDiv);
+        chatMessages.appendChild(loadingDiv);
+        
+        // Scroll to bottom
+        const chatContainer = document.getElementById('chat-container');
+        chatContainer.scrollTop = chatContainer.scrollHeight;
     }
     
-    function removeLoadingMessage(id) {
-        const loadingMessage = document.getElementById(id);
+    // Remove loading message
+    function removeLoadingMessage() {
+        const loadingMessage = document.getElementById('loading-message');
         if (loadingMessage) {
             loadingMessage.remove();
         }
     }
     
-    function loadSystemStats() {
-        fetch('/scrollmind/api/stats')
-            .then(response => response.json())
-            .then(data => {
-                if (data.error) {
-                    console.error('Error loading stats:', data.error);
-                    return;
-                }
-                
-                // Update stats display
-                document.getElementById('conversations-count').textContent = data.conversations || 0;
-                document.getElementById('commands-count').textContent = data.commands_executed || 0;
-                document.getElementById('sessions-count').textContent = data.active_sessions || 0;
-                document.getElementById('uptime').textContent = formatUptime(data.uptime || 0);
-                
-                // Update top verticals
-                const topVerticalsEl = document.getElementById('top-verticals');
-                topVerticalsEl.innerHTML = '';
-                
-                if (data.top_verticals && data.top_verticals.length > 0) {
-                    data.top_verticals.forEach(([vertical, count]) => {
-                        const li = document.createElement('li');
-                        li.className = 'list-group-item d-flex justify-content-between align-items-center';
-                        li.innerHTML = `
-                            ${vertical.charAt(0).toUpperCase() + vertical.slice(1)}
-                            <span class="badge bg-primary rounded-pill">${count}</span>
-                        `;
-                        topVerticalsEl.appendChild(li);
-                    });
-                } else {
-                    topVerticalsEl.innerHTML = '<li class="list-group-item">No data available</li>';
-                }
-                
-                // Update top queries
-                const topQueriesEl = document.getElementById('top-queries');
-                topQueriesEl.innerHTML = '';
-                
-                if (data.top_queries && data.top_queries.length > 0) {
-                    data.top_queries.forEach(([query, count]) => {
-                        const li = document.createElement('li');
-                        li.className = 'list-group-item d-flex justify-content-between align-items-center';
-                        li.innerHTML = `
-                            ${query}
-                            <span class="badge bg-primary rounded-pill">${count}</span>
-                        `;
-                        topQueriesEl.appendChild(li);
-                    });
-                } else {
-                    topQueriesEl.innerHTML = '<li class="list-group-item">No data available</li>';
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-            });
+    // Format message (convert newlines to <br>, etc.)
+    function formatMessage(text) {
+        return text
+            .replace(/\n/g, '<br>')
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.*?)\*/g, '<em>$1</em>');
     }
-    
-    function formatUptime(days) {
-        if (days < 1) {
-            const hours = Math.floor(days * 24);
-            return `${hours} hour${hours !== 1 ? 's' : ''}`;
-        }
-        return `${Math.floor(days)} day${days !== 1 ? 's' : ''}`;
-    }
-    
-    function scrollToBottom() {
-        conversationContainer.scrollTop = conversationContainer.scrollHeight;
-    }
-    
-    function escapeHtml(unsafe) {
-        return unsafe
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#039;");
-    }
-});
 </script>
-{% endblock %}
 
-{% block styles %}
 <style>
-.scrollmind-container {
-    padding: 20px 0;
-}
-
-.scrollmind-conversation {
-    height: 400px;
-    overflow-y: auto;
-    padding: 15px;
-    background-color: #0f1319;
-    border-radius: 8px;
-}
-
-.user-message,
-.assistant-message,
-.system-message,
-.error-message {
-    display: flex;
-    margin-bottom: 20px;
-}
-
-.user-message {
-    justify-content: flex-end;
-}
-
-.user-message .message-content {
-    background-color: #2979ff;
-    color: white;
-    border-radius: 18px 18px 0 18px;
-    max-width: 75%;
-}
-
-.assistant-message .message-content,
-.system-message .message-content {
-    background-color: #1e2433;
-    border-radius: 0 18px 18px 18px;
-    max-width: 75%;
-}
-
-.error-message .message-content {
-    background-color: #d32f2f;
-    color: white;
-    border-radius: 0 18px 18px 18px;
-    max-width: 75%;
-}
-
-.message-avatar {
-    min-width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-right: 10px;
-    margin-top: 8px;
-    background-color: #131922;
-}
-
-.user-message .message-avatar {
-    order: 2;
-    margin-right: 0;
-    margin-left: 10px;
-    background-color: #2962ff;
-}
-
-.message-content {
-    padding: 12px 15px;
-}
-
-.message-content p {
-    margin: 0 0 10px 0;
-}
-
-.message-content p:last-child {
-    margin-bottom: 0;
-}
-
-.suggestions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.suggestion-chip {
-    background-color: #1e2433;
-    border-radius: 16px;
-    padding: 6px 12px;
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.suggestion-chip:hover {
-    background-color: #2a2e36;
-}
-
-/* Typing indicator */
-.typing-indicator {
-    display: flex;
-    align-items: center;
-}
-
-.typing-indicator span {
-    height: 8px;
-    width: 8px;
-    margin: 0 2px;
-    background-color: #61dafb;
-    border-radius: 50%;
-    display: inline-block;
-    opacity: 0.4;
-}
-
-.typing-indicator span:nth-child(1) {
-    animation: pulse 1s infinite 0.1s;
-}
-
-.typing-indicator span:nth-child(2) {
-    animation: pulse 1s infinite 0.3s;
-}
-
-.typing-indicator span:nth-child(3) {
-    animation: pulse 1s infinite 0.5s;
-}
-
-@keyframes pulse {
-    0% {
-        transform: scale(1);
-        opacity: 0.4;
+    .message {
+        margin-bottom: 15px;
+        display: flex;
+        flex-direction: column;
     }
-    50% {
-        transform: scale(1.3);
-        opacity: 1;
+    
+    .user-message {
+        align-items: flex-end;
     }
-    100% {
-        transform: scale(1);
-        opacity: 0.4;
+    
+    .assistant-message, .system-message {
+        align-items: flex-start;
     }
-}
-
-/* Stats section */
-.stat-card {
-    background-color: #1e2433;
-    border-radius: 8px;
-    padding: 15px;
-    text-align: center;
-    height: 100%;
-}
-
-.stat-title {
-    font-size: 0.9rem;
-    color: #8e9299;
-    margin-bottom: 8px;
-}
-
-.stat-value {
-    font-size: 1.5rem;
-    font-weight: bold;
-    color: #61dafb;
-}
-
-/* Command info */
-.command-info {
-    margin-top: 15px;
-    background-color: #131922;
-    border-radius: 8px;
-    padding: 10px;
-    display: flex;
-}
-
-.command-badge {
-    padding: 4px 8px;
-    border-radius: 4px;
-    font-size: 0.75rem;
-    font-weight: bold;
-    text-transform: uppercase;
-    margin-right: 10px;
-    height: fit-content;
-}
-
-.command-badge.deploy {
-    background-color: #4caf50;
-    color: white;
-}
-
-.command-badge.mint {
-    background-color: #9c27b0;
-    color: white;
-}
-
-.command-badge.simulate {
-    background-color: #ff9800;
-    color: white;
-}
-
-.command-badge.execute {
-    background-color: #2196f3;
-    color: white;
-}
-
-.info-content {
-    flex: 1;
-}
-
-.info-content p {
-    margin: 0 0 5px 0;
-    font-size: 0.9rem;
-}
+    
+    .message-content {
+        max-width: 80%;
+        padding: 10px 15px;
+        border-radius: 15px;
+    }
+    
+    .user-message .message-content {
+        background-color: #007bff;
+        color: white;
+        border-top-right-radius: 5px;
+    }
+    
+    .assistant-message .message-content {
+        background-color: #f1f1f1;
+        color: #333;
+        border-top-left-radius: 5px;
+    }
+    
+    .system-message .message-content {
+        background-color: #e9ecef;
+        color: #495057;
+        border-top-left-radius: 5px;
+    }
+    
+    .message-content p {
+        margin-bottom: 0;
+    }
+    
+    .citations {
+        font-size: 0.8rem;
+        color: #6c757d;
+        margin-top: 5px;
+        margin-bottom: 15px;
+    }
+    
+    .citations ul {
+        padding-left: 20px;
+        margin-bottom: 0;
+    }
+    
+    .citations a {
+        color: #007bff;
+        text-decoration: none;
+        word-break: break-all;
+    }
+    
+    .citations a:hover {
+        text-decoration: underline;
+    }
 </style>
 {% endblock %}

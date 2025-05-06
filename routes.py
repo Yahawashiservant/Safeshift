@@ -252,6 +252,26 @@ def api_vault_assets():
 def grid_flow():
     return render_template('grid/flow.html')
 
+@app.route('/grid/brain-mesh')
+def brain_mesh():
+    """Render the brain mesh visualization"""
+    return render_template('grid/brain_mesh.html')
+
+@app.route('/api/grid/brain-mesh')
+def api_brain_mesh():
+    """API endpoint to get brain mesh data"""
+    try:
+        # Get brain mesh data
+        brain_mesh_file = os.path.join("grid", "brain_mesh.json")
+        if os.path.exists(brain_mesh_file):
+            with open(brain_mesh_file, 'r') as f:
+                brain_mesh = json.load(f)
+            return jsonify(brain_mesh)
+        else:
+            return jsonify({"error": "Brain mesh data not found"}), 404
+    except Exception as e:
+        logger.error(f"Error retrieving brain mesh data: {str(e)}")
+        return jsonify({"error": str(e)}), 500
 
 @app.route('/api/grid/simulate', methods=['POST'])
 def api_grid_simulate():
