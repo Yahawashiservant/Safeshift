@@ -1,0 +1,614 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid scroll-expanse-container">
+    <div class="row">
+        <div class="col-md-12 text-center mb-4">
+            <h1 class="scroll-expanse-title">ScrollExpanse</h1>
+            <p class="lead text-muted">Create modular app nodes dynamically in the ScrollChain ecosystem</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card scroll-expanse-card">
+                <div class="card-header bg-dark text-light d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0">Create New App + Node</h5>
+                        <small class="text-muted">Field Constant: 73468</small>
+                    </div>
+                    <div>
+                        <span class="badge badge-info" id="compression-badge">Compression: 1→3→4→8→∞</span>
+                    </div>
+                </div>
+                <div class="card-body bg-dark text-light p-4">
+                    <div class="form-group">
+                        <label for="app-name">App Name (e.g., VaultViewer)</label>
+                        <input type="text" class="form-control bg-dark text-light border-secondary" id="app-name" placeholder="Enter app name">
+                    </div>
+                    <div class="form-group">
+                        <label for="node-id">Node ID (will be generated if empty)</label>
+                        <input type="text" class="form-control bg-dark text-light border-secondary" id="node-id" placeholder="e.g., SCX-NODE-002">
+                    </div>
+                    <div class="form-group">
+                        <label for="node-type">Node Type</label>
+                        <select class="form-control bg-dark text-light border-secondary" id="node-type">
+                            <option value="app">App</option>
+                            <option value="service">Service</option>
+                            <option value="vault">Vault</option>
+                            <option value="oracle">Oracle</option>
+                            <option value="terminal">Terminal</option>
+                            <option value="grid">Grid</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="node-description">Description</label>
+                        <textarea class="form-control bg-dark text-light border-secondary" id="node-description" rows="3" placeholder="Describe the purpose of this node"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="creator-tile">Creator Tile ID (optional)</label>
+                        <input type="text" class="form-control bg-dark text-light border-secondary" id="creator-tile" placeholder="e.g., SCX-SYN-001">
+                    </div>
+                    <div class="mt-4">
+                        <button class="btn btn-primary btn-lg btn-block" id="deploy-btn">Deploy Stack</button>
+                    </div>
+                    <div class="mt-3 text-center" id="status-container"></div>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <div class="card scroll-nodes-card">
+                    <div class="card-header bg-dark text-light">
+                        <h5 class="mb-0">Active Nodes</h5>
+                    </div>
+                    <div class="card-body bg-dark text-light p-0">
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Type</th>
+                                        <th>Created</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="nodes-table-body">
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4">
+                                            <div class="spinner-border text-primary" role="status">
+                                                <span class="sr-only">Loading...</span>
+                                            </div>
+                                            <p class="mt-2">Loading nodes...</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Node Details Modal -->
+    <div class="modal fade" id="nodeDetailsModal" tabindex="-1" role="dialog" aria-labelledby="nodeDetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content bg-dark text-light">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="nodeDetailsModalLabel">Node Details</h5>
+                    <button type="button" class="close text-light" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="node-details-container">
+                        <div class="text-center py-4">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <p class="mt-2">Loading node details...</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="execute-node-btn">Execute</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Command Execution Modal -->
+    <div class="modal fade" id="commandModal" tabindex="-1" role="dialog" aria-labelledby="commandModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content bg-dark text-light">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="commandModalLabel">Execute Node Command</h5>
+                    <button type="button" class="close text-light" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="command-node-id" value="">
+                    <div class="form-group">
+                        <label for="command-name">Command</label>
+                        <input type="text" class="form-control bg-dark text-light border-secondary" id="command-name" placeholder="Enter command">
+                    </div>
+                    <div class="form-group">
+                        <label for="command-params">Parameters (JSON)</label>
+                        <textarea class="form-control bg-dark text-light border-secondary" id="command-params" rows="3" placeholder='{"param1": "value1", "param2": "value2"}'></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="command-submit-btn">Execute</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // DOM elements
+        const appNameInput = document.getElementById('app-name');
+        const nodeIdInput = document.getElementById('node-id');
+        const nodeTypeSelect = document.getElementById('node-type');
+        const nodeDescriptionInput = document.getElementById('node-description');
+        const creatorTileInput = document.getElementById('creator-tile');
+        const deployBtn = document.getElementById('deploy-btn');
+        const statusContainer = document.getElementById('status-container');
+        const nodesTableBody = document.getElementById('nodes-table-body');
+        const executeNodeBtn = document.getElementById('execute-node-btn');
+        const commandSubmitBtn = document.getElementById('command-submit-btn');
+        
+        // Load nodes on page load
+        loadNodes();
+        
+        // Deploy button click event
+        deployBtn.addEventListener('click', function() {
+            // Validate app name (required)
+            const appName = appNameInput.value.trim();
+            if (!appName) {
+                showStatus('error', 'App name is required.');
+                return;
+            }
+            
+            // Get other values
+            const nodeId = nodeIdInput.value.trim();
+            const nodeType = nodeTypeSelect.value;
+            const description = nodeDescriptionInput.value.trim();
+            const creatorTile = creatorTileInput.value.trim();
+            
+            // Show loading state
+            deployBtn.disabled = true;
+            deployBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Deploying...';
+            
+            // Call API to create node
+            fetch('/api/scroll-expanse/create-node', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    app_name: appName,
+                    node_id: nodeId || undefined, // Don't send empty string
+                    node_type: nodeType,
+                    description: description || undefined,
+                    creator_tile: creatorTile || undefined
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Reset deploy button
+                deployBtn.disabled = false;
+                deployBtn.innerHTML = 'Deploy Stack';
+                
+                if (data.error) {
+                    showStatus('error', data.error);
+                    return;
+                }
+                
+                // Show success
+                showStatus('success', data.message);
+                
+                // Clear form
+                appNameInput.value = '';
+                nodeIdInput.value = '';
+                nodeTypeSelect.value = 'app';
+                nodeDescriptionInput.value = '';
+                
+                // Reload nodes
+                loadNodes();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                deployBtn.disabled = false;
+                deployBtn.innerHTML = 'Deploy Stack';
+                showStatus('error', 'Error creating node: ' + error.message);
+            });
+        });
+        
+        // Execute node button click event
+        executeNodeBtn.addEventListener('click', function() {
+            const nodeId = document.getElementById('command-node-id').value;
+            if (!nodeId) return;
+            
+            // Show command modal
+            document.getElementById('command-node-id').value = nodeId;
+            $('#commandModal').modal('show');
+        });
+        
+        // Command submit button click event
+        commandSubmitBtn.addEventListener('click', function() {
+            const nodeId = document.getElementById('command-node-id').value;
+            const command = document.getElementById('command-name').value.trim();
+            const paramsText = document.getElementById('command-params').value.trim();
+            
+            // Validate required fields
+            if (!nodeId || !command) {
+                alert('Node ID and command are required.');
+                return;
+            }
+            
+            // Parse params JSON
+            let params = {};
+            if (paramsText) {
+                try {
+                    params = JSON.parse(paramsText);
+                } catch (error) {
+                    alert('Invalid JSON parameters.');
+                    return;
+                }
+            }
+            
+            // Show loading state
+            commandSubmitBtn.disabled = true;
+            commandSubmitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Executing...';
+            
+            // Call API to execute command
+            fetch('/api/scroll-expanse/execute-node-command', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    node_id: nodeId,
+                    command: command,
+                    params: params
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Reset button
+                commandSubmitBtn.disabled = false;
+                commandSubmitBtn.innerHTML = 'Execute';
+                
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+                
+                // Close modal
+                $('#commandModal').modal('hide');
+                
+                // Show result
+                alert(`Command executed successfully: ${command}`);
+                
+                // Reload node details
+                loadNodeDetails(nodeId);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                commandSubmitBtn.disabled = false;
+                commandSubmitBtn.innerHTML = 'Execute';
+                alert('Error executing command: ' + error.message);
+            });
+        });
+        
+        // Load all nodes
+        function loadNodes() {
+            fetch('/api/scroll-expanse/list-nodes')
+                .then(response => response.json())
+                .then(data => {
+                    // Clear loading indicator
+                    nodesTableBody.innerHTML = '';
+                    
+                    if (Object.keys(data).length === 0) {
+                        nodesTableBody.innerHTML = `
+                            <tr>
+                                <td colspan="5" class="text-center py-4">
+                                    <p>No nodes found. Create a node to get started.</p>
+                                </td>
+                            </tr>
+                        `;
+                        return;
+                    }
+                    
+                    // Sort nodes by creation date (newest first)
+                    const nodes = Object.values(data).sort((a, b) => {
+                        return new Date(b.created) - new Date(a.created);
+                    });
+                    
+                    // Add nodes to table
+                    nodes.forEach(node => {
+                        const createdDate = new Date(node.created).toLocaleString();
+                        
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${node.id}</td>
+                            <td>${node.name}</td>
+                            <td>${node.type}</td>
+                            <td>${createdDate}</td>
+                            <td>
+                                <button class="btn btn-sm btn-info view-node-btn" data-node-id="${node.id}">View</button>
+                                <button class="btn btn-sm btn-warning status-node-btn" data-node-id="${node.id}">Status</button>
+                                <button class="btn btn-sm btn-danger delete-node-btn" data-node-id="${node.id}">Delete</button>
+                            </td>
+                        `;
+                        
+                        nodesTableBody.appendChild(row);
+                    });
+                    
+                    // Add event listeners to node action buttons
+                    document.querySelectorAll('.view-node-btn').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const nodeId = this.getAttribute('data-node-id');
+                            viewNode(nodeId);
+                        });
+                    });
+                    
+                    document.querySelectorAll('.status-node-btn').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const nodeId = this.getAttribute('data-node-id');
+                            updateNodeStatus(nodeId);
+                        });
+                    });
+                    
+                    document.querySelectorAll('.delete-node-btn').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const nodeId = this.getAttribute('data-node-id');
+                            deleteNode(nodeId);
+                        });
+                    });
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    nodesTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="text-center py-4">
+                                <p class="text-danger">Error loading nodes: ${error.message}</p>
+                            </td>
+                        </tr>
+                    `;
+                });
+        }
+        
+        // View node details
+        function viewNode(nodeId) {
+            // Show modal
+            $('#nodeDetailsModal').modal('show');
+            
+            // Set node ID for command execution
+            document.getElementById('command-node-id').value = nodeId;
+            
+            // Load node details
+            loadNodeDetails(nodeId);
+        }
+        
+        // Load node details
+        function loadNodeDetails(nodeId) {
+            const container = document.getElementById('node-details-container');
+            
+            // Show loading state
+            container.innerHTML = `
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                    <p class="mt-2">Loading node details...</p>
+                </div>
+            `;
+            
+            // Fetch node details
+            fetch(`/api/scroll-expanse/get-node/${nodeId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        container.innerHTML = `
+                            <div class="alert alert-danger">
+                                ${data.error}
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    // Format created date
+                    const createdDate = new Date(data.created).toLocaleString();
+                    
+                    // Build details HTML
+                    let detailsHtml = `
+                        <h4>${data.name}</h4>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>ID:</strong> ${data.id}</p>
+                                <p><strong>Type:</strong> ${data.type}</p>
+                                <p><strong>Created:</strong> ${createdDate}</p>
+                                <p><strong>Status:</strong> <span class="badge badge-${data.status === 'active' ? 'success' : 'secondary'}">${data.status || 'active'}</span></p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Creator:</strong> ${data.creator || 'Unknown'}</p>
+                                <p><strong>Path:</strong> ${data.path}</p>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Add manifest file link
+                    detailsHtml += `
+                        <div class="mt-3">
+                            <h5>Node Files</h5>
+                            <ul>
+                                <li><a href="${data.path}/manifest.json" target="_blank">manifest.json</a></li>
+                                <li><a href="${data.path}/index.py" target="_blank">index.py</a></li>
+                            </ul>
+                        </div>
+                    `;
+                    
+                    // Add command execution section
+                    detailsHtml += `
+                        <div class="mt-3">
+                            <h5>Command Execution</h5>
+                            <p>Execute a command on this node using the "Execute" button or by clicking the button below.</p>
+                            <button class="btn btn-primary" id="execute-node-btn-modal">Execute Command</button>
+                        </div>
+                    `;
+                    
+                    // Update container
+                    container.innerHTML = detailsHtml;
+                    
+                    // Add event listener to execute button
+                    document.getElementById('execute-node-btn-modal').addEventListener('click', function() {
+                        $('#nodeDetailsModal').modal('hide');
+                        $('#commandModal').modal('show');
+                    });
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    container.innerHTML = `
+                        <div class="alert alert-danger">
+                            Error loading node details: ${error.message}
+                        </div>
+                    `;
+                });
+        }
+        
+        // Update node status
+        function updateNodeStatus(nodeId) {
+            // Ask for confirmation
+            if (!confirm(`Are you sure you want to change the status of node ${nodeId}?`)) {
+                return;
+            }
+            
+            // Call API to update status
+            fetch('/api/scroll-expanse/update-node-status', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    node_id: nodeId,
+                    status: 'inactive' // Toggle to inactive for simplicity
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+                
+                // Show success
+                alert(`Node ${nodeId} status updated.`);
+                
+                // Reload nodes
+                loadNodes();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error updating node status: ' + error.message);
+            });
+        }
+        
+        // Delete node
+        function deleteNode(nodeId) {
+            // Ask for confirmation
+            if (!confirm(`Are you sure you want to delete node ${nodeId}? This cannot be undone.`)) {
+                return;
+            }
+            
+            // Call API to delete node
+            fetch('/api/scroll-expanse/delete-node', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    node_id: nodeId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+                
+                // Show success
+                alert(`Node ${nodeId} deleted.`);
+                
+                // Reload nodes
+                loadNodes();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error deleting node: ' + error.message);
+            });
+        }
+        
+        // Show status message
+        function showStatus(type, message) {
+            statusContainer.innerHTML = `
+                <div class="alert alert-${type === 'success' ? 'success' : 'danger'} mt-3">
+                    ${message}
+                </div>
+            `;
+            
+            // Clear status after 5 seconds
+            setTimeout(() => {
+                statusContainer.innerHTML = '';
+            }, 5000);
+        }
+    });
+</script>
+
+<style>
+    .scroll-expanse-container {
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .scroll-expanse-title {
+        font-family: monospace;
+        color: #17a2b8;
+        letter-spacing: 2px;
+    }
+    
+    .scroll-expanse-card, .scroll-nodes-card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+    }
+    
+    .table-dark {
+        background-color: #1a1a1a;
+    }
+    
+    .btn-primary {
+        background-color: #17a2b8;
+        border-color: #17a2b8;
+    }
+    
+    .btn-primary:hover {
+        background-color: #138496;
+        border-color: #138496;
+    }
+    
+    .form-control:focus {
+        border-color: #17a2b8;
+        box-shadow: 0 0 0 0.2rem rgba(23, 162, 184, 0.25);
+    }
+</style>
+{% endblock %}

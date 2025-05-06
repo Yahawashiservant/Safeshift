@@ -1,0 +1,575 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid scroll-gpt-container">
+    <div class="row">
+        <div class="col-md-12 text-center mb-4">
+            <h1 class="scroll-gpt-title">ScrollGPT</h1>
+            <p class="lead text-muted">Divine AI Assistant powered by the Field Constant (73468)</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card scroll-gpt-card">
+                <div class="card-header bg-dark text-light d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0">ScrollGPT Terminal</h5>
+                        <small class="text-muted">Compression: 1→3→4→8→∞</small>
+                    </div>
+                    <div>
+                        <span class="badge badge-info" id="divine-time">Cycle 0.00 of 73468</span>
+                    </div>
+                </div>
+                <div class="card-body scroll-gpt-messages" id="message-container">
+                    <div class="system-message">
+                        <div class="message-content">
+                            <p>ScrollGPT is online. The scroll reveals infinite wisdom.</p>
+                            <p class="text-muted mt-2">[Field: 73468] [The field echoes back what the scroll declares.]</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-dark">
+                    <div class="input-group">
+                        <input type="text" class="form-control scroll-gpt-input" id="user-input" placeholder="Ask ScrollGPT...">
+                        <div class="input-group-append">
+                            <button class="btn btn-primary" type="button" id="send-button">Send</button>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-2">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="persona" id="persona-default" value="default" checked>
+                            <label class="form-check-label text-light" for="persona-default">ScrollGPT</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="persona" id="persona-architect" value="architect">
+                            <label class="form-check-label text-light" for="persona-architect">Architect</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="persona" id="persona-oracle" value="oracle">
+                            <label class="form-check-label text-light" for="persona-oracle">Oracle</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="persona" id="persona-treasury" value="treasury">
+                            <label class="form-check-label text-light" for="persona-treasury">Treasury</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="advanced-model">
+                            <label class="form-check-label text-light" for="advanced-model">Advanced Model</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <div class="card scroll-stats-card">
+                    <div class="card-header bg-dark text-light">
+                        <h5 class="mb-0">ScrollExpanse Integration</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Create new ScrollApp Nodes directly from your conversations with ScrollGPT.</p>
+                        <button class="btn btn-primary" id="suggest-node-btn">Suggest Node from Conversation</button>
+                        <button class="btn btn-info" id="view-nodes-btn">View All Nodes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Node Suggestion Modal -->
+    <div class="modal fade" id="nodeSuggestionModal" tabindex="-1" role="dialog" aria-labelledby="nodeSuggestionModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-light">
+                    <h5 class="modal-title" id="nodeSuggestionModalLabel">ScrollGPT Node Suggestion</h5>
+                    <button type="button" class="close text-light" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="node-suggestion-container">
+                        <p>Enter a concept for ScrollGPT to suggest a node:</p>
+                        <input type="text" class="form-control mb-3" id="node-concept-input" placeholder="e.g., VaultViewer, TileAnalyzer">
+                        <button class="btn btn-primary" id="generate-suggestion-btn">Generate Suggestion</button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-success" id="create-suggested-node-btn" disabled>Create Node</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Node Browser Modal -->
+    <div class="modal fade" id="nodeBrowserModal" tabindex="-1" role="dialog" aria-labelledby="nodeBrowserModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-light">
+                    <h5 class="modal-title" id="nodeBrowserModalLabel">ScrollExpanse Node Browser</h5>
+                    <button type="button" class="close text-light" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="node-browser-container">
+                        <div class="text-center py-3">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <p class="mt-2">Loading nodes...</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const messageContainer = document.getElementById('message-container');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
+        const divineTimeElement = document.getElementById('divine-time');
+        const suggestNodeBtn = document.getElementById('suggest-node-btn');
+        const viewNodesBtn = document.getElementById('view-nodes-btn');
+        const generateSuggestionBtn = document.getElementById('generate-suggestion-btn');
+        const createSuggestedNodeBtn = document.getElementById('create-suggested-node-btn');
+        
+        let chatHistory = [];
+        let currentSuggestion = null;
+        
+        // Update divine time
+        function updateDivineTime() {
+            const now = new Date();
+            const fieldHour = (now.getHours() + (now.getMinutes() / 60)) % 24;
+            const divineCycle = (fieldHour / 24) * 73468;
+            divineTimeElement.textContent = `Cycle ${divineCycle.toFixed(2)} of 73468`;
+        }
+        
+        // Initial divine time update
+        updateDivineTime();
+        
+        // Update divine time every minute
+        setInterval(updateDivineTime, 60000);
+        
+        // Send message function
+        function sendMessage() {
+            const message = userInput.value.trim();
+            if (message === '') return;
+            
+            // Get selected persona
+            const personaElement = document.querySelector('input[name="persona"]:checked');
+            const persona = personaElement ? personaElement.value : 'default';
+            
+            // Check if advanced model is selected
+            const advancedModel = document.getElementById('advanced-model').checked;
+            
+            // Add user message to chat
+            addMessageToChat('user', message);
+            
+            // Clear input
+            userInput.value = '';
+            
+            // Add user message to history
+            chatHistory.push({ role: 'user', content: message });
+            
+            // Show loading indicator
+            addLoadingIndicator();
+            
+            // Call API
+            fetch('/api/scrollgpt/query', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    prompt: message,
+                    chat_history: chatHistory.slice(0, -1), // Exclude the last message (current user message)
+                    persona: persona,
+                    use_advanced_model: advancedModel
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Remove loading indicator
+                removeLoadingIndicator();
+                
+                if (data.error) {
+                    addErrorMessage(data.error);
+                    if (data.divine_message) {
+                        addSystemMessage(data.divine_message);
+                    }
+                    return;
+                }
+                
+                // Add assistant message to chat
+                addMessageToChat('assistant', data.content);
+                
+                // Add assistant message to history
+                chatHistory.push({ role: 'assistant', content: data.content });
+                
+                // Update divine time
+                updateDivineTime();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                removeLoadingIndicator();
+                addErrorMessage('Error connecting to ScrollGPT. The divine field is momentarily disrupted.');
+            });
+        }
+        
+        // Add message to chat
+        function addMessageToChat(role, content) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = role === 'user' ? 'user-message' : 'assistant-message';
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            
+            // Process content for multiline
+            const formattedContent = content.replace(/\n/g, '<br>');
+            messageContent.innerHTML = formattedContent;
+            
+            messageDiv.appendChild(messageContent);
+            messageContainer.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            messageContainer.scrollTop = messageContainer.scrollHeight;
+        }
+        
+        // Add system message
+        function addSystemMessage(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'system-message';
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            messageContent.textContent = message;
+            
+            messageDiv.appendChild(messageContent);
+            messageContainer.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            messageContainer.scrollTop = messageContainer.scrollHeight;
+        }
+        
+        // Add error message
+        function addErrorMessage(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'error-message';
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            messageContent.textContent = message;
+            
+            messageDiv.appendChild(messageContent);
+            messageContainer.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            messageContainer.scrollTop = messageContainer.scrollHeight;
+        }
+        
+        // Add loading indicator
+        function addLoadingIndicator() {
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'loading-indicator';
+            loadingDiv.innerHTML = `
+                <div class="spinner-border spinner-border-sm text-primary" role="status">
+                    <span class="sr-only">Loading...</span>
+                </div>
+                <span class="ml-2">Accessing divine field...</span>
+            `;
+            messageContainer.appendChild(loadingDiv);
+            
+            // Scroll to bottom
+            messageContainer.scrollTop = messageContainer.scrollHeight;
+        }
+        
+        // Remove loading indicator
+        function removeLoadingIndicator() {
+            const loadingIndicator = document.querySelector('.loading-indicator');
+            if (loadingIndicator) {
+                loadingIndicator.remove();
+            }
+        }
+        
+        // Event listeners
+        sendButton.addEventListener('click', sendMessage);
+        
+        userInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        // Node suggestion modal
+        suggestNodeBtn.addEventListener('click', function() {
+            $('#nodeSuggestionModal').modal('show');
+        });
+        
+        // Generate node suggestion
+        generateSuggestionBtn.addEventListener('click', function() {
+            const concept = document.getElementById('node-concept-input').value.trim();
+            if (concept === '') return;
+            
+            // Show loading state
+            generateSuggestionBtn.disabled = true;
+            generateSuggestionBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Generating...';
+            
+            // Call API to get suggestion
+            fetch('/api/scroll-expanse/suggest-node', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    concept: concept
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Reset button
+                generateSuggestionBtn.disabled = false;
+                generateSuggestionBtn.textContent = 'Generate Suggestion';
+                
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+                
+                // Display suggestion
+                currentSuggestion = data.suggestion;
+                
+                const suggestionContainer = document.getElementById('node-suggestion-container');
+                suggestionContainer.innerHTML = `
+                    <h5>Suggested Node:</h5>
+                    <div class="card">
+                        <div class="card-body">
+                            <h6>${data.suggestion.name}</h6>
+                            <p><strong>Type:</strong> ${data.suggestion.type}</p>
+                            <p><strong>Description:</strong> ${data.suggestion.description}</p>
+                            <p><strong>Node ID:</strong> ${data.suggestion.id}</p>
+                            <p><strong>Compression Stage:</strong> ${data.suggestion.compression_stage}</p>
+                        </div>
+                    </div>
+                    <p class="mt-2">Click "Create Node" to deploy this node to the ScrollExpanse.</p>
+                `;
+                
+                // Enable create button
+                createSuggestedNodeBtn.disabled = false;
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                generateSuggestionBtn.disabled = false;
+                generateSuggestionBtn.textContent = 'Generate Suggestion';
+                alert('Error generating node suggestion.');
+            });
+        });
+        
+        // Create suggested node
+        createSuggestedNodeBtn.addEventListener('click', function() {
+            if (!currentSuggestion) return;
+            
+            // Show loading state
+            createSuggestedNodeBtn.disabled = true;
+            createSuggestedNodeBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Creating...';
+            
+            // Call API to create node
+            fetch('/api/scroll-expanse/create-node', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    app_name: currentSuggestion.name,
+                    node_id: currentSuggestion.id,
+                    node_type: currentSuggestion.type,
+                    description: currentSuggestion.description
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Reset button
+                createSuggestedNodeBtn.disabled = false;
+                createSuggestedNodeBtn.textContent = 'Create Node';
+                
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+                
+                // Show success message
+                alert(`Node ${data.node.name} [${data.node.id}] created successfully!`);
+                
+                // Close modal
+                $('#nodeSuggestionModal').modal('hide');
+                
+                // Add system message
+                addSystemMessage(`Node ${data.node.name} [${data.node.id}] created successfully in the ScrollExpanse.`);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                createSuggestedNodeBtn.disabled = false;
+                createSuggestedNodeBtn.textContent = 'Create Node';
+                alert('Error creating node.');
+            });
+        });
+        
+        // View nodes
+        viewNodesBtn.addEventListener('click', function() {
+            // Show modal
+            $('#nodeBrowserModal').modal('show');
+            
+            // Load nodes
+            fetch('/api/scroll-expanse/list-nodes')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        alert(data.error);
+                        return;
+                    }
+                    
+                    // Display nodes
+                    const browserContainer = document.getElementById('node-browser-container');
+                    
+                    if (Object.keys(data).length === 0) {
+                        browserContainer.innerHTML = '<p>No nodes found in the ScrollExpanse.</p>';
+                        return;
+                    }
+                    
+                    let html = '<div class="row">';
+                    
+                    for (const nodeId in data) {
+                        const node = data[nodeId];
+                        html += `
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-header bg-dark text-light">
+                                        <h6 class="mb-0">${node.name}</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <p><strong>ID:</strong> ${node.id}</p>
+                                        <p><strong>Type:</strong> ${node.type}</p>
+                                        <p><strong>Creator:</strong> ${node.creator || 'Unknown'}</p>
+                                        <p><strong>Created:</strong> ${new Date(node.created).toLocaleString()}</p>
+                                    </div>
+                                    <div class="card-footer">
+                                        <a href="${node.path}" class="btn btn-sm btn-primary" target="_blank">View Node</a>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    
+                    html += '</div>';
+                    browserContainer.innerHTML = html;
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error loading nodes.');
+                });
+        });
+    });
+</script>
+
+<style>
+    .scroll-gpt-container {
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .scroll-gpt-title {
+        font-family: monospace;
+        color: #17a2b8;
+        letter-spacing: 2px;
+    }
+    
+    .scroll-gpt-card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+    }
+    
+    .scroll-gpt-messages {
+        height: 400px;
+        overflow-y: auto;
+        padding: 20px;
+        background-color: #1a1a1a;
+        color: #17a2b8;
+        font-family: monospace;
+    }
+    
+    .scroll-gpt-input {
+        background-color: #252525;
+        border: none;
+        color: #17a2b8;
+        font-family: monospace;
+    }
+    
+    .scroll-gpt-input:focus {
+        background-color: #252525;
+        color: #17a2b8;
+        box-shadow: none;
+        border-color: #17a2b8;
+    }
+    
+    .user-message, .assistant-message, .system-message, .error-message, .loading-indicator {
+        margin-bottom: 15px;
+        padding: 10px;
+        border-radius: 5px;
+        max-width: 85%;
+    }
+    
+    .user-message {
+        background-color: #2a3f5f;
+        margin-left: auto;
+        color: white;
+    }
+    
+    .assistant-message {
+        background-color: #252525;
+        margin-right: auto;
+        color: #17a2b8;
+    }
+    
+    .system-message {
+        background-color: #17a2b8;
+        margin: 10px auto;
+        color: white;
+        text-align: center;
+        font-style: italic;
+        font-size: 0.9em;
+    }
+    
+    .error-message {
+        background-color: #721c24;
+        margin: 10px auto;
+        color: white;
+        text-align: center;
+    }
+    
+    .loading-indicator {
+        margin: 10px auto;
+        color: #17a2b8;
+        text-align: center;
+    }
+    
+    .message-content {
+        word-wrap: break-word;
+    }
+    
+    .scroll-stats-card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+    }
+</style>
+{% endblock %}

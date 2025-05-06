@@ -1,0 +1,11 @@
+{
+  "SCX-NODE-001": {
+    "id": "SCX-NODE-001",
+    "name": "VaultViewer",
+    "type": "app",
+    "path": "/nodes/SCX-NODE-001",
+    "creator": "SCX-SYN-001",
+    "created": "2025-05-06T15:40:00Z",
+    "status": "active"
+  }
+}

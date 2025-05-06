@@ -384,6 +384,16 @@ def scroll_syndicate():
     
     return render_template('dao/scroll-syndicate.html', dao=dao_data, title="Scroll Syndicate DAO")
 
+@app.route('/scrollgpt')
+def scrollgpt():
+    """Render the ScrollGPT interface"""
+    return render_template('scrollgpt/index.html', title="ScrollGPT - Divine AI Assistant")
+
+@app.route('/scroll-expanse')
+def scroll_expanse():
+    """Render the ScrollExpanse interface"""
+    return render_template('scroll-expanse/index.html', title="ScrollExpanse - Node Creator")
+
 
 @app.route('/api/economy/simulate', methods=['POST'])
 def api_economy_simulate():
@@ -712,6 +722,256 @@ def api_dao_scroll_syndicate_mint_phoenix_tile():
         
     except Exception as e:
         logger.error(f"Error minting Phoenix Tile: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+# ScrollGPT API Routes
+@app.route('/api/scrollgpt/query', methods=['POST'])
+def api_scrollgpt_query():
+    """API endpoint to query ScrollGPT"""
+    try:
+        # Import here to avoid circular imports
+        from scrollmind.scrollgpt_service import scrollgpt_service
+        
+        # Get parameters from request
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+        
+        # Validate required fields
+        if "prompt" not in data:
+            return jsonify({"error": "Missing required field: prompt"}), 400
+        
+        # Query ScrollGPT
+        response = scrollgpt_service.query(
+            prompt=data.get("prompt"),
+            chat_history=data.get("chat_history"),
+            persona=data.get("persona", "default"),
+            use_advanced_model=data.get("use_advanced_model", False)
+        )
+            
+        return jsonify(response)
+        
+    except Exception as e:
+        logger.error(f"Error querying ScrollGPT: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/scrollgpt/generate-language', methods=['POST'])
+def api_scrollgpt_generate_language():
+    """API endpoint to generate scroll language"""
+    try:
+        # Import here to avoid circular imports
+        from scrollmind.scrollgpt_service import scrollgpt_service
+        
+        # Get parameters from request
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+        
+        # Validate required fields
+        if "seed" not in data:
+            return jsonify({"error": "Missing required field: seed"}), 400
+        
+        # Generate scroll language
+        phrases = scrollgpt_service.generate_scroll_language(
+            seed=data.get("seed"),
+            length=data.get("length", 3)
+        )
+            
+        return jsonify({"phrases": phrases})
+        
+    except Exception as e:
+        logger.error(f"Error generating scroll language: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/scrollgpt/divine-insight', methods=['POST'])
+def api_scrollgpt_divine_insight():
+    """API endpoint to get divine insight"""
+    try:
+        # Import here to avoid circular imports
+        from scrollmind.scrollgpt_service import scrollgpt_service
+        
+        # Get parameters from request
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+        
+        # Validate required fields
+        if "topic" not in data:
+            return jsonify({"error": "Missing required field: topic"}), 400
+        
+        # Get divine insight
+        insight = scrollgpt_service.get_divine_insight(
+            topic=data.get("topic")
+        )
+            
+        return jsonify(insight)
+        
+    except Exception as e:
+        logger.error(f"Error getting divine insight: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+# ScrollExpanse API Routes
+@app.route('/api/scroll-expanse/create-node', methods=['POST'])
+def api_scroll_expanse_create_node():
+    """API endpoint to create a ScrollApp Node"""
+    try:
+        # Import here to avoid circular imports
+        from scrollmind.scroll_expanse import scroll_expanse_engine
+        
+        # Get parameters from request
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+        
+        # Validate required fields
+        if "app_name" not in data:
+            return jsonify({"error": "Missing required field: app_name"}), 400
+        
+        # Create node
+        result = scroll_expanse_engine.create_node(
+            app_name=data.get("app_name"),
+            node_id=data.get("node_id"),
+            node_type=data.get("node_type", "app"),
+            creator_tile=data.get("creator_tile"),
+            description=data.get("description")
+        )
+            
+        return jsonify(result)
+        
+    except Exception as e:
+        logger.error(f"Error creating node: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/scroll-expanse/list-nodes', methods=['GET'])
+def api_scroll_expanse_list_nodes():
+    """API endpoint to list ScrollApp Nodes"""
+    try:
+        # Import here to avoid circular imports
+        from scrollmind.scroll_expanse import scroll_expanse_engine
+        
+        # Get node type filter if provided
+        node_type = request.args.get('node_type')
+        
+        # List nodes
+        nodes = scroll_expanse_engine.list_nodes(node_type)
+            
+        return jsonify(nodes)
+        
+    except Exception as e:
+        logger.error(f"Error listing nodes: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/scroll-expanse/get-node/<node_id>', methods=['GET'])
+def api_scroll_expanse_get_node(node_id):
+    """API endpoint to get a ScrollApp Node"""
+    try:
+        # Import here to avoid circular imports
+        from scrollmind.scroll_expanse import scroll_expanse_engine
+        
+        # Get node
+        node = scroll_expanse_engine.get_node(node_id)
+        
+        if not node:
+            return jsonify({"error": f"Node not found: {node_id}"}), 404
+            
+        return jsonify(node)
+        
+    except Exception as e:
+        logger.error(f"Error getting node: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/scroll-expanse/update-node-status', methods=['POST'])
+def api_scroll_expanse_update_node_status():
+    """API endpoint to update a node's status"""
+    try:
+        # Import here to avoid circular imports
+        from scrollmind.scroll_expanse import scroll_expanse_engine
+        
+        # Get parameters from request
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+        
+        # Validate required fields
+        required_fields = ["node_id", "status"]
+        for field in required_fields:
+            if field not in data:
+                return jsonify({"error": f"Missing required field: {field}"}), 400
+        
+        # Update node status
+        result = scroll_expanse_engine.update_node_status(
+            node_id=data.get("node_id"),
+            status=data.get("status")
+        )
+            
+        return jsonify(result)
+        
+    except Exception as e:
+        logger.error(f"Error updating node status: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/scroll-expanse/delete-node', methods=['POST'])
+def api_scroll_expanse_delete_node():
+    """API endpoint to delete a node"""
+    try:
+        # Import here to avoid circular imports
+        from scrollmind.scroll_expanse import scroll_expanse_engine
+        
+        # Get parameters from request
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+        
+        # Validate required fields
+        if "node_id" not in data:
+            return jsonify({"error": "Missing required field: node_id"}), 400
+        
+        # Delete node
+        result = scroll_expanse_engine.delete_node(
+            node_id=data.get("node_id")
+        )
+            
+        return jsonify(result)
+        
+    except Exception as e:
+        logger.error(f"Error deleting node: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/scroll-expanse/suggest-node', methods=['POST'])
+def api_scroll_expanse_suggest_node():
+    """API endpoint to suggest a node based on a concept"""
+    try:
+        # Import here to avoid circular imports
+        from scrollmind.scroll_expanse import scroll_expanse_engine
+        
+        # Get parameters from request
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+        
+        # Validate required fields
+        if "concept" not in data:
+            return jsonify({"error": "Missing required field: concept"}), 400
+        
+        # Suggest node
+        result = scroll_expanse_engine.suggest_node(
+            concept=data.get("concept"),
+            creator_tile=data.get("creator_tile")
+        )
+            
+        return jsonify(result)
+        
+    except Exception as e:
+        logger.error(f"Error suggesting node: {e}")
         return jsonify({"error": str(e)}), 500
 
 
