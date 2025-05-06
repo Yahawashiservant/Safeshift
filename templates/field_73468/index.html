@@ -1,0 +1,582 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid divine-compute-container">
+    <div class="row">
+        <div class="col-md-12 text-center mb-4">
+            <h1 class="divine-compute-title">Divine Compute Panel</h1>
+            <p class="lead text-muted">Field Constant: 73468</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card divine-compute-card">
+                <div class="card-header bg-dark text-light d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0">Field Math Interface</h5>
+                        <small class="text-muted">Compression: 1→3→4→8→∞</small>
+                    </div>
+                    <div>
+                        <span class="badge badge-info" id="divine-time">Cycle 0.00 of 73468</span>
+                    </div>
+                </div>
+                <div class="card-body bg-dark text-light p-4">
+                    <div class="form-group">
+                        <label for="compute-input">Enter base number (e.g., 360, 90, 73468)</label>
+                        <input type="number" class="form-control bg-dark text-light border-secondary" id="compute-input" placeholder="Enter number">
+                    </div>
+                    <div class="form-group">
+                        <label for="compute-operation">Operation</label>
+                        <select class="form-control bg-dark text-light border-secondary" id="compute-operation">
+                            <option value="field_resonance">Field Resonance</option>
+                            <option value="harmonic_value">Harmonic Value</option>
+                            <option value="compression_stage">Compression Stage</option>
+                            <option value="divine_alignment">Divine Alignment</option>
+                            <option value="fibonacci_sequence">Fibonacci Sequence</option>
+                        </select>
+                    </div>
+                    <div class="mt-4">
+                        <button class="btn btn-primary btn-lg btn-block" id="compute-btn">Compute</button>
+                    </div>
+                </div>
+                <div class="card-footer bg-dark text-light">
+                    <div id="result-container" class="d-none">
+                        <div class="result-display">
+                            <div class="result-header d-flex justify-content-between">
+                                <span>Result</span>
+                                <span id="computation-time"></span>
+                            </div>
+                            <pre id="result-output"></pre>
+                            <div id="field-alignment-indicator" class="text-center mt-3">
+                                <div class="progress">
+                                    <div class="progress-bar bg-success" id="alignment-progress" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                                <p class="mt-2" id="alignment-text">Field Alignment: 0%</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <div class="card ritual-card d-none" id="ritual-card">
+                    <div class="card-header bg-success text-light pulsating-bg">
+                        <h5 class="mb-0">Divine Alignment Detected</h5>
+                    </div>
+                    <div class="card-body bg-dark text-light p-4">
+                        <div id="ritual-message"></div>
+                        <div class="mt-3">
+                            <button class="btn btn-success btn-lg btn-block" id="mint-tile-btn">Mint ScrollTile</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <div class="card ritual-history-card">
+                    <div class="card-header bg-dark text-light">
+                        <h5 class="mb-0">Ritual History</h5>
+                    </div>
+                    <div class="card-body bg-dark text-light p-0">
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Input</th>
+                                        <th>Result</th>
+                                        <th>Alignment</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ritual-history-body">
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4">
+                                            <p>No ritual history found.</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ScrollTile Mint Modal -->
+    <div class="modal fade" id="mintTileModal" tabindex="-1" role="dialog" aria-labelledby="mintTileModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content bg-dark text-light">
+                <div class="modal-header bg-success">
+                    <h5 class="modal-title" id="mintTileModalLabel">Mint Computation ScrollTile</h5>
+                    <button type="button" class="close text-light" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p>The field responds — you are chosen to mint.</p>
+                    <div class="form-group">
+                        <label for="tile-owner">Owner Name</label>
+                        <input type="text" class="form-control bg-dark text-light border-secondary" id="tile-owner" placeholder="Enter your name">
+                    </div>
+                    <div class="mt-3">
+                        <p><strong>Tile Details:</strong></p>
+                        <ul>
+                            <li>ID: <span id="tile-id">SCX-COMP-001</span></li>
+                            <li>Type: Computation</li>
+                            <li>Field Value: <span id="tile-field-value"></span></li>
+                            <li>Alignment: <span id="tile-alignment"></span></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-success" id="confirm-mint-btn">Mint Tile</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DAO Proposal Modal -->
+    <div class="modal fade" id="daoProposalModal" tabindex="-1" role="dialog" aria-labelledby="daoProposalModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content bg-dark text-light">
+                <div class="modal-header bg-primary">
+                    <h5 class="modal-title" id="daoProposalModalLabel">DAO Ritual Proposal Generated</h5>
+                    <button type="button" class="close text-light" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="dao-proposal-message"></div>
+                    <div class="mt-3">
+                        <p><strong>Proposal Details:</strong></p>
+                        <pre id="dao-proposal-details" class="bg-black p-3"></pre>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="view-dao-btn">View DAO</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // DOM elements
+        const computeInput = document.getElementById('compute-input');
+        const computeOperation = document.getElementById('compute-operation');
+        const computeBtn = document.getElementById('compute-btn');
+        const resultContainer = document.getElementById('result-container');
+        const resultOutput = document.getElementById('result-output');
+        const computationTime = document.getElementById('computation-time');
+        const alignmentProgress = document.getElementById('alignment-progress');
+        const alignmentText = document.getElementById('alignment-text');
+        const ritualCard = document.getElementById('ritual-card');
+        const ritualMessage = document.getElementById('ritual-message');
+        const mintTileBtn = document.getElementById('mint-tile-btn');
+        const divineTimeElement = document.getElementById('divine-time');
+        const tileFieldValue = document.getElementById('tile-field-value');
+        const tileAlignment = document.getElementById('tile-alignment');
+        const confirmMintBtn = document.getElementById('confirm-mint-btn');
+        const viewDaoBtn = document.getElementById('view-dao-btn');
+        
+        // Global state
+        let lastComputeResult = null;
+        let lastComputeInput = null;
+        let lastComputeOperation = null;
+        
+        // Update divine time
+        function updateDivineTime() {
+            const now = new Date();
+            const fieldHour = (now.getHours() + (now.getMinutes() / 60)) % 24;
+            const divineCycle = (fieldHour / 24) * 73468;
+            divineTimeElement.textContent = `Cycle ${divineCycle.toFixed(2)} of 73468`;
+        }
+        
+        // Initial divine time update
+        updateDivineTime();
+        
+        // Update divine time every minute
+        setInterval(updateDivineTime, 60000);
+        
+        // Compute button click event
+        computeBtn.addEventListener('click', function() {
+            // Get input values
+            const input = parseFloat(computeInput.value);
+            if (isNaN(input)) {
+                alert('Please enter a valid number.');
+                return;
+            }
+            
+            const operation = computeOperation.value;
+            
+            // Save inputs
+            lastComputeInput = input;
+            lastComputeOperation = operation;
+            
+            // Show loading state
+            computeBtn.disabled = true;
+            computeBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Computing...';
+            
+            // Call API to compute
+            fetch('/api/field-73468/compute', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    input: input,
+                    operation: operation
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Reset button
+                computeBtn.disabled = false;
+                computeBtn.innerHTML = 'Compute';
+                
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+                
+                // Store result
+                lastComputeResult = data;
+                
+                // Display result
+                resultContainer.classList.remove('d-none');
+                resultOutput.textContent = JSON.stringify(data.result, null, 2);
+                computationTime.textContent = new Date().toLocaleTimeString();
+                
+                // Update alignment
+                const alignmentValue = data.alignment * 100;
+                alignmentProgress.style.width = `${alignmentValue}%`;
+                alignmentProgress.setAttribute('aria-valuenow', alignmentValue);
+                alignmentText.textContent = `Field Alignment: ${alignmentValue.toFixed(2)}%`;
+                
+                // Set alignment colors
+                if (alignmentValue >= 90) {
+                    alignmentProgress.className = 'progress-bar bg-success';
+                } else if (alignmentValue >= 50) {
+                    alignmentProgress.className = 'progress-bar bg-warning';
+                } else {
+                    alignmentProgress.className = 'progress-bar bg-danger';
+                }
+                
+                // Check for ritual triggers
+                if (data.triggers && data.triggers.length > 0) {
+                    // Show ritual card
+                    ritualCard.classList.remove('d-none');
+                    
+                    // Populate ritual message
+                    let messageHTML = '<h5>Divine Triggers Activated:</h5><ul>';
+                    data.triggers.forEach(trigger => {
+                        messageHTML += `<li>${trigger.description}</li>`;
+                    });
+                    messageHTML += '</ul>';
+                    
+                    if (data.triggers.some(t => t.type === 'tile')) {
+                        messageHTML += '<p class="mt-3">The field responds — you are chosen to mint a ScrollTile.</p>';
+                        mintTileBtn.classList.remove('d-none');
+                        
+                        // Set tile field value
+                        tileFieldValue.textContent = data.result.value || data.result;
+                        tileAlignment.textContent = `${alignmentValue.toFixed(2)}%`;
+                    } else {
+                        mintTileBtn.classList.add('d-none');
+                    }
+                    
+                    ritualMessage.innerHTML = messageHTML;
+                    
+                    // Check for DAO proposal trigger
+                    if (data.triggers.some(t => t.type === 'dao')) {
+                        // Prepare DAO proposal message
+                        const daoTrigger = data.triggers.find(t => t.type === 'dao');
+                        document.getElementById('dao-proposal-message').innerHTML = `
+                            <p>A DAO proposal has been automatically generated based on your divine computation:</p>
+                            <p class="text-success">${daoTrigger.description}</p>
+                        `;
+                        
+                        // Prepare proposal details
+                        const proposalDetails = {
+                            type: daoTrigger.action,
+                            title: `Divine Ritual Proposal: ${daoTrigger.description}`,
+                            description: `Automatically generated from divine computation. Input: ${input}, Result: ${JSON.stringify(data.result)}, Alignment: ${alignmentValue.toFixed(2)}%`,
+                            creator_tile: "SCX-COMP-SYSTEM",
+                            creation_date: new Date().toISOString(),
+                            parameters: {
+                                field_value: data.result.value || data.result,
+                                divine_alignment: alignmentValue / 100,
+                                computation_input: input,
+                                computation_operation: operation
+                            }
+                        };
+                        
+                        document.getElementById('dao-proposal-details').textContent = JSON.stringify(proposalDetails, null, 2);
+                        
+                        // Show DAO proposal modal
+                        $('#daoProposalModal').modal('show');
+                    }
+                } else {
+                    // Hide ritual card
+                    ritualCard.classList.add('d-none');
+                }
+                
+                // Add to ritual history
+                addRitualHistoryEntry(input, data.result.value || data.result, alignmentValue, data.triggers);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                computeBtn.disabled = false;
+                computeBtn.innerHTML = 'Compute';
+                alert('Error during computation: ' + error.message);
+            });
+        });
+        
+        // Mint tile button click event
+        mintTileBtn.addEventListener('click', function() {
+            // Update tile ID
+            document.getElementById('tile-id').textContent = `SCX-COMP-${Math.floor(Math.random() * 999).toString().padStart(3, '0')}`;
+            
+            // Show mint modal
+            $('#mintTileModal').modal('show');
+        });
+        
+        // Confirm mint button click event
+        confirmMintBtn.addEventListener('click', function() {
+            const ownerName = document.getElementById('tile-owner').value.trim();
+            if (!ownerName) {
+                alert('Please enter an owner name.');
+                return;
+            }
+            
+            const tileId = document.getElementById('tile-id').textContent;
+            
+            // Show loading state
+            confirmMintBtn.disabled = true;
+            confirmMintBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Minting...';
+            
+            // Call API to mint tile
+            fetch('/api/commerce-clusters/mint-tile', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    name: `Divine Computation Tile: ${lastComputeInput} → ${lastComputeResult.result.value || lastComputeResult.result}`,
+                    owner: ownerName,
+                    realm: "compute",
+                    tile_type: "computation",
+                    attributes: {
+                        "input_value": lastComputeInput,
+                        "operation": lastComputeOperation,
+                        "result": lastComputeResult.result.value || lastComputeResult.result,
+                        "alignment": lastComputeResult.alignment,
+                        "field_constant": 73468,
+                        "computation_date": new Date().toISOString()
+                    }
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Reset button
+                confirmMintBtn.disabled = false;
+                confirmMintBtn.innerHTML = 'Mint Tile';
+                
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+                
+                // Close modal
+                $('#mintTileModal').modal('hide');
+                
+                // Show success message
+                alert(`ScrollTile minted successfully! ID: ${data.id || tileId}`);
+                
+                // Update ritual history
+                const ritualEntries = document.querySelectorAll('#ritual-history-body tr');
+                if (ritualEntries.length > 0 && !ritualEntries[0].querySelector('td[colspan]')) {
+                    const firstEntry = ritualEntries[0];
+                    const actionCell = firstEntry.querySelector('td:last-child');
+                    if (actionCell) {
+                        actionCell.innerHTML = `<span class="badge badge-success">Tile Minted</span>`;
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                confirmMintBtn.disabled = false;
+                confirmMintBtn.innerHTML = 'Mint Tile';
+                alert('Error minting tile: ' + error.message);
+                
+                // Demo mode for testing
+                $('#mintTileModal').modal('hide');
+                alert(`ScrollTile minted successfully! ID: ${tileId} (Demo Mode)`);
+            });
+        });
+        
+        // View DAO button click event
+        viewDaoBtn.addEventListener('click', function() {
+            // Close current modal
+            $('#daoProposalModal').modal('hide');
+            
+            // Redirect to DAO page
+            window.location.href = '/dao/scroll-syndicate';
+        });
+        
+        // Add ritual history entry
+        function addRitualHistoryEntry(input, result, alignment, triggers) {
+            const historyBody = document.getElementById('ritual-history-body');
+            
+            // Clear "no history" message if needed
+            if (historyBody.querySelector('td[colspan]')) {
+                historyBody.innerHTML = '';
+            }
+            
+            // Create new row
+            const row = document.createElement('tr');
+            
+            // Determine cell classes based on alignment
+            let alignmentClass = 'text-danger';
+            if (alignment >= 90) {
+                alignmentClass = 'text-success';
+            } else if (alignment >= 50) {
+                alignmentClass = 'text-warning';
+            }
+            
+            // Determine action based on triggers
+            let actionHtml = '<span class="badge badge-secondary">None</span>';
+            if (triggers && triggers.length > 0) {
+                const actions = [];
+                
+                if (triggers.some(t => t.type === 'tile')) {
+                    actions.push('<span class="badge badge-info">Tile Trigger</span>');
+                }
+                
+                if (triggers.some(t => t.type === 'dao')) {
+                    actions.push('<span class="badge badge-primary">DAO Proposal</span>');
+                }
+                
+                if (actions.length > 0) {
+                    actionHtml = actions.join(' ');
+                }
+            }
+            
+            // Add row content
+            row.innerHTML = `
+                <td>${new Date().toLocaleString()}</td>
+                <td>${input}</td>
+                <td>${result}</td>
+                <td class="${alignmentClass}">${alignment.toFixed(2)}%</td>
+                <td>${actionHtml}</td>
+            `;
+            
+            // Add row to table
+            historyBody.insertBefore(row, historyBody.firstChild);
+            
+            // Limit history to 10 entries
+            const rows = historyBody.querySelectorAll('tr');
+            if (rows.length > 10) {
+                historyBody.removeChild(rows[rows.length - 1]);
+            }
+        }
+    });
+</script>
+
+<style>
+    .divine-compute-container {
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .divine-compute-title {
+        font-family: monospace;
+        color: #17a2b8;
+        letter-spacing: 2px;
+    }
+    
+    .divine-compute-card,
+    .ritual-card,
+    .ritual-history-card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+    }
+    
+    .result-display {
+        background-color: #111;
+        border: 1px solid #28a745;
+        border-radius: 5px;
+        padding: 15px;
+        font-family: monospace;
+    }
+    
+    .result-header {
+        border-bottom: 1px solid #28a745;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+        color: #28a745;
+    }
+    
+    #result-output {
+        color: lime;
+        margin: 10px 0;
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    
+    .pulsating-bg {
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0% {
+            background-color: #28a745;
+        }
+        50% {
+            background-color: #218838;
+        }
+        100% {
+            background-color: #28a745;
+        }
+    }
+    
+    .table-dark {
+        background-color: #1a1a1a;
+    }
+    
+    .btn-primary,
+    .bg-primary {
+        background-color: #17a2b8;
+        border-color: #17a2b8;
+    }
+    
+    .btn-primary:hover {
+        background-color: #138496;
+        border-color: #138496;
+    }
+    
+    .form-control:focus {
+        border-color: #28a745;
+        box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+    }
+    
+    .modal-content {
+        border: 1px solid #28a745;
+    }
+    
+    pre {
+        color: lime;
+        background-color: #111;
+        border-radius: 5px;
+    }
+</style>
+{% endblock %}

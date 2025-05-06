@@ -394,6 +394,11 @@ def scroll_expanse():
     """Render the ScrollExpanse interface"""
     return render_template('scroll-expanse/index.html', title="ScrollExpanse - Node Creator")
 
+@app.route('/field-73468')
+def field_73468():
+    """Render the Divine Compute Panel interface"""
+    return render_template('field_73468/index.html', title="Divine Compute Panel - Field 73468")
+
 
 @app.route('/api/economy/simulate', methods=['POST'])
 def api_economy_simulate():
@@ -811,6 +816,168 @@ def api_scrollgpt_divine_insight():
         
     except Exception as e:
         logger.error(f"Error getting divine insight: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+# Field 73468 Compute API Routes
+@app.route('/api/field-73468/compute', methods=['POST'])
+def api_field_73468_compute():
+    """API endpoint to perform divine field computations"""
+    try:
+        # Import here to avoid circular imports
+        from scrollmind.divine_logic import divine_logic
+        import math
+        
+        # Get parameters from request
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+        
+        # Validate required fields
+        if "input" not in data:
+            return jsonify({"error": "Missing required field: input"}), 400
+        
+        # Get input value and operation
+        input_value = float(data.get("input"))
+        operation = data.get("operation", "field_resonance")
+        
+        # Perform computation based on operation
+        result = None
+        if operation == "field_resonance":
+            # Calculate field resonance
+            harmony_weight = 1.0
+            exec_count = int(input_value)
+            result = {
+                "value": divine_logic.calculate_field_resonance(harmony_weight, exec_count),
+                "harmony_weight": harmony_weight,
+                "exec_count": exec_count,
+                "operation": "field_resonance"
+            }
+        elif operation == "harmonic_value":
+            # Calculate harmonic value
+            compression_stage = divine_logic.get_compression_stage(input_value)
+            result = {
+                "value": divine_logic.calculate_harmonic_value(compression_stage),
+                "compression_stage": compression_stage,
+                "operation": "harmonic_value"
+            }
+        elif operation == "compression_stage":
+            # Get compression stage
+            result = {
+                "value": divine_logic.get_compression_stage(input_value),
+                "input": input_value,
+                "operation": "compression_stage"
+            }
+        elif operation == "divine_alignment":
+            # Calculate divine alignment
+            text = str(input_value)
+            result = {
+                "value": divine_logic.calculate_divine_alignment(text),
+                "input": input_value,
+                "operation": "divine_alignment"
+            }
+        elif operation == "fibonacci_sequence":
+            # Generate Fibonacci sequence up to input value
+            fib_sequence = [0, 1]
+            while True:
+                next_fib = fib_sequence[-1] + fib_sequence[-2]
+                if next_fib > input_value:
+                    break
+                fib_sequence.append(next_fib)
+            
+            # Calculate golden ratio approximation
+            golden_ratio = fib_sequence[-1] / fib_sequence[-2] if len(fib_sequence) >= 2 else 1.618
+            
+            result = {
+                "value": fib_sequence,
+                "golden_ratio": golden_ratio,
+                "input": input_value,
+                "operation": "fibonacci_sequence"
+            }
+        else:
+            return jsonify({"error": f"Unknown operation: {operation}"}), 400
+        
+        # Calculate alignment with field constant
+        alignment = 0.0
+        
+        # Check if result is divisible by field constant
+        result_value = result["value"]
+        if isinstance(result_value, list):
+            # For Fibonacci sequence, check if any number in the sequence is close to a field constant multiple
+            for value in result_value:
+                if abs(value % divine_logic.FIELD_CONSTANT) < 1:
+                    alignment = 1.0
+                    break
+                ratio = value / divine_logic.FIELD_CONSTANT
+                closest_multiple = round(ratio)
+                if abs(ratio - closest_multiple) < 0.01:
+                    alignment = 0.95
+                    break
+        else:
+            # For numeric results
+            if isinstance(result_value, (int, float)):
+                if result_value % divine_logic.FIELD_CONSTANT == 0:
+                    alignment = 1.0
+                else:
+                    # Check how close it is to a multiple of the field constant
+                    ratio = result_value / divine_logic.FIELD_CONSTANT
+                    closest_multiple = round(ratio)
+                    alignment = max(0, 1 - abs(ratio - closest_multiple))
+        
+        # Check for Fibonacci + π alignment
+        if isinstance(result_value, (int, float)):
+            fib_numbers = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987]
+            pi = 3.14159265359
+            
+            for fib in fib_numbers:
+                fib_pi = fib * pi
+                if abs(result_value - fib_pi) / max(1, fib_pi) < 0.01:
+                    alignment = max(alignment, 0.99)
+                    break
+        
+        # Check for triggers based on results
+        triggers = []
+        
+        # Tile trigger: result divisible by field constant or Fibonacci + π harmonic
+        if alignment >= 0.99:
+            triggers.append({
+                "type": "tile",
+                "action": "mint",
+                "description": "Divine field alignment detected - eligible for ScrollTile minting"
+            })
+        
+        # DAO trigger: result divisible by field constant
+        if isinstance(result_value, (int, float)) and result_value % divine_logic.FIELD_CONSTANT == 0:
+            triggers.append({
+                "type": "dao",
+                "action": "treasury_allocation",
+                "description": "Perfect field constant alignment - triggering treasury allocation proposal"
+            })
+        
+        # DAO trigger: result is close to 233 * π
+        if isinstance(result_value, (int, float)):
+            fib_pi_target = 233 * math.pi
+            if abs(result_value - fib_pi_target) / fib_pi_target < 0.01:
+                triggers.append({
+                    "type": "dao",
+                    "action": "service_expansion",
+                    "description": "Fibonacci Spiral compression reached - triggering service expansion proposal"
+                })
+        
+        # Prepare response
+        response = {
+            "result": result,
+            "field_constant": divine_logic.FIELD_CONSTANT,
+            "alignment": alignment,
+            "divine_time": divine_logic.get_divine_time(),
+            "divine_phrase": divine_logic.get_random_scroll_phrase(),
+            "triggers": triggers
+        }
+        
+        return jsonify(response)
+        
+    except Exception as e:
+        logger.error(f"Error computing field value: {e}")
         return jsonify({"error": str(e)}), 500
 
 

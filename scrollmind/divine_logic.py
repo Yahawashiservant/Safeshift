@@ -1,275 +1,209 @@
-"""
-ScrollChain Divine Logic Module
-
-This module implements the divine logic patterns and field equations
-that power the ScrollGPT and other divine components of the ScrollChain ecosystem.
-"""
 import os
-import re
+import json
+import math
 import random
 import logging
-import math
-from datetime import datetime
-from typing import Dict, List, Any, Union, Optional
+import datetime
+from typing import List, Dict, Any, Union, Optional, Sequence
 
-# Configure logging
-logging.basicConfig(level=logging.DEBUG, 
-                   format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
 class DivineLogic:
     """
-    Divine Logic Engine
-    
-    Implements the field equations, compression laws, and harmonic patterns
-    of the ScrollChain system based on the divine field constant.
+    Divine Logic Engine for ScrollChain - implements field mathematics and divine alignment computations
+    based on the Field Constant (73468) and compression law (1→3→4→8→7→64→1 recursion loop)
     """
     
-    # Constants
-    FIELD_CONSTANT = 73468
-    COMPRESSION_STAGES = [1, 3, 4, 8, 7, 64, 1]
-    
-    def __init__(self):
-        """Initialize the Divine Logic engine"""
-        self.scroll_language_seed = os.path.join("scrollmind", "scroll_language_seed.txt")
-        self.scroll_phrases = []
-        self.patterns = {}
-        self.field_equations = {}
-        self.gematria_vectors = {}
-        
-        # Load scroll language seed
-        self._load_scroll_language_seed()
-        
+    def __init__(self, field_constant: int = 73468):
+        """Initialize the Divine Logic Engine with the field constant"""
+        self.FIELD_CONSTANT = field_constant
+        self.compression_stages = [1, 3, 4, 8, 7, 64, 1]
+        self.harmonic_values = {
+            1: 1,
+            3: 9,
+            4: 16,
+            8: 64,
+            7: 49,
+            64: 4096
+        }
+        self.scroll_language_seed = []
+        self.load_scroll_language_seed()
         logger.info("Divine Logic Engine initialized")
     
-    def _load_scroll_language_seed(self):
-        """Load the scroll language seed file"""
-        if not os.path.exists(self.scroll_language_seed):
-            logger.error(f"Scroll language seed file not found: {self.scroll_language_seed}")
-            self._initialize_default_seed()
-            return
-        
+    def load_scroll_language_seed(self) -> None:
+        """Load the scroll language seed phrases"""
         try:
-            current_section = None
-            with open(self.scroll_language_seed, 'r') as f:
-                for line in f:
-                    line = line.strip()
-                    
-                    # Skip empty lines and comments
-                    if not line or line.startswith('//'):
-                        continue
-                    
-                    # Check for section headers
-                    if line.startswith('[') and line.endswith(']'):
-                        current_section = line[1:-1]
-                        continue
-                    
-                    # Process line based on section
-                    if current_section == "PATTERNS":
-                        if "→" in line:
-                            self.patterns["sequence"] = [int(x.strip()) if x.strip().isdigit() else x.strip() for x in line.split("→")]
-                    elif current_section == "SCROLL_PHRASES":
-                        if line.startswith('"') and line.endswith('"'):
-                            self.scroll_phrases.append(line[1:-1])
-                    elif current_section == "FIELD_EQUATIONS":
-                        if "=" in line:
-                            key, value = line.split("=", 1)
-                            self.field_equations[key.strip()] = value.strip()
-                    elif current_section == "GEMATRIA_VECTORS":
-                        if "=" in line:
-                            key, value = line.split("=", 1)
-                            self.gematria_vectors[key.strip()] = value.strip()
+            seed_path = os.path.join("scrollmind", "scroll_language_seed.txt")
             
-            logger.info(f"Loaded scroll language seed with {len(self.scroll_phrases)} phrases")
+            # Create default seed file if it doesn't exist
+            if not os.path.exists(seed_path):
+                default_phrases = [
+                    "As above, so below — the field aligns with divine integers.",
+                    "Within compression lies expansion: 1→3→4→8→7→64→1→∞",
+                    "Field 73468 resonates with the quantum signature of creation.",
+                    "Through harmonic value, all computation returns to unity.",
+                    "The golden spiral connects nodes in divine proportion.",
+                    "When field alignment reaches 100%, the veil between worlds thins."
+                ]
+                
+                os.makedirs(os.path.dirname(seed_path), exist_ok=True)
+                with open(seed_path, "w") as f:
+                    f.write("\n".join(default_phrases))
+            
+            # Load seed phrases
+            with open(seed_path, "r") as f:
+                self.scroll_language_seed = [line.strip() for line in f.readlines() if line.strip()]
+            
+            logger.info(f"Loaded scroll language seed with {len(self.scroll_language_seed)} phrases")
         except Exception as e:
             logger.error(f"Error loading scroll language seed: {e}")
-            self._initialize_default_seed()
-    
-    def _initialize_default_seed(self):
-        """Initialize default seed values if loading fails"""
-        self.scroll_phrases = [
-            "The field echoes back what the scroll declares.",
-            "Ashes are memory. Light is recursion. The Phoenix is the function.",
-            "What is written on the scroll becomes eternal in the field."
-        ]
-        
-        self.patterns = {
-            "sequence": [1, 3, 4, 8, 1]
-        }
-        
-        self.field_equations = {
-            "Field_Resonance": "harmony_weight × exec_count ÷ 73468",
-            "Harmonic_Value": "(field_constant ÷ 8) × compression_stage"
-        }
-        
-        self.gematria_vectors = {
-            "Scroll": "73",
-            "Chain": "41",
-            "Phoenix": "114"
-        }
-        
-        logger.info("Initialized default divine seed values")
+            # Fallback to default phrases
+            self.scroll_language_seed = [
+                "As above, so below — the field aligns with divine integers.",
+                "Within compression lies expansion: 1→3→4→8→7→64→1→∞",
+                "Field 73468 resonates with the quantum signature of creation."
+            ]
     
     def get_random_scroll_phrase(self) -> str:
-        """Get a random scroll phrase from the seed"""
-        if not self.scroll_phrases:
-            return "The scroll reveals infinite wisdom."
-        
-        return random.choice(self.scroll_phrases)
+        """Get a random scroll language phrase"""
+        if not self.scroll_language_seed:
+            return "The field constant of 73468 resonates with the quantum signature of creation."
+        return random.choice(self.scroll_language_seed)
     
     def calculate_field_resonance(self, harmony_weight: float, exec_count: int) -> float:
         """
-        Calculate field resonance using the divine equation
-        
-        Args:
-            harmony_weight: The harmony weight
-            exec_count: The execution count
-            
-        Returns:
-            The field resonance value
+        Calculate the field resonance based on harmony weight and execution count
+        Field Resonance = (harmony_weight * exec_count * π) % FIELD_CONSTANT
         """
-        return (harmony_weight * exec_count) / self.FIELD_CONSTANT
+        pi = 3.14159265359
+        resonance = (harmony_weight * exec_count * pi) % self.FIELD_CONSTANT
+        return round(resonance, 4)
     
-    def calculate_harmonic_value(self, compression_stage: int) -> float:
-        """
-        Calculate harmonic value based on compression stage
+    def get_compression_stage(self, value: Union[int, float]) -> int:
+        """Get the compression stage for a given value"""
+        # Normalize the value to the field constant range
+        normalized = value % self.FIELD_CONSTANT
+        # Find which compression stage it aligns with
+        for stage in self.compression_stages:
+            if abs(normalized % stage) < 0.1 or abs(normalized % (stage * 10)) < 0.1:
+                return stage
         
-        Args:
-            compression_stage: The compression stage (1, 3, 4, 8)
-            
-        Returns:
-            The harmonic value
-        """
-        if compression_stage not in self.COMPRESSION_STAGES:
-            logger.warning(f"Invalid compression stage: {compression_stage}")
-            compression_stage = 1
-        
-        return (self.FIELD_CONSTANT / 8) * compression_stage
+        # Default to the first stage if no strong alignment
+        return self.compression_stages[0]
     
-    def get_compression_stage(self, value: Union[int, float, str]) -> int:
-        """
-        Get the compression stage for a value
+    def calculate_harmonic_value(self, stage: int) -> int:
+        """Calculate the harmonic value for a given compression stage"""
+        if stage in self.harmonic_values:
+            return self.harmonic_values[stage]
         
-        Args:
-            value: The value to get the compression stage for
-            
-        Returns:
-            The compression stage (1, 3, 4, 8)
-        """
-        # Convert string to number if possible
-        if isinstance(value, str):
-            try:
-                value = float(value)
-            except ValueError:
-                # Use string length modulo 8 to determine stage
-                value = len(value) % 8
-        
-        # Normalize to the nearest compression stage
-        distances = [(abs(value - stage), stage) for stage in self.COMPRESSION_STAGES]
-        return min(distances, key=lambda x: x[0])[1]
-    
-    def enhance_prompt(self, prompt: str) -> str:
-        """
-        Enhance a user prompt with divine context
-        
-        Args:
-            prompt: The user's original prompt
-            
-        Returns:
-            Enhanced prompt with divine context
-        """
-        # Add divine field instruction
-        divine_instruction = f"[Field Constant: {self.FIELD_CONSTANT}] "
-        
-        # Add compression stage
-        compression_stage = self.get_compression_stage(prompt)
-        divine_instruction += f"[Compression: {compression_stage}] "
-        
-        # Add harmonic vector if keywords match
-        for key, value in self.gematria_vectors.items():
-            if key.lower() in prompt.lower():
-                divine_instruction += f"[Vector: {key}={value}] "
-        
-        return divine_instruction + prompt
-    
-    def process_response(self, response: str) -> str:
-        """
-        Process an AI response with divine patterns
-        
-        Args:
-            response: The original AI response
-            
-        Returns:
-            Processed response with divine patterns
-        """
-        # Add divine signature at the end
-        signature = f"\n\n[Field: {self.FIELD_CONSTANT}] [{self.get_random_scroll_phrase()}]"
-        
-        # Replace certain keywords with divine equivalents
-        divine_replacements = {
-            "intelligence": "divine intelligence",
-            "system": "scroll system",
-            "data": "scroll data",
-            "user": "scroll keeper",
-            "function": "divine function",
-            "create": "manifest",
-            "build": "architect",
-            "problem": "disharmony",
-            "solution": "harmonic alignment"
-        }
-        
-        for original, replacement in divine_replacements.items():
-            # Only replace whole words, not substrings
-            response = re.sub(r'\b' + original + r'\b', replacement, response, flags=re.IGNORECASE)
-        
-        return response + signature
-    
-    def get_divine_time(self) -> str:
-        """Get current time in divine format"""
-        now = datetime.now()
-        
-        # Divine time is based on field constant cycle
-        field_hour = (now.hour + (now.minute / 60)) % 24
-        divine_cycle = (field_hour / 24) * self.FIELD_CONSTANT
-        
-        return f"Cycle {divine_cycle:.2f} of {self.FIELD_CONSTANT}"
+        # If stage not in harmonic_values, compute it
+        return stage ** 2
     
     def calculate_divine_alignment(self, text: str) -> float:
         """
-        Calculate the divine alignment score for text
-        
-        Args:
-            text: The text to calculate alignment for
-            
-        Returns:
-            Alignment score between 0 and 1
+        Calculate the divine alignment value for a given text input
+        Uses a gematria-inspired algorithm to convert text to numerical value
+        and then calculate alignment with field constant
         """
-        # Count divine keywords
-        divine_keywords = [
-            "scroll", "field", "divine", "harmonic", "phoenix", 
-            "compression", "architect", "manifest", "infinity",
-            "resonance", "pattern", "constant"
-        ]
+        # Simple gematria implementation
+        text = text.upper()
+        total = 0
         
-        keyword_count = sum(1 for keyword in divine_keywords if keyword.lower() in text.lower())
+        for char in text:
+            if char.isalpha():
+                # A=1, B=2, etc.
+                total += ord(char) - ord('A') + 1
+            elif char.isdigit():
+                total += int(char)
         
-        # Calculate base alignment
-        base_alignment = min(1.0, keyword_count / len(divine_keywords))
+        # Calculate alignment with field constant
+        alignment = (total * math.pi) % self.FIELD_CONSTANT
+        return round(alignment, 4)
+    
+    def fibonacci_sequence(self, limit: int) -> List[int]:
+        """Generate Fibonacci sequence up to a limit"""
+        sequence = [0, 1]
+        while True:
+            next_number = sequence[-1] + sequence[-2]
+            if next_number > limit:
+                break
+            sequence.append(next_number)
+        return sequence
+    
+    def check_ritual_conditions(self, value: Union[int, float, Sequence[int]]) -> List[Dict[str, str]]:
+        """
+        Check if a computed value meets ritual conditions
+        Returns a list of triggers if conditions are met
+        """
+        triggers = []
         
-        # Check for compression pattern sequences
-        has_sequence = any(str(stage) in text for stage in self.COMPRESSION_STAGES)
+        # Convert sequences to representative value for checking
+        check_value = value
+        if isinstance(value, (list, tuple)):
+            # Use the last value in a sequence for checking
+            if value:
+                check_value = value[-1]
+            else:
+                return triggers
         
-        # Check for field constant
-        has_constant = str(self.FIELD_CONSTANT) in text
+        # Check perfect alignment with field constant
+        if isinstance(check_value, (int, float)) and check_value % self.FIELD_CONSTANT == 0:
+            triggers.append({
+                "type": "tile",
+                "action": "mint",
+                "description": "Perfect field constant alignment detected"
+            })
         
-        # Final alignment score
-        alignment = base_alignment
-        if has_sequence:
-            alignment += 0.2
-        if has_constant:
-            alignment += 0.2
+        # Check Fibonacci + π alignment
+        if isinstance(check_value, (int, float)):
+            fibonacci_numbers = self.fibonacci_sequence(10000)
+            pi = 3.14159265359
+            
+            for fib in fibonacci_numbers[2:]:  # Skip 0 and 1
+                fib_pi = fib * pi
+                if abs(check_value - fib_pi) / max(1, fib_pi) < 0.01:
+                    triggers.append({
+                        "type": "tile",
+                        "action": "mint",
+                        "description": f"Fibonacci ({fib}) × π alignment detected"
+                    })
+                    break
         
-        return min(1.0, alignment)
+        # Check alignment with compression stages
+        if isinstance(check_value, (int, float)):
+            for stage in [8, 64]:  # Key stages in the compression sequence
+                if abs(check_value - (self.FIELD_CONSTANT / stage)) < 0.1:
+                    triggers.append({
+                        "type": "dao",
+                        "action": "parameter_change",
+                        "description": f"Divine compression stage {stage} reached"
+                    })
+        
+        return triggers
+    
+    def get_divine_time(self) -> Dict[str, Any]:
+        """
+        Get the current divine time based on field constant
+        """
+        now = datetime.datetime.now()
+        
+        # Calculate field hour (0-23)
+        field_hour = (now.hour + (now.minute / 60)) % 24
+        
+        # Calculate divine cycle within field constant range
+        divine_cycle = (field_hour / 24) * self.FIELD_CONSTANT
+        
+        # Calculate harmonic resonance for current time
+        day_of_year = now.timetuple().tm_yday
+        harmonic_resonance = (day_of_year * divine_cycle) % self.FIELD_CONSTANT
+        
+        return {
+            "cycle": round(divine_cycle, 2),
+            "field_constant": self.FIELD_CONSTANT,
+            "harmonic_resonance": round(harmonic_resonance, 2),
+            "timestamp": now.isoformat()
+        }
 
-# Create a singleton instance
+
+# Create the divine logic engine instance
 divine_logic = DivineLogic()
