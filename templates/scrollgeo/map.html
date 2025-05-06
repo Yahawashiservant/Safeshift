@@ -1,0 +1,1356 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="scrollgeo-map-container">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h1 class="map-title">ScrollGeo Map</h1>
+                <p class="map-subtitle">Visual Representation of Staked Shapes & Geometric Harmonics</p>
+                <p class="description">
+                    The ScrollGeo Map visualizes all staked shapes, their orbital paths, and harmonic relationships.
+                    Observe how shapes orbit in a toroidal field according to their entropy and field resonance.
+                </p>
+            </div>
+            <div class="col-md-4">
+                <div class="map-controls">
+                    <div class="control-group">
+                        <label for="view-mode">View Mode</label>
+                        <select class="form-control" id="view-mode">
+                            <option value="3d" selected>3D Orbital View</option>
+                            <option value="2d">2D Grid View</option>
+                            <option value="network">Network Graph</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="color-scheme">Color Scheme</label>
+                        <select class="form-control" id="color-scheme">
+                            <option value="shape-type" selected>By Shape Type</option>
+                            <option value="entropy">By Entropy</option>
+                            <option value="vault-share">By Vault Share</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map Area -->
+        <div class="row">
+            <div class="col-md-9">
+                <div class="map-container" id="map-container">
+                    <div class="loading-overlay" id="loading-overlay">
+                        <div class="spinner-border text-info" role="status">
+                            <span class="sr-only">Loading...</span>
+                        </div>
+                        <div class="loading-text">Loading Shape Orbits...</div>
+                    </div>
+                    <canvas id="map-canvas"></canvas>
+                    <div class="map-overlay" id="map-overlay"></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card map-sidebar">
+                    <div class="card-header">
+                        <h4>Shape Details</h4>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="shape-details" id="shape-details">
+                            <div class="instruction-text">
+                                <i class="fas fa-arrow-left"></i> 
+                                Click on any shape in the map to view details
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="shape-stats">
+                            <div class="shape-stat">
+                                <div class="stat-value" id="total-shapes">0</div>
+                                <div class="stat-label">Total Shapes</div>
+                            </div>
+                            <div class="shape-stat">
+                                <div class="stat-value" id="active-shapes">0</div>
+                                <div class="stat-label">Active</div>
+                            </div>
+                            <div class="shape-stat">
+                                <div class="stat-value" id="total-vault-share">0%</div>
+                                <div class="stat-label">Total Share</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card map-sidebar mt-4">
+                    <div class="card-header">
+                        <h4>Shape Legend</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="shape-legend">
+                            <div class="legend-item">
+                                <div class="legend-color torus"></div>
+                                <div class="legend-label">Torus</div>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color spiral"></div>
+                                <div class="legend-label">Spiral</div>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color cube"></div>
+                                <div class="legend-label">Cube</div>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color flame"></div>
+                                <div class="legend-label">Flame</div>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="field-info">
+                            <div class="field-info-item">
+                                <div class="field-info-label">Field Constant:</div>
+                                <div class="field-info-value">73468</div>
+                            </div>
+                            <div class="field-info-item">
+                                <div class="field-info-label">Current Cycle:</div>
+                                <div class="field-info-value" id="field-cycle">0.00</div>
+                            </div>
+                            <div class="field-info-item">
+                                <div class="field-info-label">Compression Stage:</div>
+                                <div class="field-info-value" id="compression-stage">Origin Point</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer text-center">
+                        <a href="/scrollgeo" class="btn btn-outline-info">
+                            <i class="fas fa-cube"></i> Back to ScrollGeo
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Stats Bar -->
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="harmonic-stats-bar">
+                    <div class="harmonic-stat-item">
+                        <div class="stat-icon"><i class="fas fa-bullseye"></i></div>
+                        <div class="stat-content">
+                            <div class="stat-label">Origin Point</div>
+                            <div class="stat-value" id="origin-count">0</div>
+                        </div>
+                    </div>
+                    <div class="harmonic-stat-item">
+                        <div class="stat-icon"><i class="fas fa-project-diagram"></i></div>
+                        <div class="stat-content">
+                            <div class="stat-label">Connected Shapes</div>
+                            <div class="stat-value" id="connected-count">0</div>
+                        </div>
+                    </div>
+                    <div class="harmonic-stat-item">
+                        <div class="stat-icon"><i class="fas fa-robot"></i></div>
+                        <div class="stat-content">
+                            <div class="stat-label">Linked Bots</div>
+                            <div class="stat-value" id="bot-count">0</div>
+                        </div>
+                    </div>
+                    <div class="harmonic-stat-item">
+                        <div class="stat-icon"><i class="fas fa-th"></i></div>
+                        <div class="stat-content">
+                            <div class="stat-label">Linked Tiles</div>
+                            <div class="stat-value" id="tile-count">0</div>
+                        </div>
+                    </div>
+                    <div class="harmonic-stat-item">
+                        <div class="stat-icon"><i class="fas fa-sync-alt"></i></div>
+                        <div class="stat-content">
+                            <div class="stat-label">Orbit Rate</div>
+                            <div class="stat-value" id="orbit-rate">1.0×</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Include Three.js and OrbitControls -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // DOM Elements
+        const mapCanvas = document.getElementById('map-canvas');
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const mapOverlay = document.getElementById('map-overlay');
+        const viewModeSelect = document.getElementById('view-mode');
+        const colorSchemeSelect = document.getElementById('color-scheme');
+        const shapeDetails = document.getElementById('shape-details');
+        const totalShapesEl = document.getElementById('total-shapes');
+        const activeShapesEl = document.getElementById('active-shapes');
+        const totalVaultShareEl = document.getElementById('total-vault-share');
+        const fieldCycleEl = document.getElementById('field-cycle');
+        const compressionStageEl = document.getElementById('compression-stage');
+        const originCountEl = document.getElementById('origin-count');
+        const connectedCountEl = document.getElementById('connected-count');
+        const botCountEl = document.getElementById('bot-count');
+        const tileCountEl = document.getElementById('tile-count');
+        const orbitRateEl = document.getElementById('orbit-rate');
+
+        // Three.js variables
+        let scene, camera, renderer, controls;
+        let shapes = [];
+        let connections = [];
+        let selectedShape = null;
+        let shapeObjects = {};
+        let animationSpeed = 1.0;
+        let viewMode = '3d';
+        let colorScheme = 'shape-type';
+        let isRotating = true;
+
+        // Initialize
+        initializeMap();
+        loadShapes();
+        loadDivineTime();
+
+        // Initialize the 3D map
+        function initializeMap() {
+            // Create scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0a0a0a);
+
+            // Create camera
+            camera = new THREE.PerspectiveCamera(60, mapCanvas.clientWidth / mapCanvas.clientHeight, 0.1, 2000);
+            camera.position.set(300, 200, 300);
+            camera.lookAt(0, 0, 0);
+
+            // Create renderer
+            renderer = new THREE.WebGLRenderer({ canvas: mapCanvas, antialias: true });
+            renderer.setSize(mapCanvas.clientWidth, mapCanvas.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+
+            // Create controls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.25;
+            controls.screenSpacePanning = false;
+            controls.maxDistance = 800;
+            controls.minDistance = 100;
+
+            // Add lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(1, 1, 1);
+            scene.add(directionalLight);
+
+            const pointLight = new THREE.PointLight(0xffffff, 0.6);
+            pointLight.position.set(0, 0, 0);
+            scene.add(pointLight);
+
+            // Add center sphere (field origin)
+            const centerGeometry = new THREE.SphereGeometry(10, 32, 32);
+            const centerMaterial = new THREE.MeshPhongMaterial({
+                color: 0xffffff,
+                emissive: 0xffffff,
+                emissiveIntensity: 0.3,
+                transparent: true,
+                opacity: 0.8
+            });
+            const centerSphere = new THREE.Mesh(centerGeometry, centerMaterial);
+            scene.add(centerSphere);
+
+            // Add reference grid
+            const gridHelper = new THREE.GridHelper(600, 60, 0x444444, 0x222222);
+            gridHelper.position.y = -100;
+            scene.add(gridHelper);
+
+            // Create orbital ring
+            const ringGeometry = new THREE.TorusGeometry(200, 1, 16, 100);
+            const ringMaterial = new THREE.MeshBasicMaterial({
+                color: 0x333333,
+                transparent: true,
+                opacity: 0.3
+            });
+            const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+            ring.rotation.x = Math.PI / 2;
+            scene.add(ring);
+
+            // Start animation loop
+            animate();
+        }
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Update controls
+            controls.update();
+            
+            // Rotate shapes around their orbits
+            if (isRotating) {
+                shapes.forEach(shape => {
+                    if (shape.object) {
+                        // Update position based on orbit parameters
+                        const now = Date.now() * 0.001;
+                        const speed = shape.orbitSpeed * animationSpeed;
+                        
+                        // Calculate new position
+                        shape.object.position.x = Math.cos(now * speed) * shape.orbitRadius;
+                        shape.object.position.z = Math.sin(now * speed) * shape.orbitRadius;
+                        
+                        // Rotate the shape itself
+                        shape.object.rotation.x += 0.01 * speed;
+                        shape.object.rotation.y += 0.01 * speed;
+                    }
+                });
+                
+                // Update connections
+                updateConnections();
+            }
+            
+            renderer.render(scene, camera);
+        }
+
+        // Update connections between shapes
+        function updateConnections() {
+            connections.forEach(connection => {
+                if (connection.line && connection.source && connection.target) {
+                    const sourceObj = shapeObjects[connection.source];
+                    const targetObj = shapeObjects[connection.target];
+                    
+                    if (sourceObj && targetObj) {
+                        // Get positions
+                        const positions = new Float32Array([
+                            sourceObj.position.x, sourceObj.position.y, sourceObj.position.z,
+                            targetObj.position.x, targetObj.position.y, targetObj.position.z
+                        ]);
+                        
+                        // Update line geometry
+                        connection.line.geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                        connection.line.geometry.attributes.position.needsUpdate = true;
+                    }
+                }
+            });
+        }
+
+        // Load shape data
+        function loadShapes() {
+            loadingOverlay.style.display = 'flex';
+            
+            fetch('/api/scrollgeo/shapes')
+                .then(response => response.json())
+                .then(data => {
+                    shapes = data;
+                    
+                    // Create shapes in the scene
+                    createShapes();
+                    createConnections();
+                    updateStats();
+                    
+                    loadingOverlay.style.display = 'none';
+                })
+                .catch(error => {
+                    console.error('Error loading shapes:', error);
+                    loadingOverlay.style.display = 'none';
+                    
+                    // If no shapes are found, create some demo shapes
+                    if (shapes.length === 0) {
+                        createDemoShapes();
+                        createConnections();
+                        updateStats();
+                    }
+                });
+        }
+
+        // Create shapes in the scene
+        function createShapes() {
+            // Clear existing shapes
+            clearShapes();
+            
+            // Create new shapes
+            shapes.forEach(shape => {
+                let geometry, material;
+                let size = 10 + shape.entropy * 20;
+                
+                // Create geometry based on shape type
+                switch (shape.shape_type) {
+                    case 'torus':
+                        geometry = new THREE.TorusGeometry(size, size / 4, 16, 32);
+                        material = new THREE.MeshPhongMaterial({
+                            color: 0x17a2b8,
+                            emissive: 0x17a2b8,
+                            emissiveIntensity: 0.2,
+                            transparent: true,
+                            opacity: 0.8
+                        });
+                        break;
+                        
+                    case 'spiral':
+                        const curve = new THREE.CatmullRomCurve3([]);
+                        const points = [];
+                        
+                        // Spiral parameters
+                        const a = 2 + shape.entropy * 3;  // Growth factor
+                        const b = 1 + shape.entropy * 2;  // Number of turns
+                        const segments = 200;
+                        
+                        for (let i = 0; i < segments; i++) {
+                            const t = i / segments * 2 * Math.PI * b;
+                            const r = a * t;
+                            
+                            const x = r * Math.cos(t);
+                            const y = r * Math.sin(t);
+                            const z = t * 2;
+                            
+                            points.push(new THREE.Vector3(x, y, z));
+                        }
+                        
+                        geometry = new THREE.TubeGeometry(
+                            new THREE.CatmullRomCurve3(points),
+                            segments,
+                            1,
+                            8,
+                            false
+                        );
+                        
+                        material = new THREE.MeshPhongMaterial({
+                            color: 0x28a745,
+                            emissive: 0x28a745,
+                            emissiveIntensity: 0.2,
+                            transparent: true,
+                            opacity: 0.8
+                        });
+                        break;
+                        
+                    case 'cube':
+                        geometry = new THREE.BoxGeometry(size, size, size);
+                        material = new THREE.MeshPhongMaterial({
+                            color: 0xffc107,
+                            emissive: 0xffc107,
+                            emissiveIntensity: 0.2,
+                            transparent: true,
+                            opacity: 0.8
+                        });
+                        break;
+                        
+                    case 'flame':
+                        // Create a particle system for flame
+                        const particleCount = 200 + Math.floor(shape.entropy * 300);
+                        const particles = new THREE.BufferGeometry();
+                        
+                        const positions = new Float32Array(particleCount * 3);
+                        const colors = new Float32Array(particleCount * 3);
+                        
+                        const flameHeight = size;
+                        const flameWidth = size / 2;
+                        
+                        for (let i = 0; i < particleCount; i++) {
+                            const i3 = i * 3;
+                            
+                            // Position
+                            const t = Math.random();
+                            const r = flameWidth * (1 - t) * (0.8 + Math.random() * 0.2);
+                            const theta = Math.random() * 2 * Math.PI;
+                            
+                            positions[i3] = r * Math.cos(theta);
+                            positions[i3 + 1] = flameHeight * t - flameHeight / 2;
+                            positions[i3 + 2] = r * Math.sin(theta);
+                            
+                            // Color (gradient from yellow to red)
+                            colors[i3] = 1.0;  // R
+                            colors[i3 + 1] = 0.3 + (1 - t) * 0.7;  // G
+                            colors[i3 + 2] = 0.0;  // B
+                        }
+                        
+                        particles.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                        particles.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                        
+                        material = new THREE.PointsMaterial({
+                            size: 2,
+                            vertexColors: true,
+                            transparent: true,
+                            opacity: 0.7
+                        });
+                        
+                        const particleSystem = new THREE.Points(particles, material);
+                        
+                        // Store particle system
+                        shape.object = particleSystem;
+                        break;
+                        
+                    default:
+                        geometry = new THREE.SphereGeometry(size, 32, 32);
+                        material = new THREE.MeshPhongMaterial({
+                            color: 0x17a2b8,
+                            emissive: 0x17a2b8,
+                            emissiveIntensity: 0.2,
+                            transparent: true,
+                            opacity: 0.8
+                        });
+                }
+                
+                // Create mesh if not flame (which is already a particle system)
+                if (shape.shape_type !== 'flame') {
+                    const mesh = new THREE.Mesh(geometry, material);
+                    
+                    // Store mesh
+                    shape.object = mesh;
+                }
+                
+                // Calculate orbit parameters
+                const orbitRadius = 100 + shape.entropy * 200;
+                const orbitSpeed = 0.1 + shape.entropy * 0.5;
+                
+                // Set orbit parameters
+                shape.orbitRadius = orbitRadius;
+                shape.orbitSpeed = orbitSpeed;
+                
+                // Set initial position
+                const angle = Math.random() * Math.PI * 2;
+                shape.object.position.x = Math.cos(angle) * orbitRadius;
+                shape.object.position.z = Math.sin(angle) * orbitRadius;
+                shape.object.position.y = (Math.random() - 0.5) * 50;
+                
+                // Add to scene
+                scene.add(shape.object);
+                
+                // Store for reference
+                shapeObjects[shape.id] = shape.object;
+                
+                // Add click event
+                shape.object.userData = { id: shape.id };
+            });
+            
+            // Set up raycaster for interaction
+            setupInteraction();
+        }
+
+        // Create connections between shapes
+        function createConnections() {
+            // Clear existing connections
+            clearConnections();
+            
+            // Find connections
+            const connectedShapes = [];
+            
+            shapes.forEach(shape1 => {
+                shapes.forEach(shape2 => {
+                    if (shape1.id !== shape2.id) {
+                        // Connect shapes with same bot or tile
+                        if (shape1.bot_id === shape2.bot_id || shape1.tile_id === shape2.tile_id) {
+                            // Check if connection already exists
+                            const exists = connections.some(conn => 
+                                (conn.source === shape1.id && conn.target === shape2.id) ||
+                                (conn.source === shape2.id && conn.target === shape1.id)
+                            );
+                            
+                            if (!exists) {
+                                createConnection(shape1, shape2);
+                                
+                                // Track connected shapes
+                                if (!connectedShapes.includes(shape1.id)) {
+                                    connectedShapes.push(shape1.id);
+                                }
+                                if (!connectedShapes.includes(shape2.id)) {
+                                    connectedShapes.push(shape2.id);
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+            
+            // Update connected shapes count
+            connectedCountEl.textContent = connectedShapes.length;
+        }
+
+        // Create a connection between two shapes
+        function createConnection(shape1, shape2) {
+            if (!shape1.object || !shape2.object) return;
+            
+            // Create line
+            const material = new THREE.LineBasicMaterial({
+                color: 0x44ffff,
+                transparent: true,
+                opacity: 0.3
+            });
+            
+            // Get positions
+            const positions = new Float32Array([
+                shape1.object.position.x, shape1.object.position.y, shape1.object.position.z,
+                shape2.object.position.x, shape2.object.position.y, shape2.object.position.z
+            ]);
+            
+            // Create geometry
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            
+            // Create line
+            const line = new THREE.Line(geometry, material);
+            scene.add(line);
+            
+            // Store connection
+            connections.push({
+                source: shape1.id,
+                target: shape2.id,
+                line: line
+            });
+        }
+
+        // Clear all shapes
+        function clearShapes() {
+            shapes.forEach(shape => {
+                if (shape.object) {
+                    scene.remove(shape.object);
+                }
+            });
+            
+            shapeObjects = {};
+        }
+
+        // Clear all connections
+        function clearConnections() {
+            connections.forEach(connection => {
+                if (connection.line) {
+                    scene.remove(connection.line);
+                }
+            });
+            
+            connections = [];
+        }
+
+        // Set up interaction with shapes
+        function setupInteraction() {
+            const raycaster = new THREE.Raycaster();
+            const mouse = new THREE.Vector2();
+            
+            // Mouse move event for hover effect
+            mapCanvas.addEventListener('mousemove', event => {
+                // Calculate mouse position in normalized device coordinates (-1 to +1)
+                const rect = mapCanvas.getBoundingClientRect();
+                mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+                
+                // Update the raycaster
+                raycaster.setFromCamera(mouse, camera);
+                
+                // Find intersections
+                const intersects = raycaster.intersectObjects(scene.children);
+                
+                // Reset cursor
+                mapCanvas.style.cursor = 'default';
+                
+                // Check for intersections
+                for (let i = 0; i < intersects.length; i++) {
+                    const object = intersects[i].object;
+                    
+                    // Skip non-shape objects (like grid or connections)
+                    if (!object.userData || !object.userData.id) continue;
+                    
+                    // Set cursor to pointer
+                    mapCanvas.style.cursor = 'pointer';
+                    break;
+                }
+            });
+            
+            // Mouse click event for selection
+            mapCanvas.addEventListener('click', event => {
+                // Calculate mouse position in normalized device coordinates (-1 to +1)
+                const rect = mapCanvas.getBoundingClientRect();
+                mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+                
+                // Update the raycaster
+                raycaster.setFromCamera(mouse, camera);
+                
+                // Find intersections
+                const intersects = raycaster.intersectObjects(scene.children);
+                
+                // Reset selection
+                if (selectedShape) {
+                    const shape = shapes.find(s => s.id === selectedShape);
+                    if (shape && shape.object) {
+                        // Reset material
+                        if (shape.shape_type === 'torus') {
+                            shape.object.material.emissiveIntensity = 0.2;
+                        } else if (shape.shape_type === 'spiral') {
+                            shape.object.material.emissiveIntensity = 0.2;
+                        } else if (shape.shape_type === 'cube') {
+                            shape.object.material.emissiveIntensity = 0.2;
+                        }
+                        // No reset for flame (particle system)
+                    }
+                }
+                
+                selectedShape = null;
+                
+                // Check for intersections
+                for (let i = 0; i < intersects.length; i++) {
+                    const object = intersects[i].object;
+                    
+                    // Skip non-shape objects (like grid or connections)
+                    if (!object.userData || !object.userData.id) continue;
+                    
+                    const id = object.userData.id;
+                    const shape = shapes.find(s => s.id === id);
+                    
+                    if (shape) {
+                        // Set selection
+                        selectedShape = id;
+                        
+                        // Highlight selected shape
+                        if (shape.shape_type === 'torus') {
+                            shape.object.material.emissiveIntensity = 0.8;
+                        } else if (shape.shape_type === 'spiral') {
+                            shape.object.material.emissiveIntensity = 0.8;
+                        } else if (shape.shape_type === 'cube') {
+                            shape.object.material.emissiveIntensity = 0.8;
+                        }
+                        // No highlight for flame (particle system)
+                        
+                        // Show shape details
+                        showShapeDetails(shape);
+                        break;
+                    }
+                }
+                
+                // If no shape selected, clear details
+                if (!selectedShape) {
+                    clearShapeDetails();
+                }
+            });
+        }
+
+        // Show shape details
+        function showShapeDetails(shape) {
+            shapeDetails.innerHTML = `
+                <div class="shape-detail-header">
+                    <div class="shape-id">${shape.id}</div>
+                    <div class="shape-type ${shape.shape_type}">${shape.shape_type.charAt(0).toUpperCase() + shape.shape_type.slice(1)}</div>
+                </div>
+                <div class="shape-detail-info">
+                    <div class="detail-item">
+                        <div class="detail-label">Tile ID:</div>
+                        <div class="detail-value">${shape.tile_id}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Bot ID:</div>
+                        <div class="detail-value">${shape.bot_id}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Entropy:</div>
+                        <div class="detail-value">${parseFloat(shape.entropy).toFixed(4)}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Vault Share:</div>
+                        <div class="detail-value">${parseFloat(shape.vault_share).toFixed(4)}%</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Status:</div>
+                        <div class="detail-value ${shape.status}">${shape.status}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Created:</div>
+                        <div class="detail-value">${new Date(shape.created_at).toLocaleString()}</div>
+                    </div>
+                </div>
+                <div class="shape-detail-actions">
+                    <button class="btn btn-sm btn-outline-info" onclick="window.location.href='/mint/scrollgeo?tile=${shape.tile_id}&bot=${shape.bot_id}&shape=${shape.shape_type}'">
+                        <i class="fas fa-coins"></i> Mint NFT
+                    </button>
+                    <button class="btn btn-sm btn-outline-primary" onclick="window.location.href='/scrollgeo/dashboard?shape=${shape.id}'">
+                        <i class="fas fa-chart-line"></i> View Stats
+                    </button>
+                </div>
+            `;
+        }
+
+        // Clear shape details
+        function clearShapeDetails() {
+            shapeDetails.innerHTML = `
+                <div class="instruction-text">
+                    <i class="fas fa-arrow-left"></i> 
+                    Click on any shape in the map to view details
+                </div>
+            `;
+        }
+
+        // Update stats
+        function updateStats() {
+            // Calculate stats
+            const totalShapes = shapes.length;
+            const activeShapes = shapes.filter(s => s.status === 'active').length;
+            
+            // Calculate total vault share
+            let totalVaultShare = 0;
+            shapes.forEach(shape => {
+                totalVaultShare += parseFloat(shape.vault_share) || 0;
+            });
+            
+            // Count unique bots and tiles
+            const uniqueBots = [...new Set(shapes.map(s => s.bot_id))];
+            const uniqueTiles = [...new Set(shapes.map(s => s.tile_id))];
+            
+            // Update UI
+            totalShapesEl.textContent = totalShapes;
+            activeShapesEl.textContent = activeShapes;
+            totalVaultShareEl.textContent = totalVaultShare.toFixed(2) + '%';
+            
+            botCountEl.textContent = uniqueBots.length;
+            tileCountEl.textContent = uniqueTiles.length;
+            
+            // Count shapes at origin (close to center)
+            const originShapes = shapes.filter(s => s.orbitRadius < 120).length;
+            originCountEl.textContent = originShapes;
+        }
+
+        // Load divine time
+        function loadDivineTime() {
+            fetch('/api/field-73468/divine-time')
+                .then(response => response.json())
+                .then(data => {
+                    fieldCycleEl.textContent = parseFloat(data.divine_cycle).toFixed(2);
+                    compressionStageEl.textContent = data.stage_name;
+                })
+                .catch(error => {
+                    console.error('Error loading divine time:', error);
+                });
+        }
+
+        // Create demo shapes if no shapes are available
+        function createDemoShapes() {
+            // Create demo shapes
+            const demoShapes = [
+                {
+                    id: 'DEMO-TORUS-1',
+                    shape_type: 'torus',
+                    entropy: 0.3,
+                    tile_id: 'DEMO-TILE-1',
+                    bot_id: 'DEMO-BOT-1',
+                    status: 'active',
+                    vault_share: 2.5,
+                    created_at: new Date().toISOString()
+                },
+                {
+                    id: 'DEMO-SPIRAL-1',
+                    shape_type: 'spiral',
+                    entropy: 0.5,
+                    tile_id: 'DEMO-TILE-1',
+                    bot_id: 'DEMO-BOT-2',
+                    status: 'active',
+                    vault_share: 3.8,
+                    created_at: new Date().toISOString()
+                },
+                {
+                    id: 'DEMO-CUBE-1',
+                    shape_type: 'cube',
+                    entropy: 0.7,
+                    tile_id: 'DEMO-TILE-2',
+                    bot_id: 'DEMO-BOT-1',
+                    status: 'active',
+                    vault_share: 4.2,
+                    created_at: new Date().toISOString()
+                },
+                {
+                    id: 'DEMO-FLAME-1',
+                    shape_type: 'flame',
+                    entropy: 0.9,
+                    tile_id: 'DEMO-TILE-3',
+                    bot_id: 'DEMO-BOT-3',
+                    status: 'active',
+                    vault_share: 5.1,
+                    created_at: new Date().toISOString()
+                }
+            ];
+            
+            shapes = demoShapes;
+            
+            // Add a "demo" message to the overlay
+            mapOverlay.innerHTML = `
+                <div class="demo-message">
+                    <div class="demo-badge">Demo Mode</div>
+                    <p>No staked shapes found. Displaying demo shapes.</p>
+                    <p>Go to <a href="/scrollgeo">ScrollGeo</a> to stake your own shapes.</p>
+                </div>
+            `;
+            mapOverlay.style.display = 'block';
+        }
+
+        // Handle view mode change
+        viewModeSelect.addEventListener('change', function() {
+            viewMode = this.value;
+            updateViewMode();
+        });
+
+        // Handle color scheme change
+        colorSchemeSelect.addEventListener('change', function() {
+            colorScheme = this.value;
+            updateColorScheme();
+        });
+
+        // Update view mode
+        function updateViewMode() {
+            if (viewMode === '3d') {
+                // 3D orbital view
+                camera.position.set(300, 200, 300);
+                camera.lookAt(0, 0, 0);
+            } else if (viewMode === '2d') {
+                // 2D grid view
+                camera.position.set(0, 500, 0);
+                camera.lookAt(0, 0, 0);
+            } else if (viewMode === 'network') {
+                // Network graph view
+                camera.position.set(0, 300, 300);
+                camera.lookAt(0, 0, 0);
+            }
+        }
+
+        // Update color scheme
+        function updateColorScheme() {
+            shapes.forEach(shape => {
+                if (!shape.object) return;
+                
+                // Skip particle systems (flame)
+                if (shape.shape_type === 'flame') return;
+                
+                if (colorScheme === 'shape-type') {
+                    // Color by shape type
+                    if (shape.shape_type === 'torus') {
+                        shape.object.material.color.set(0x17a2b8);
+                        shape.object.material.emissive.set(0x17a2b8);
+                    } else if (shape.shape_type === 'spiral') {
+                        shape.object.material.color.set(0x28a745);
+                        shape.object.material.emissive.set(0x28a745);
+                    } else if (shape.shape_type === 'cube') {
+                        shape.object.material.color.set(0xffc107);
+                        shape.object.material.emissive.set(0xffc107);
+                    }
+                } else if (colorScheme === 'entropy') {
+                    // Color by entropy (blue to red)
+                    const hue = (1 - shape.entropy) * 0.6; // 0.6 = blue, 0 = red
+                    const color = new THREE.Color().setHSL(hue, 1, 0.5);
+                    shape.object.material.color.set(color);
+                    shape.object.material.emissive.set(color);
+                } else if (colorScheme === 'vault-share') {
+                    // Color by vault share (green to yellow to red)
+                    const share = parseFloat(shape.vault_share) || 0;
+                    let hue = 0.3; // Default green
+                    
+                    if (share < 3) {
+                        hue = 0.3; // Green
+                    } else if (share < 5) {
+                        hue = 0.15; // Yellow-green
+                    } else {
+                        hue = 0; // Red
+                    }
+                    
+                    const color = new THREE.Color().setHSL(hue, 1, 0.5);
+                    shape.object.material.color.set(color);
+                    shape.object.material.emissive.set(color);
+                }
+            });
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (renderer) {
+                camera.aspect = mapCanvas.clientWidth / mapCanvas.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(mapCanvas.clientWidth, mapCanvas.clientHeight);
+            }
+        });
+    });
+</script>
+
+<style>
+    /* ScrollGeo Map styles */
+    .scrollgeo-map-container {
+        padding: 20px 0;
+    }
+
+    .map-title {
+        color: #17a2b8;
+        margin-bottom: 0.5rem;
+    }
+
+    .map-subtitle {
+        color: #6c757d;
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+    }
+
+    .description {
+        color: #adb5bd;
+        margin-bottom: 1.5rem;
+        max-width: 800px;
+    }
+
+    .map-controls {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        margin-bottom: 1rem;
+    }
+
+    .control-group {
+        margin-left: 1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .control-group label {
+        display: block;
+        color: #6c757d;
+        font-size: 0.9rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .control-group select {
+        background-color: #333;
+        border: 1px solid #444;
+        color: #fff;
+        min-width: 180px;
+    }
+
+    /* Map container */
+    .map-container {
+        position: relative;
+        width: 100%;
+        height: 700px;
+        background-color: #0d0d0d;
+        border-radius: 0.5rem;
+        overflow: hidden;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    }
+
+    #map-canvas {
+        width: 100%;
+        height: 100%;
+    }
+
+    .loading-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.7);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 10;
+    }
+
+    .loading-text {
+        color: #17a2b8;
+        margin-top: 1rem;
+        font-size: 1.2rem;
+    }
+
+    .map-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        pointer-events: none;
+        display: none;
+    }
+
+    .demo-message {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background-color: rgba(0, 0, 0, 0.8);
+        border: 1px solid #333;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        max-width: 300px;
+    }
+
+    .demo-badge {
+        display: inline-block;
+        background-color: #dc3545;
+        color: #fff;
+        font-size: 0.8rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 0.25rem;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Sidebar */
+    .map-sidebar {
+        background-color: #222;
+        border: 1px solid #333;
+        border-radius: 0.5rem;
+        height: 100%;
+    }
+
+    .card-header {
+        background-color: rgba(23, 162, 184, 0.1);
+        border-bottom: 1px solid #333;
+        padding: 1rem;
+    }
+
+    .card-header h4 {
+        margin: 0;
+        color: #17a2b8;
+    }
+
+    .card-body {
+        padding: 1rem;
+    }
+
+    .card-footer {
+        background-color: rgba(0, 0, 0, 0.2);
+        border-top: 1px solid #333;
+        padding: 1rem;
+    }
+
+    /* Shape details */
+    .shape-details {
+        min-height: 250px;
+    }
+
+    .instruction-text {
+        color: #6c757d;
+        text-align: center;
+        padding: 2rem 1rem;
+    }
+
+    .instruction-text i {
+        margin-right: 0.5rem;
+    }
+
+    .shape-detail-header {
+        display: flex;
+        justify-content: space-between;
+        padding: 1rem;
+        border-bottom: 1px solid #333;
+    }
+
+    .shape-id {
+        color: #adb5bd;
+        font-family: monospace;
+    }
+
+    .shape-type {
+        font-size: 0.9rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 1rem;
+        background-color: rgba(23, 162, 184, 0.2);
+        color: #17a2b8;
+    }
+
+    .shape-type.torus {
+        background-color: rgba(23, 162, 184, 0.2);
+        color: #17a2b8;
+    }
+
+    .shape-type.spiral {
+        background-color: rgba(40, 167, 69, 0.2);
+        color: #28a745;
+    }
+
+    .shape-type.cube {
+        background-color: rgba(255, 193, 7, 0.2);
+        color: #ffc107;
+    }
+
+    .shape-type.flame {
+        background-color: rgba(220, 53, 69, 0.2);
+        color: #dc3545;
+    }
+
+    .shape-detail-info {
+        padding: 1rem;
+    }
+
+    .detail-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+    }
+
+    .detail-label {
+        color: #adb5bd;
+    }
+
+    .detail-value {
+        color: #fff;
+        font-weight: 500;
+    }
+
+    .detail-value.active {
+        color: #28a745;
+    }
+
+    .detail-value.inactive {
+        color: #6c757d;
+    }
+
+    .shape-detail-actions {
+        display: flex;
+        justify-content: space-between;
+        padding: 1rem;
+        border-top: 1px solid #333;
+    }
+
+    /* Shape stats */
+    .shape-stats {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .shape-stat {
+        text-align: center;
+    }
+
+    .shape-stat .stat-value {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #17a2b8;
+    }
+
+    .shape-stat .stat-label {
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+
+    /* Legend */
+    .shape-legend {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+    }
+
+    .legend-color {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+        margin-right: 0.5rem;
+    }
+
+    .legend-color.torus {
+        background-color: #17a2b8;
+    }
+
+    .legend-color.spiral {
+        background-color: #28a745;
+    }
+
+    .legend-color.cube {
+        background-color: #ffc107;
+    }
+
+    .legend-color.flame {
+        background-color: #dc3545;
+    }
+
+    .legend-label {
+        color: #fff;
+    }
+
+    /* Field info */
+    .field-info {
+        margin-top: 1rem;
+    }
+
+    .field-info-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+    }
+
+    .field-info-label {
+        color: #adb5bd;
+    }
+
+    .field-info-value {
+        color: #17a2b8;
+        font-weight: 500;
+    }
+
+    /* Harmonic stats bar */
+    .harmonic-stats-bar {
+        display: flex;
+        justify-content: space-between;
+        background-color: #222;
+        border: 1px solid #333;
+        border-radius: 0.5rem;
+        padding: 1rem;
+    }
+
+    .harmonic-stat-item {
+        display: flex;
+        align-items: center;
+    }
+
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: rgba(23, 162, 184, 0.1);
+        color: #17a2b8;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 1.2rem;
+        margin-right: 0.75rem;
+    }
+
+    .stat-content {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .stat-label {
+        font-size: 0.8rem;
+        color: #adb5bd;
+    }
+
+    .stat-value {
+        font-weight: bold;
+        color: #fff;
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+        .map-container {
+            height: 500px;
+        }
+        
+        .harmonic-stats-bar {
+            flex-wrap: wrap;
+        }
+        
+        .harmonic-stat-item {
+            width: 50%;
+            margin-bottom: 1rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .map-controls {
+            justify-content: flex-start;
+        }
+        
+        .control-group {
+            margin-left: 0;
+            margin-right: 1rem;
+        }
+        
+        .harmonic-stat-item {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}

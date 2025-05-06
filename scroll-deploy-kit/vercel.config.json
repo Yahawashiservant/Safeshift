@@ -1,0 +1,91 @@
+{
+  "version": 2,
+  "name": "scrollchain-infinity",
+  "framework": "nextjs",
+  "builds": [
+    {
+      "src": "package.json",
+      "use": "@vercel/next"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/scrollgeo",
+      "dest": "/scrollgeo"
+    },
+    {
+      "src": "/scrollgeo/(.*)",
+      "dest": "/scrollgeo/$1"
+    },
+    {
+      "src": "/mint/scrollgeo",
+      "dest": "/mint/scrollgeo"
+    },
+    {
+      "src": "/fintech-terminal",
+      "dest": "/fintech-terminal"
+    },
+    {
+      "src": "/council",
+      "dest": "/council"
+    },
+    {
+      "src": "/api/scrollgeo/(.*)",
+      "dest": "/api/scrollgeo/$1"
+    },
+    {
+      "src": "/field-73468",
+      "dest": "/field-73468"
+    },
+    {
+      "src": "/api/field-73468/(.*)",
+      "dest": "/api/field-73468/$1"
+    },
+    {
+      "src": "/dao/scroll-syndicate",
+      "dest": "/dao/scroll-syndicate"
+    },
+    {
+      "src": "/api/dao/scroll-syndicate/(.*)",
+      "dest": "/api/dao/scroll-syndicate/$1"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/$1"
+    }
+  ],
+  "env": {
+    "SCROLLCHAIN_SECRET": "@scrollchain_secret",
+    "PERPLEXITY_API_KEY": "@perplexity_api_key",
+    "MISTRAL_API_KEY": "@mistral_api_key",
+    "DATABASE_URL": "@database_url",
+    "FIELD_CONSTANT": "73468",
+    "SCROLL_COMPRESSION": "1→3→4→8→7→64→1→∞"
+  },
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Access-Control-Allow-Methods",
+          "value": "GET, POST, PUT, DELETE, OPTIONS"
+        },
+        {
+          "key": "Access-Control-Allow-Headers",
+          "value": "X-Requested-With, Content-Type, Accept, Authorization"
+        }
+      ]
+    }
+  ],
+  "github": {
+    "silent": false,
+    "autoJobCancelation": true
+  },
+  "buildCommand": "next build",
+  "devCommand": "next dev",
+  "installCommand": "npm install"
+}
