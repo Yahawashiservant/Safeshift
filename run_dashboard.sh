@@ -1,32 +1,15 @@
 #!/bin/bash
+# ScrollChain Terminal Dashboard Launcher
 
-# ScrollChain Terminal Dashboard Runner
-# This script runs the ScrollChain CLI Dashboard
+# Make script executable if it isn't already
+chmod +x cli/scrollchain_cli.py
 
-echo "Starting ScrollChain Terminal Dashboard..."
-echo
-
-# Check if Python is installed
-if ! command -v python3 &> /dev/null; then
-    echo "Error: Python 3 is required but not installed."
+# Check if python is available
+if command -v python3 &>/dev/null; then
+    python3 cli/scrollchain_cli.py dashboard
+elif command -v python &>/dev/null; then
+    python cli/scrollchain_cli.py dashboard
+else
+    echo "Python interpreter not found. Please install Python to run the dashboard."
     exit 1
 fi
-
-# Check if required packages are installed
-echo "Checking dependencies..."
-python3 -c "import tabulate, requests" 2>/dev/null
-if [ $? -ne 0 ]; then
-    echo "Installing required packages..."
-    pip install tabulate requests
-fi
-
-# Create data directory if it doesn't exist
-mkdir -p data
-
-# Run the dashboard
-echo "Launching dashboard..."
-echo "--------------------------------------------"
-python3 cli/dashboard.py $@
-
-# Exit with the dashboard's exit code
-exit $?
