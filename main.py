@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 # Initialize ScrollMind services
 try:
     from scrollmind.divine_logic import divine_logic
-    logger.info("Divine Logic Engine initialized with field constant: %s", divine_logic.FIELD_CONSTANT)
+    logger.info("Divine Logic Engine initialized with field constant: %s", divine_logic.field_constant)
 except ImportError:
     logger.warning("Divine Logic Engine not available")
 

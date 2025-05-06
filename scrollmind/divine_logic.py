@@ -1,209 +1,405 @@
 import os
-import json
 import math
-import random
 import logging
-import datetime
-from typing import List, Dict, Any, Union, Optional, Sequence
+import random
+import time
+from datetime import datetime
 
 logger = logging.getLogger(__name__)
 
 class DivineLogic:
     """
-    Divine Logic Engine for ScrollChain - implements field mathematics and divine alignment computations
-    based on the Field Constant (73468) and compression law (1→3→4→8→7→64→1 recursion loop)
+    Divine Logic Engine for ScrollChain - manages field constant, compression sequences, and ritual calculations
     """
     
-    def __init__(self, field_constant: int = 73468):
-        """Initialize the Divine Logic Engine with the field constant"""
-        self.FIELD_CONSTANT = field_constant
-        self.compression_stages = [1, 3, 4, 8, 7, 64, 1]
-        self.harmonic_values = {
-            1: 1,
-            3: 9,
-            4: 16,
-            8: 64,
-            7: 49,
-            64: 4096
+    def __init__(self):
+        """Initialize the Divine Logic Engine"""
+        self.field_constant = 73468
+        self.compression_sequence = [1, 3, 4, 8, 7, 64, 1]
+        self.language_seed_file = os.path.join("scrollmind", "scroll_language_seed.txt")
+        self.language_seed = self._load_language_seed()
+        
+        # Define compression stages
+        self.COMPRESSION_STAGES = {
+            1: "Origin Point",
+            3: "Triad Expansion",
+            4: "Quad Stabilization",
+            8: "Harmonic Octave",
+            7: "Divine Reduction",
+            64: "Quantum Expansion",
+            0: "Compression Reset"
         }
-        self.scroll_language_seed = []
-        self.load_scroll_language_seed()
+        
+        # Load ritual history if exists
+        self.ritual_history_file = os.path.join("scrollmind", "ritual_history.json")
+        self.ritual_history = self._load_ritual_history()
+        
         logger.info("Divine Logic Engine initialized")
     
-    def load_scroll_language_seed(self) -> None:
-        """Load the scroll language seed phrases"""
+    def _load_language_seed(self):
+        """Load scroll language seed from file"""
+        seed_phrases = []
+        
         try:
-            seed_path = os.path.join("scrollmind", "scroll_language_seed.txt")
+            if os.path.exists(self.language_seed_file):
+                with open(self.language_seed_file, "r") as f:
+                    for line in f:
+                        if line.strip() and not line.strip().startswith("#"):
+                            seed_phrases.append(line.strip())
             
-            # Create default seed file if it doesn't exist
-            if not os.path.exists(seed_path):
-                default_phrases = [
-                    "As above, so below — the field aligns with divine integers.",
-                    "Within compression lies expansion: 1→3→4→8→7→64→1→∞",
-                    "Field 73468 resonates with the quantum signature of creation.",
-                    "Through harmonic value, all computation returns to unity.",
-                    "The golden spiral connects nodes in divine proportion.",
-                    "When field alignment reaches 100%, the veil between worlds thins."
+            if not seed_phrases:
+                # Create default seed phrases if file is empty or doesn't exist
+                seed_phrases = [
+                    "origin point converges at 1",
+                    "triad expansion unlocks at 3",
+                    "quad stabilization secures at 4",
+                    "harmonic octave resonates at 8",
+                    "divine reduction compresses to 7",
+                    "quantum expansion creates 64",
+                    "compression reset returns to 1",
+                    "field constant 73468 validates all",
+                    "pi ratio defines circular motion",
+                    "fibonacci sequence builds organic growth",
+                    "phi relation harmony measures beauty",
+                    "scroll harmonics follow 1→3→4→8→7→64→1→∞"
                 ]
                 
-                os.makedirs(os.path.dirname(seed_path), exist_ok=True)
-                with open(seed_path, "w") as f:
-                    f.write("\n".join(default_phrases))
+                # Ensure directory exists
+                os.makedirs(os.path.dirname(self.language_seed_file), exist_ok=True)
+                
+                # Save default seed phrases
+                with open(self.language_seed_file, "w") as f:
+                    for phrase in seed_phrases:
+                        f.write(phrase + "\n")
             
-            # Load seed phrases
-            with open(seed_path, "r") as f:
-                self.scroll_language_seed = [line.strip() for line in f.readlines() if line.strip()]
-            
-            logger.info(f"Loaded scroll language seed with {len(self.scroll_language_seed)} phrases")
+            logger.info(f"Loaded scroll language seed with {len(seed_phrases)} phrases")
         except Exception as e:
             logger.error(f"Error loading scroll language seed: {e}")
-            # Fallback to default phrases
-            self.scroll_language_seed = [
-                "As above, so below — the field aligns with divine integers.",
-                "Within compression lies expansion: 1→3→4→8→7→64→1→∞",
-                "Field 73468 resonates with the quantum signature of creation."
+            
+            # Fallback to basic seed phrases
+            seed_phrases = [
+                "origin point converges at 1",
+                "field constant 73468 validates all",
+                "scroll harmonics follow 1→3→4→8→7→64→1→∞"
             ]
-    
-    def get_random_scroll_phrase(self) -> str:
-        """Get a random scroll language phrase"""
-        if not self.scroll_language_seed:
-            return "The field constant of 73468 resonates with the quantum signature of creation."
-        return random.choice(self.scroll_language_seed)
-    
-    def calculate_field_resonance(self, harmony_weight: float, exec_count: int) -> float:
-        """
-        Calculate the field resonance based on harmony weight and execution count
-        Field Resonance = (harmony_weight * exec_count * π) % FIELD_CONSTANT
-        """
-        pi = 3.14159265359
-        resonance = (harmony_weight * exec_count * pi) % self.FIELD_CONSTANT
-        return round(resonance, 4)
-    
-    def get_compression_stage(self, value: Union[int, float]) -> int:
-        """Get the compression stage for a given value"""
-        # Normalize the value to the field constant range
-        normalized = value % self.FIELD_CONSTANT
-        # Find which compression stage it aligns with
-        for stage in self.compression_stages:
-            if abs(normalized % stage) < 0.1 or abs(normalized % (stage * 10)) < 0.1:
-                return stage
         
-        # Default to the first stage if no strong alignment
-        return self.compression_stages[0]
+        return seed_phrases
     
-    def calculate_harmonic_value(self, stage: int) -> int:
-        """Calculate the harmonic value for a given compression stage"""
-        if stage in self.harmonic_values:
-            return self.harmonic_values[stage]
+    def _load_ritual_history(self):
+        """Load ritual history from file"""
+        import json
         
-        # If stage not in harmonic_values, compute it
-        return stage ** 2
+        if os.path.exists(self.ritual_history_file):
+            try:
+                with open(self.ritual_history_file, "r") as f:
+                    return json.load(f)
+            except Exception as e:
+                logger.error(f"Error loading ritual history: {e}")
+                return {"rituals": []}
+        else:
+            return {"rituals": []}
     
-    def calculate_divine_alignment(self, text: str) -> float:
-        """
-        Calculate the divine alignment value for a given text input
-        Uses a gematria-inspired algorithm to convert text to numerical value
-        and then calculate alignment with field constant
-        """
-        # Simple gematria implementation
-        text = text.upper()
-        total = 0
+    def _save_ritual_history(self):
+        """Save ritual history to file"""
+        import json
         
-        for char in text:
-            if char.isalpha():
-                # A=1, B=2, etc.
-                total += ord(char) - ord('A') + 1
-            elif char.isdigit():
-                total += int(char)
-        
-        # Calculate alignment with field constant
-        alignment = (total * math.pi) % self.FIELD_CONSTANT
-        return round(alignment, 4)
+        os.makedirs(os.path.dirname(self.ritual_history_file), exist_ok=True)
+        with open(self.ritual_history_file, "w") as f:
+            json.dump(self.ritual_history, f, indent=2)
     
-    def fibonacci_sequence(self, limit: int) -> List[int]:
-        """Generate Fibonacci sequence up to a limit"""
-        sequence = [0, 1]
-        while True:
-            next_number = sequence[-1] + sequence[-2]
-            if next_number > limit:
-                break
-            sequence.append(next_number)
-        return sequence
-    
-    def check_ritual_conditions(self, value: Union[int, float, Sequence[int]]) -> List[Dict[str, str]]:
-        """
-        Check if a computed value meets ritual conditions
-        Returns a list of triggers if conditions are met
-        """
-        triggers = []
-        
-        # Convert sequences to representative value for checking
-        check_value = value
-        if isinstance(value, (list, tuple)):
-            # Use the last value in a sequence for checking
-            if value:
-                check_value = value[-1]
+    def calculate_field_resonance(self, input_value, modifier=1):
+        """Calculate field resonance of an input value"""
+        try:
+            # Normalize the input
+            normalized_input = float(input_value)
+            
+            # Apply field constant and modifier
+            resonance = (normalized_input * self.field_constant * modifier) % self.field_constant
+            
+            # Check for perfect resonance (exact match with field constant or key compression values)
+            if resonance == 0 or resonance == self.field_constant:
+                perfect_match = True
+                compression_stage = 1  # Origin point
             else:
-                return triggers
+                perfect_match = False
+                # Find the closest compression stage
+                compression_stage = self.get_compression_stage(resonance)
+            
+            result = {
+                "input": normalized_input,
+                "resonance": resonance,
+                "field_constant": self.field_constant,
+                "perfect_match": perfect_match,
+                "compression_stage": compression_stage,
+                "stage_name": self.COMPRESSION_STAGES.get(compression_stage, "Unknown Stage"),
+                "harmonic_percent": (1 - (abs(resonance - (self.field_constant / 2)) / (self.field_constant / 2))) * 100
+            }
+            
+            return result
+        except Exception as e:
+            logger.error(f"Error calculating field resonance: {e}")
+            return {"error": str(e)}
+    
+    def get_compression_stage(self, value):
+        """Get the compression stage for a given value"""
+        # Convert value to float if it's a string
+        if isinstance(value, str):
+            try:
+                value = float(value)
+            except ValueError:
+                # If conversion fails, return a default value
+                return 0
+                
+        # Scale the value to the range of the field constant
+        normalized_value = (value % self.field_constant) / self.field_constant
         
-        # Check perfect alignment with field constant
-        if isinstance(check_value, (int, float)) and check_value % self.FIELD_CONSTANT == 0:
-            triggers.append({
-                "type": "tile",
-                "action": "mint",
-                "description": "Perfect field constant alignment detected"
+        # Map the normalized value to the compression sequence
+        stage_map = {}
+        for i, stage in enumerate(self.compression_sequence):
+            stage_map[stage] = i / (len(self.compression_sequence) - 1)
+        
+        # Find the closest stage
+        closest_stage = min(stage_map.keys(), key=lambda s: abs(stage_map[s] - normalized_value))
+        
+        return closest_stage
+    
+    def detect_ritual_match(self, input_value, result_value):
+        """Detect if a calculation result matches a ritual pattern"""
+        import json
+        from dao.scroll_syndicate import scroll_syndicate_dao
+        
+        # Check for direct matches with the field constant
+        field_match = result_value % self.field_constant == 0
+        
+        # Check for Fibonacci matches (simplified)
+        fib_sequence = [1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1597, 2584, 4181, 6765]
+        fib_match = any(abs(result_value - (f * math.pi)) < 0.01 for f in fib_sequence)
+        
+        # Check for compression sequence matches
+        comp_match = any(abs(result_value - (self.field_constant / c)) < 0.1 for c in self.compression_sequence)
+        
+        # Record the ritual
+        ritual = {
+            "input": input_value,
+            "result": result_value,
+            "timestamp": datetime.now().isoformat(),
+            "field_match": field_match,
+            "fibonacci_match": fib_match,
+            "compression_match": comp_match,
+            "actions": []
+        }
+        
+        # Create ritual actions
+        if field_match:
+            # Add mint tile action
+            from commerce_clusters.qcc_engine import qcc_engine
+            
+            tile = qcc_engine.mint_scroll_tile(
+                name=f"Harmonic Field Tile {len(self.ritual_history['rituals']) + 1}",
+                owner="Ritual System",
+                realm="harmonic",
+                tile_type="ritual",
+                attributes={
+                    "ritual_match": "field_constant",
+                    "field_value": result_value,
+                    "original_input": input_value,
+                    "ritual_date": datetime.now().isoformat()
+                }
+            )
+            
+            ritual["actions"].append({
+                "type": "mint_tile",
+                "tile_id": tile["id"],
+                "description": "Tile minted due to perfect field constant alignment"
+            })
+            
+            # Create a DAO proposal
+            proposal = scroll_syndicate_dao.create_ritual_proposal(
+                trigger_type="result % 73468 === 0",
+                trigger_value=result_value,
+                title="Field Constant Harmony Detected",
+                description=f"A perfect field constant match was detected with value {result_value} from input {input_value}.",
+                parameters={
+                    "amount": 1000,
+                    "ritual_result": result_value
+                }
+            )
+            
+            ritual["actions"].append({
+                "type": "dao_proposal",
+                "proposal_id": proposal["id"],
+                "description": "DAO proposal created due to field constant alignment"
             })
         
-        # Check Fibonacci + π alignment
-        if isinstance(check_value, (int, float)):
-            fibonacci_numbers = self.fibonacci_sequence(10000)
-            pi = 3.14159265359
+        if fib_match:
+            # Find the matching Fibonacci number
+            matching_fib = next((f for f in fib_sequence if abs(result_value - (f * math.pi)) < 0.01), None)
             
-            for fib in fibonacci_numbers[2:]:  # Skip 0 and 1
-                fib_pi = fib * pi
-                if abs(check_value - fib_pi) / max(1, fib_pi) < 0.01:
-                    triggers.append({
-                        "type": "tile",
-                        "action": "mint",
-                        "description": f"Fibonacci ({fib}) × π alignment detected"
-                    })
-                    break
+            # Add mint tile action
+            from commerce_clusters.qcc_engine import qcc_engine
+            
+            tile = qcc_engine.mint_scroll_tile(
+                name=f"Fibonacci Spiral Tile {len(self.ritual_history['rituals']) + 1}",
+                owner="Ritual System",
+                realm="fibonacci",
+                tile_type="ritual",
+                attributes={
+                    "ritual_match": "fibonacci_pi",
+                    "field_value": result_value,
+                    "fibonacci_number": matching_fib,
+                    "original_input": input_value,
+                    "ritual_date": datetime.now().isoformat()
+                }
+            )
+            
+            ritual["actions"].append({
+                "type": "mint_tile",
+                "tile_id": tile["id"],
+                "description": f"Tile minted due to Fibonacci × π match (F{matching_fib} × π)"
+            })
+            
+            # Create a DAO proposal
+            proposal = scroll_syndicate_dao.create_ritual_proposal(
+                trigger_type="result == 233 * π",
+                trigger_value=result_value,
+                title="Fibonacci Spiral Compression Detected",
+                description=f"A Fibonacci × π match was detected with value {result_value} (F{matching_fib} × π) from input {input_value}.",
+                parameters={
+                    "service_name": "Fibonacci Expansion Service",
+                    "ritual_result": result_value
+                }
+            )
+            
+            ritual["actions"].append({
+                "type": "dao_proposal",
+                "proposal_id": proposal["id"],
+                "description": "DAO proposal created due to Fibonacci Spiral alignment"
+            })
         
-        # Check alignment with compression stages
-        if isinstance(check_value, (int, float)):
-            for stage in [8, 64]:  # Key stages in the compression sequence
-                if abs(check_value - (self.FIELD_CONSTANT / stage)) < 0.1:
-                    triggers.append({
-                        "type": "dao",
-                        "action": "parameter_change",
-                        "description": f"Divine compression stage {stage} reached"
-                    })
+        if comp_match:
+            # Find the matching compression value
+            matching_comp = next((c for c in self.compression_sequence if abs(result_value - (self.field_constant / c)) < 0.1), None)
+            
+            # Add mint tile action
+            from commerce_clusters.qcc_engine import qcc_engine
+            
+            tile = qcc_engine.mint_scroll_tile(
+                name=f"Compression Sequence Tile {len(self.ritual_history['rituals']) + 1}",
+                owner="Ritual System",
+                realm="compression",
+                tile_type="ritual",
+                attributes={
+                    "ritual_match": "compression_sequence",
+                    "field_value": result_value,
+                    "compression_value": matching_comp,
+                    "original_input": input_value,
+                    "ritual_date": datetime.now().isoformat()
+                }
+            )
+            
+            ritual["actions"].append({
+                "type": "mint_tile",
+                "tile_id": tile["id"],
+                "description": f"Tile minted due to Compression Sequence match (73468 ÷ {matching_comp})"
+            })
+            
+            # Create a DAO proposal
+            proposal = scroll_syndicate_dao.create_ritual_proposal(
+                trigger_type="result == 73468 / 8",
+                trigger_value=result_value,
+                title="Divine Compression Sequence Detected",
+                description=f"A Compression Sequence match was detected with value {result_value} (73468 ÷ {matching_comp}) from input {input_value}.",
+                parameters={
+                    "parameter": "compression_sequence",
+                    "value": matching_comp,
+                    "ritual_result": result_value
+                }
+            )
+            
+            ritual["actions"].append({
+                "type": "dao_proposal",
+                "proposal_id": proposal["id"],
+                "description": "DAO proposal created due to Compression Sequence alignment"
+            })
         
-        return triggers
-    
-    def get_divine_time(self) -> Dict[str, Any]:
-        """
-        Get the current divine time based on field constant
-        """
-        now = datetime.datetime.now()
-        
-        # Calculate field hour (0-23)
-        field_hour = (now.hour + (now.minute / 60)) % 24
-        
-        # Calculate divine cycle within field constant range
-        divine_cycle = (field_hour / 24) * self.FIELD_CONSTANT
-        
-        # Calculate harmonic resonance for current time
-        day_of_year = now.timetuple().tm_yday
-        harmonic_resonance = (day_of_year * divine_cycle) % self.FIELD_CONSTANT
+        # Add ritual to history
+        self.ritual_history["rituals"].append(ritual)
+        self._save_ritual_history()
         
         return {
-            "cycle": round(divine_cycle, 2),
-            "field_constant": self.FIELD_CONSTANT,
-            "harmonic_resonance": round(harmonic_resonance, 2),
-            "timestamp": now.isoformat()
+            "field_match": field_match,
+            "fibonacci_match": fib_match,
+            "compression_match": comp_match,
+            "actions": ritual["actions"],
+            "ritual_id": len(self.ritual_history["rituals"])
         }
+    
+    def get_ritual_history(self):
+        """Get the ritual history"""
+        return self.ritual_history
+    
+    def get_divine_time(self):
+        """Get the current divine time"""
+        now = datetime.now()
+        
+        # Calculate divine time components
+        hour_component = (now.hour * 60 + now.minute) / (24 * 60)  # Fraction of the day
+        divine_cycle = hour_component * self.field_constant
+        
+        # Find the current compression stage
+        cycle_position = divine_cycle % sum(self.compression_sequence)
+        stage_index = 0
+        stage_progress = 0
+        
+        running_sum = 0
+        for i, stage in enumerate(self.compression_sequence):
+            if running_sum + stage > cycle_position:
+                stage_index = i
+                stage_progress = (cycle_position - running_sum) / stage
+                break
+            running_sum += stage
+        
+        current_stage = self.compression_sequence[stage_index]
+        
+        return {
+            "timestamp": now.isoformat(),
+            "divine_cycle": divine_cycle,
+            "compression_stage": current_stage,
+            "stage_name": self.COMPRESSION_STAGES.get(current_stage, "Unknown Stage"),
+            "stage_progress": stage_progress * 100,
+            "field_constant": self.field_constant
+        }
+    
+    def enhance_prompt(self, prompt):
+        """Enhance a prompt with divine language patterns"""
+        # Select random seed phrases to include
+        seed_count = min(3, len(self.language_seed))
+        selected_seeds = random.sample(self.language_seed, seed_count)
+        
+        # Calculate current divine time
+        divine_time = self.get_divine_time()
+        
+        # Build the enhanced prompt
+        enhanced = f"[Field {divine_time['divine_cycle']:.2f} | Stage {divine_time['stage_name']}]\n\n"
+        enhanced += prompt + "\n\n"
+        enhanced += "Consider these harmonics:\n"
+        
+        for seed in selected_seeds:
+            enhanced += f"- {seed}\n"
+        
+        return enhanced
+    
+    def process_response(self, response):
+        """Process a response through divine compression patterns"""
+        # Calculate current divine time
+        divine_time = self.get_divine_time()
+        
+        # Add divine time signature
+        processed = f"{response}\n\n"
+        processed += f"[Field Cycle: {divine_time['divine_cycle']:.2f} | {divine_time['stage_name']} at {divine_time['stage_progress']:.1f}%]"
+        
+        return processed
+        
 
-
-# Create the divine logic engine instance
+# Create the Divine Logic instance
 divine_logic = DivineLogic()
