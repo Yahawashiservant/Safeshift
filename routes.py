@@ -248,6 +248,97 @@ def api_vault_assets():
         })
 
 
+@app.route('/grid/flow')
+def grid_flow():
+    return render_template('grid/flow.html')
+
+
+@app.route('/api/grid/simulate', methods=['POST'])
+def api_grid_simulate():
+    try:
+        # Import here to avoid circular imports
+        from services.capital_grid_service import capital_grid_service
+        
+        # Get simulation parameters from request
+        data = request.json or {}
+        days = data.get('days', 30)
+        initial_capital = data.get('initial_capital', 10000)
+        entities = data.get('entities', None)
+        
+        # Run simulation
+        simulation_result = capital_grid_service.simulate_capital_flow(
+            days=days,
+            initial_capital=initial_capital,
+            entities=entities
+        )
+        
+        if 'error' in simulation_result:
+            return jsonify({"error": simulation_result["error"]}), 400
+            
+        return jsonify(simulation_result)
+        
+    except Exception as e:
+        logger.error(f"Error running grid simulation: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/grid/reputation/<entity_id>', methods=['GET'])
+def api_grid_reputation(entity_id):
+    try:
+        # Import here to avoid circular imports
+        from services.capital_grid_service import capital_grid_service
+        
+        # Get reputation for entity
+        reputation = capital_grid_service.get_reputation(entity_id)
+        
+        if 'error' in reputation:
+            return jsonify({"error": reputation["error"]}), 400
+            
+        return jsonify(reputation)
+        
+    except Exception as e:
+        logger.error(f"Error getting reputation: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/grid/nfts', methods=['GET'])
+def api_grid_nfts():
+    try:
+        # Import here to avoid circular imports
+        from services.capital_grid_service import capital_grid_service
+        
+        # Get all NFTs
+        nfts = capital_grid_service.get_all_nfts()
+        
+        if 'error' in nfts:
+            return jsonify({"error": nfts["error"]}), 400
+            
+        return jsonify(nfts)
+        
+    except Exception as e:
+        logger.error(f"Error getting NFTs: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/grid/create_nfts', methods=['POST'])
+def api_grid_create_nfts():
+    try:
+        # Import here to avoid circular imports
+        from services.capital_grid_service import capital_grid_service
+        
+        # Create preset NFTs
+        result = capital_grid_service.create_preset_nfts()
+        
+        if 'error' in result:
+            return jsonify({"error": result["error"]}), 400
+            
+        return jsonify(result)
+        
+    except Exception as e:
+        logger.error(f"Error creating NFTs: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
 @app.errorhandler(404)
 def page_not_found(e):
     return render_template('base.html', title='404 - Page Not Found', error_message='The requested page was not found.'), 404
