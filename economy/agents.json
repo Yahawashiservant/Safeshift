@@ -1,0 +1,65 @@
+{
+  "economic_agents": {
+    "AlphaCloser": {
+      "type": "sales",
+      "earnings_rate": 0.07,
+      "vertical": "all",
+      "skills": [
+        "negotiation",
+        "customer_acquisition",
+        "deal_closing"
+      ]
+    },
+    "VaultMintor": {
+      "type": "defi",
+      "earnings_rate": 0.05,
+      "vertical": "finance",
+      "skills": [
+        "token_creation",
+        "yield_farming",
+        "liquidity_management"
+      ]
+    },
+    "ProphetLedger": {
+      "type": "analytics",
+      "earnings_rate": 0.03,
+      "vertical": "all",
+      "skills": [
+        "market_prediction",
+        "trend_analysis",
+        "signal_detection"
+      ]
+    },
+    "PulseBroker": {
+      "type": "health",
+      "earnings_rate": 0.04,
+      "vertical": "health",
+      "skills": [
+        "wellness_roi",
+        "prevention_economics",
+        "health_metrics"
+      ]
+    },
+    "SolarYielder": {
+      "type": "energy",
+      "earnings_rate": 0.06,
+      "vertical": "solar",
+      "skills": [
+        "energy_roi",
+        "installation_economics",
+        "grid_monetization"
+      ]
+    },
+    "BuildWealth": {
+      "type": "construction",
+      "earnings_rate": 0.05,
+      "vertical": "construction",
+      "skills": [
+        "project_roi",
+        "material_economics",
+        "labor_optimization"
+      ]
+    }
+  },
+  "created_at": "2025-05-06T09:49:21.952613"
+}

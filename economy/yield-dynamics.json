@@ -1,0 +1,26 @@
+{
+  "yield_rates": {
+    "base_rates": {
+      "staking": 0.05,
+      "liquidity_provision": 0.08,
+      "content_creation": 0.03,
+      "agent_deployment": 0.1
+    },
+    "multipliers": {
+      "low_demand": 0.5,
+      "medium_demand": 1.0,
+      "high_demand": 1.5
+    },
+    "risk_factors": {
+      "low_risk": 0.8,
+      "medium_risk": 1.0,
+      "high_risk": 1.2
+    }
+  },
+  "market_conditions": {
+    "demand": "medium_demand",
+    "risk": "medium_risk",
+    "liquidity": 0.7
+  },
+  "last_updated": "2025-05-06T09:49:21.952446"
+}

@@ -1,0 +1,45 @@
+{
+  "system": {
+    "first_boot": "2025-05-06T09:49:21.959358",
+    "conversations": 0,
+    "commands_executed": 0,
+    "favorite_verticals": {},
+    "common_queries": {}
+  },
+  "verticals": {
+    "solar": {
+      "count": 0,
+      "last_access": null
+    },
+    "health": {
+      "count": 0,
+      "last_access": null
+    },
+    "finance": {
+      "count": 0,
+      "last_access": null
+    },
+    "realestate": {
+      "count": 0,
+      "last_access": null
+    },
+    "construction": {
+      "count": 0,
+      "last_access": null
+    },
+    "content": {
+      "count": 0,
+      "last_access": null
+    },
+    "legal": {
+      "count": 0,
+      "last_access": null
+    },
+    "dao": {
+      "count": 0,
+      "last_access": null
+    }
+  },
+  "knowledge_base": {},
+  "agent_interactions": {}
+}
