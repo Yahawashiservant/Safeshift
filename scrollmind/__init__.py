@@ -1,0 +1,1 @@
+# ScrollMind package initialization

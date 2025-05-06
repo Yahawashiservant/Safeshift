@@ -1,0 +1,12 @@
+{
+  "id": "SCX-NODE-001",
+  "name": "VaultViewer",
+  "type": "app",
+  "description": "A viewer for the ScrollChain vaults and assets",
+  "creator": "SCX-SYN-001",
+  "creation_date": "2025-05-06T15:40:00Z",
+  "field_constant": 73468,
+  "compression_stage": 3,
+  "harmony_weight": 1.1,
+  "status": "active"
+}

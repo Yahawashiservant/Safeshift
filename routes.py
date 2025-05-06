@@ -975,6 +975,38 @@ def api_scroll_expanse_suggest_node():
         return jsonify({"error": str(e)}), 500
 
 
+@app.route('/api/scroll-expanse/execute-node-command', methods=['POST'])
+def api_scroll_expanse_execute_node_command():
+    """API endpoint to execute a command on a node"""
+    try:
+        # Import here to avoid circular imports
+        from scrollmind.scroll_expanse import scroll_expanse_engine
+        
+        # Get parameters from request
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+        
+        # Validate required fields
+        required_fields = ["node_id", "command"]
+        for field in required_fields:
+            if field not in data:
+                return jsonify({"error": f"Missing required field: {field}"}), 400
+        
+        # Execute command
+        result = scroll_expanse_engine.execute_node_command(
+            node_id=data.get("node_id"),
+            command=data.get("command"),
+            params=data.get("params")
+        )
+            
+        return jsonify(result)
+        
+    except Exception as e:
+        logger.error(f"Error executing node command: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
 @app.errorhandler(404)
 def page_not_found(e):
     return render_template('base.html', title='404 - Page Not Found', error_message='The requested page was not found.'), 404
