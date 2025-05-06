@@ -1,0 +1,772 @@
+{% extends "base.html" %}
+
+{% block title %}Layer 45: Reputation-Backed Autonomous Capital Grid{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/">Home</a></li>
+                    <li class="breadcrumb-item">Grid</li>
+                    <li class="breadcrumb-item active" aria-current="page">Capital Flow</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-project-diagram me-2"></i>
+                            Layer 45: Reputation-Backed Autonomous Capital Grid
+                        </h5>
+                        <span class="badge bg-success">Activated</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <div class="d-flex">
+                            <div class="me-3">
+                                <i class="fas fa-info-circle fa-2x"></i>
+                            </div>
+                            <div>
+                                <h5 class="alert-heading">About Layer 45</h5>
+                                <p>The Reputation-Backed Autonomous Capital Grid enables access, yield, and asset distribution based on reputation-weighted behavior, vault activity, and ScrollNFT staking.</p>
+                                <p class="mb-0">Run the simulation below to visualize capital flow between entities with different reputation scores and NFT tiers.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-network me-2"></i>
+                        Capital Flow Simulation
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="simulation-container">
+                        <div class="text-center py-5">
+                            <h5 class="text-muted mb-4">Click the button below to run a simulation of the capital flow in the grid</h5>
+                            <button id="start-simulation" class="btn btn-primary btn-lg">
+                                <i class="fas fa-play me-2"></i>
+                                Run Capital Flow Simulation
+                            </button>
+                            <div id="loading-spinner" class="mt-4 d-none">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-2 text-muted">Generating simulation data...</p>
+                            </div>
+                            <div id="simulation-error" class="alert alert-danger mt-4 d-none"></div>
+                        </div>
+                    </div>
+
+                    <div id="simulation-results" class="d-none">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="card mb-3">
+                                    <div class="card-header bg-light">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span id="day-counter">Day: 1 of 30</span>
+                                            <div>
+                                                <button id="play-pause" class="btn btn-sm btn-primary me-2">
+                                                    <i class="fas fa-play"></i> Play
+                                                </button>
+                                                <button id="reset-simulation" class="btn btn-sm btn-secondary">
+                                                    <i class="fas fa-redo"></i> Reset
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card-body">
+                                        <input type="range" class="form-range" id="day-slider" min="1" max="30" value="1">
+                                        <div id="flow-visualization" class="mt-3 border rounded" style="height: 500px;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card mb-3">
+                                    <div class="card-header bg-light">
+                                        <i class="fas fa-chart-line me-2"></i>
+                                        Simulation Statistics
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="current-stats" class="mb-4">
+                                            <h6 class="text-center text-primary mb-3">Current Day Status</h6>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Total Capital:</span>
+                                                <span id="current-capital" class="fw-bold">$0</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>New Flows Today:</span>
+                                                <span id="current-new-flows" class="fw-bold">0</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between">
+                                                <span>Completed Flows Today:</span>
+                                                <span id="current-completed-flows" class="fw-bold">0</span>
+                                            </div>
+                                        </div>
+
+                                        <div id="final-stats">
+                                            <h6 class="text-center text-success mb-3">Final Projection</h6>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Initial Capital:</span>
+                                                <span id="initial-capital" class="fw-bold">$0</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Final Capital:</span>
+                                                <span id="final-capital" class="fw-bold">$0</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Total Yield:</span>
+                                                <span id="total-yield" class="fw-bold">$0</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between">
+                                                <span>Growth:</span>
+                                                <span id="growth-percentage" class="fw-bold text-success">0%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="card">
+                                    <div class="card-header bg-light">
+                                        <i class="fas fa-exchange-alt me-2"></i>
+                                        Flow Summary
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>Total Flows:</span>
+                                            <span id="total-flows" class="fw-bold">0</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>Completed Flows:</span>
+                                            <span id="completed-flows" class="fw-bold text-success">0</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between">
+                                            <span>Rejected Flows:</span>
+                                            <span id="rejected-flows" class="fw-bold text-danger">0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-medal me-2"></i>
+                        ScrollChain NFTs (Layer 45)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">Reputation-Backed NFTs</h6>
+                            <button id="create-nfts" class="btn btn-success btn-sm">
+                                <i class="fas fa-plus me-1"></i>
+                                Create Preset NFTs
+                            </button>
+                        </div>
+                        <hr>
+                    </div>
+                    
+                    <div id="nft-list" class="row">
+                        <div class="col-12 text-center py-5">
+                            <p class="text-muted mb-3">No NFTs available yet. Create the preset NFTs to view them.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // DOM elements
+    const startSimulationBtn = document.getElementById('start-simulation');
+    const loadingSpinner = document.getElementById('loading-spinner');
+    const simulationError = document.getElementById('simulation-error');
+    const simulationContainer = document.getElementById('simulation-container');
+    const simulationResults = document.getElementById('simulation-results');
+    const daySlider = document.getElementById('day-slider');
+    const dayCounter = document.getElementById('day-counter');
+    const playPauseBtn = document.getElementById('play-pause');
+    const resetSimulationBtn = document.getElementById('reset-simulation');
+    const createNftsBtn = document.getElementById('create-nfts');
+    const nftList = document.getElementById('nft-list');
+    
+    // Stats elements
+    const currentCapital = document.getElementById('current-capital');
+    const currentNewFlows = document.getElementById('current-new-flows');
+    const currentCompletedFlows = document.getElementById('current-completed-flows');
+    const initialCapital = document.getElementById('initial-capital');
+    const finalCapital = document.getElementById('final-capital');
+    const totalYield = document.getElementById('total-yield');
+    const growthPercentage = document.getElementById('growth-percentage');
+    const totalFlows = document.getElementById('total-flows');
+    const completedFlows = document.getElementById('completed-flows');
+    const rejectedFlows = document.getElementById('rejected-flows');
+    
+    // Simulation state
+    let simulationData = null;
+    let currentDay = 1;
+    let isPlaying = false;
+    let playInterval = null;
+    let svg = null;
+    let simulation = null;
+    
+    // Start simulation
+    startSimulationBtn.addEventListener('click', function() {
+        startSimulationBtn.disabled = true;
+        loadingSpinner.classList.remove('d-none');
+        simulationError.classList.add('d-none');
+        
+        fetch('/api/grid/simulate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                days: 30,
+                initial_capital: 10000
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(data => {
+                    throw new Error(data.error || 'Error generating simulation');
+                });
+            }
+            return response.json();
+        })
+        .then(data => {
+            simulationData = data.simulation;
+            simulationContainer.innerHTML = '';
+            simulationResults.classList.remove('d-none');
+            
+            // Initialize the visualization
+            initVisualization();
+            
+            // Update stats
+            updateStats();
+        })
+        .catch(error => {
+            simulationError.textContent = error.message;
+            simulationError.classList.remove('d-none');
+        })
+        .finally(() => {
+            startSimulationBtn.disabled = false;
+            loadingSpinner.classList.add('d-none');
+        });
+    });
+    
+    // Create NFTs
+    createNftsBtn.addEventListener('click', function() {
+        createNftsBtn.disabled = true;
+        createNftsBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Creating...';
+        
+        fetch('/api/grid/create_nfts', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(data => {
+                    throw new Error(data.error || 'Error creating NFTs');
+                });
+            }
+            return response.json();
+        })
+        .then(data => {
+            // Fetch all NFTs
+            return fetch('/api/grid/nfts');
+        })
+        .then(response => response.json())
+        .then(nftData => {
+            renderNFTs(nftData.nfts);
+        })
+        .catch(error => {
+            alert('Error: ' + error.message);
+        })
+        .finally(() => {
+            createNftsBtn.disabled = false;
+            createNftsBtn.innerHTML = '<i class="fas fa-plus me-1"></i> Create Preset NFTs';
+        });
+    });
+    
+    // Initialize visualization
+    function initVisualization() {
+        // Set up day slider
+        daySlider.max = simulationData.days;
+        daySlider.value = 1;
+        dayCounter.textContent = `Day: 1 of ${simulationData.days}`;
+        
+        // Set up play/pause button
+        playPauseBtn.addEventListener('click', togglePlay);
+        
+        // Set up reset button
+        resetSimulationBtn.addEventListener('click', resetSimulation);
+        
+        // Set up day slider
+        daySlider.addEventListener('input', function() {
+            currentDay = parseInt(this.value);
+            dayCounter.textContent = `Day: ${currentDay} of ${simulationData.days}`;
+            updateVisualization();
+        });
+        
+        // Create visualization
+        createVisualization();
+    }
+    
+    // Create visualization
+    function createVisualization() {
+        const container = document.getElementById('flow-visualization');
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+        
+        // Clear existing visualization
+        container.innerHTML = '';
+        
+        // Create SVG
+        svg = d3.select(container).append('svg')
+            .attr('width', width)
+            .attr('height', height);
+        
+        // Add arrow marker
+        svg.append('defs').append('marker')
+            .attr('id', 'arrow')
+            .attr('viewBox', '0 -5 10 10')
+            .attr('refX', 20)
+            .attr('refY', 0)
+            .attr('markerWidth', 6)
+            .attr('markerHeight', 6)
+            .attr('orient', 'auto')
+            .append('path')
+            .attr('d', 'M0,-5L10,0L0,5')
+            .attr('fill', '#666');
+        
+        // Create color scale for reputation
+        const colorScale = d3.scaleLinear()
+            .domain([0, 50, 100])
+            .range(['#ff8c00', '#6a9ccc', '#2e7d32'])
+            .interpolate(d3.interpolateRgb);
+        
+        // Add legend
+        const legend = svg.append('g')
+            .attr('class', 'legend')
+            .attr('transform', 'translate(20, 20)');
+        
+        // Reputation legend
+        legend.append('text')
+            .attr('x', 0)
+            .attr('y', 0)
+            .text('Reputation:')
+            .attr('font-weight', 'bold');
+        
+        const reputationLegendItems = [
+            { label: 'High (80-100)', color: colorScale(90) },
+            { label: 'Medium (40-79)', color: colorScale(60) },
+            { label: 'Low (0-39)', color: colorScale(20) }
+        ];
+        
+        reputationLegendItems.forEach((item, i) => {
+            legend.append('rect')
+                .attr('x', 0)
+                .attr('y', 10 + (i * 20))
+                .attr('width', 15)
+                .attr('height', 15)
+                .attr('fill', item.color);
+            
+            legend.append('text')
+                .attr('x', 20)
+                .attr('y', 22 + (i * 20))
+                .text(item.label)
+                .attr('font-size', '10px');
+        });
+        
+        // Flow type legend
+        legend.append('text')
+            .attr('x', 0)
+            .attr('y', 90)
+            .text('Flow Types:')
+            .attr('font-weight', 'bold');
+        
+        const flowLegendItems = [
+            { label: 'Standard', color: '#666' },
+            { label: 'Reputation-Based', color: '#2e7d32' },
+            { label: 'NFT-Backed', color: '#6200ea' },
+            { label: 'DAO-Governed', color: '#c62828' }
+        ];
+        
+        flowLegendItems.forEach((item, i) => {
+            legend.append('line')
+                .attr('x1', 0)
+                .attr('y1', 100 + (i * 20))
+                .attr('x2', 15)
+                .attr('y2', 100 + (i * 20))
+                .attr('stroke', item.color)
+                .attr('stroke-width', 2);
+            
+            legend.append('text')
+                .attr('x', 20)
+                .attr('y', 104 + (i * 20))
+                .text(item.label)
+                .attr('font-size', '10px');
+        });
+        
+        // Update visualization
+        updateVisualization();
+    }
+    
+    // Update visualization
+    function updateVisualization() {
+        if (!simulationData || !svg) return;
+        
+        const container = document.getElementById('flow-visualization');
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+        
+        // Clear nodes and links
+        svg.selectAll('.node').remove();
+        svg.selectAll('.link').remove();
+        
+        // Get entities
+        const entities = Object.entries(simulationData.entities).map(([id, data]) => ({
+            id,
+            reputation: data.reputation,
+            nftTier: data.nft_tier,
+            capital: getCurrentCapital(id),
+            x: Math.random() * width,
+            y: Math.random() * height
+        }));
+        
+        // Create color scale for reputation
+        const colorScale = d3.scaleLinear()
+            .domain([0, 50, 100])
+            .range(['#ff8c00', '#6a9ccc', '#2e7d32'])
+            .interpolate(d3.interpolateRgb);
+        
+        // Get active flows for the current day
+        const activeFlows = simulationData.flows.filter(flow => 
+            flow.day_created <= currentDay && 
+            (flow.day_completed >= currentDay || flow.day_completed === null) &&
+            flow.status !== 'rejected'
+        );
+        
+        // Create force simulation
+        simulation = d3.forceSimulation(entities)
+            .force('charge', d3.forceManyBody().strength(-300))
+            .force('center', d3.forceCenter(width / 2, height / 2))
+            .force('collision', d3.forceCollide().radius(30));
+        
+        // Create links
+        const links = svg.selectAll('.link')
+            .data(activeFlows)
+            .enter()
+            .append('path')
+            .attr('class', 'link')
+            .attr('stroke', d => {
+                switch (d.flow_type) {
+                    case 'reputation_based': return '#2e7d32';
+                    case 'nft_backed': return '#6200ea';
+                    case 'dao_governed': return '#c62828';
+                    default: return '#666';
+                }
+            })
+            .attr('stroke-width', d => 1 + (d.amount / 500))
+            .attr('fill', 'none')
+            .attr('marker-end', 'url(#arrow)');
+        
+        // Create nodes
+        const nodes = svg.selectAll('.node')
+            .data(entities)
+            .enter()
+            .append('g')
+            .attr('class', 'node')
+            .call(d3.drag()
+                .on('start', dragstarted)
+                .on('drag', dragged)
+                .on('end', dragended));
+        
+        // Add circles
+        nodes.append('circle')
+            .attr('r', d => 15 + (d.capital / 1000))
+            .attr('fill', d => colorScale(d.reputation))
+            .attr('stroke', '#333')
+            .attr('stroke-width', 2);
+        
+        // Add labels
+        nodes.append('text')
+            .attr('text-anchor', 'middle')
+            .attr('dy', 4)
+            .text(d => d.id)
+            .attr('fill', '#fff')
+            .attr('font-weight', 'bold')
+            .attr('font-size', '10px');
+        
+        // Add capital labels
+        nodes.append('text')
+            .attr('text-anchor', 'middle')
+            .attr('dy', 30)
+            .text(d => `$${Math.round(d.capital)}`)
+            .attr('fill', '#333')
+            .attr('font-size', '9px');
+        
+        // Add NFT tier badges
+        nodes.append('text')
+            .attr('text-anchor', 'middle')
+            .attr('dy', -20)
+            .text(d => d.nftTier !== 'none' ? d.nftTier.toUpperCase() : '')
+            .attr('fill', '#fff')
+            .attr('font-size', '8px')
+            .attr('font-weight', 'bold');
+        
+        // Update force simulation
+        simulation.on('tick', () => {
+            // Update node positions
+            nodes.attr('transform', d => `translate(${d.x},${d.y})`);
+            
+            // Update link paths
+            links.attr('d', d => {
+                const source = findEntityById(d.source_id);
+                const target = findEntityById(d.target_id);
+                
+                if (!source || !target || !source.x || !source.y || !target.x || !target.y) {
+                    return '';
+                }
+                
+                const dx = target.x - source.x;
+                const dy = target.y - source.y;
+                const dr = Math.sqrt(dx * dx + dy * dy) * 2;
+                
+                return `M${source.x},${source.y}A${dr},${dr} 0 0,1 ${target.x},${target.y}`;
+            });
+        });
+        
+        // Update stats
+        updateStats();
+        
+        // Drag functions
+        function dragstarted(event, d) {
+            if (!event.active) simulation.alphaTarget(0.3).restart();
+            d.fx = d.x;
+            d.fy = d.y;
+        }
+        
+        function dragged(event, d) {
+            d.fx = event.x;
+            d.fy = event.y;
+        }
+        
+        function dragended(event, d) {
+            if (!event.active) simulation.alphaTarget(0);
+            d.fx = null;
+            d.fy = null;
+        }
+    }
+    
+    // Helper function to find entity by ID
+    function findEntityById(id) {
+        const entity = d3.select(`.node[id="${id}"]`).datum();
+        if (entity) return entity;
+        
+        // If not found in D3 selection, find in raw data
+        const nodes = d3.selectAll('.node').data();
+        return nodes.find(n => n.id === id);
+    }
+    
+    // Get current capital for an entity on the current day
+    function getCurrentCapital(entityId) {
+        if (!simulationData) return 0;
+        
+        const dayIndex = Math.min(currentDay - 1, simulationData.daily_state.length - 1);
+        const dayState = simulationData.daily_state[dayIndex];
+        
+        if (dayState && dayState.entities && dayState.entities[entityId]) {
+            return dayState.entities[entityId].current_capital;
+        } else {
+            return simulationData.entities[entityId].initial_allocation || 0;
+        }
+    }
+    
+    // Update stats based on current day
+    function updateStats() {
+        if (!simulationData) return;
+        
+        // Get daily state for current day
+        const dayIndex = Math.min(currentDay - 1, simulationData.daily_state.length - 1);
+        const dayState = simulationData.daily_state[dayIndex];
+        
+        // Calculate total capital
+        const totalCapital = Object.values(dayState.entities).reduce(
+            (sum, entity) => sum + entity.current_capital, 
+            0
+        );
+        
+        // Update current stats
+        currentCapital.textContent = `$${Math.round(totalCapital).toLocaleString()}`;
+        currentNewFlows.textContent = dayState.new_flows.length;
+        currentCompletedFlows.textContent = dayState.completed_flows.length;
+        
+        // Update final stats
+        initialCapital.textContent = `$${Math.round(simulationData.summary.total_initial_capital).toLocaleString()}`;
+        finalCapital.textContent = `$${Math.round(simulationData.summary.total_final_capital).toLocaleString()}`;
+        totalYield.textContent = `$${Math.round(simulationData.summary.total_yield_earned).toLocaleString()}`;
+        growthPercentage.textContent = `+${simulationData.summary.growth_percentage.toFixed(2)}%`;
+        
+        // Update flow stats
+        totalFlows.textContent = simulationData.summary.total_flows;
+        completedFlows.textContent = simulationData.summary.completed_flows;
+        rejectedFlows.textContent = simulationData.summary.rejected_flows;
+    }
+    
+    // Toggle play/pause
+    function togglePlay() {
+        isPlaying = !isPlaying;
+        
+        if (isPlaying) {
+            playPauseBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+            
+            // Start the interval
+            playInterval = setInterval(() => {
+                if (currentDay >= simulationData.days) {
+                    isPlaying = false;
+                    playPauseBtn.innerHTML = '<i class="fas fa-play"></i> Play';
+                    clearInterval(playInterval);
+                    return;
+                }
+                
+                currentDay++;
+                daySlider.value = currentDay;
+                dayCounter.textContent = `Day: ${currentDay} of ${simulationData.days}`;
+                updateVisualization();
+            }, 1000);
+        } else {
+            playPauseBtn.innerHTML = '<i class="fas fa-play"></i> Play';
+            clearInterval(playInterval);
+        }
+    }
+    
+    // Reset simulation
+    function resetSimulation() {
+        currentDay = 1;
+        daySlider.value = 1;
+        dayCounter.textContent = `Day: 1 of ${simulationData.days}`;
+        
+        if (isPlaying) {
+            isPlaying = false;
+            playPauseBtn.innerHTML = '<i class="fas fa-play"></i> Play';
+            clearInterval(playInterval);
+        }
+        
+        updateVisualization();
+    }
+    
+    // Render NFTs
+    function renderNFTs(nfts) {
+        if (!nfts || nfts.length === 0) {
+            nftList.innerHTML = `
+                <div class="col-12 text-center py-5">
+                    <p class="text-muted mb-3">No NFTs available yet. Create the preset NFTs to view them.</p>
+                </div>
+            `;
+            return;
+        }
+        
+        // Sort NFTs by name
+        const sortedNfts = Array.isArray(nfts) ? nfts : Object.values(nfts);
+        
+        let html = '';
+        
+        sortedNfts.forEach(nft => {
+            // Determine icon based on realm
+            let icon = 'certificate';
+            if (nft.realm.includes('solar')) icon = 'sun';
+            else if (nft.realm.includes('construction')) icon = 'hard-hat';
+            else if (nft.realm.includes('mint')) icon = 'coins';
+            else if (nft.realm.includes('core')) icon = 'award';
+            
+            html += `
+                <div class="col-md-3 mb-3">
+                    <div class="card h-100 border-primary">
+                        <div class="card-header bg-primary text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span>${nft.name}</span>
+                                <span><i class="fas fa-${icon}"></i></span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="text-center mb-3">
+                                <div class="bg-light p-3 rounded">
+                                    <i class="fas fa-${icon} fa-3x text-primary"></i>
+                                </div>
+                            </div>
+                            <div class="small">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Realm:</span>
+                                    <span class="fw-bold">${nft.realm}</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>CID:</span>
+                                    <span class="fw-bold text-truncate" style="max-width: 100px;">${nft.cid}</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Purpose:</span>
+                                    <span class="fw-bold text-truncate" style="max-width: 150px;">${nft.purpose}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-light">
+                            <button class="btn btn-sm btn-outline-primary w-100" onclick="alert('NFT details view not implemented')">
+                                <i class="fas fa-info-circle me-1"></i>
+                                View Details
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        nftList.innerHTML = html;
+    }
+    
+    // Check for existing NFTs on page load
+    fetch('/api/grid/nfts')
+        .then(response => response.json())
+        .then(data => {
+            if (!data.error && data.nfts && Object.keys(data.nfts).length > 0) {
+                renderNFTs(data.nfts);
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching NFTs:', error);
+        });
+});
+</script>
+{% endblock %}
