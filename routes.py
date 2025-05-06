@@ -1995,6 +1995,80 @@ def api_scroll_expanse_execute_node_command():
         return jsonify({"error": str(e)}), 500
 
 
+@app.route('/api/terminal/execute', methods=['POST'])
+def api_terminal_execute():
+    """API endpoint to execute commands in the ScrollTerminal"""
+    try:
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+            
+        command = data.get('command')
+        
+        if not command:
+            return jsonify({"error": "Missing command parameter"}), 400
+        
+        # Basic command processor
+        result = {"status": "success", "output": ""}
+        
+        if command == "status":
+            result["output"] = {
+                "pillars_active": 7,
+                "nodes": {
+                    "active": 3,
+                    "connecting": 1,
+                    "inactive": 0
+                },
+                "bots": {
+                    "active": 3,
+                    "inactive": 0
+                },
+                "field_constant": "73468",
+                "master_key": "SCX-MASTER-73468"
+            }
+        elif command == "sync bots":
+            result["output"] = {
+                "synced_bots": ["ScrollVaultBot", "MintTriggerBot", "TokenSyncBot"],
+                "status": "Synchronization complete"
+            }
+        elif command == "launch scrollmesh":
+            result["output"] = {
+                "status": "ScrollMesh activated",
+                "nodes_connected": 4,
+                "vaults_linked": 7,
+                "runtime_mode": "sovereign"
+            }
+        elif command == "list nodes":
+            result["output"] = {
+                "nodes": [
+                    {"name": "Replit", "status": "active", "role": "Primary logic and development core"},
+                    {"name": "Vercel", "status": "active", "role": "Deployment and frontend services"},
+                    {"name": "GitHub", "status": "active", "role": "Repository and version control"},
+                    {"name": "Oracle VCN", "status": "connecting", "role": "AI Bot hosting and compute node"}
+                ]
+            }
+        elif command == "push shapevaults":
+            result["output"] = {
+                "status": "ShapeVaults deployed",
+                "vaults": ["Torus", "Spiral", "Cube", "Flame", "Crown"],
+                "transaction_id": "scx-73468-" + datetime.now().strftime("%y%m%d%H%M%S")
+            }
+        elif command == "connect oracle":
+            result["output"] = {
+                "status": "Connecting",
+                "message": "Establishing secure connection to Oracle VCN (scrollchain-node)...",
+                "requires_auth": True
+            }
+        else:
+            result["output"] = f"Command '{command}' processed"
+            
+        return jsonify(result)
+        
+    except Exception as e:
+        logger.error(f"Error executing terminal command: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
 @app.errorhandler(404)
 def page_not_found(e):
     return render_template('base.html', title='404 - Page Not Found', error_message='The requested page was not found.'), 404

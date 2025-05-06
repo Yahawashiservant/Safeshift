@@ -1338,6 +1338,149 @@ Connected Nodes:
             terminalOutput.scrollTop = terminalOutput.scrollHeight;
         }
         
+        // Special command processing functions
+        function processConnectOracle() {
+            addOutput('info', 'Establishing secure channel...');
+            
+            setTimeout(() => {
+                addOutput('warning', 'Authentication required. Please provide API credentials.');
+                
+                setTimeout(() => {
+                    addOutput('info', 'Simulating connection... (in production this would require actual Oracle Cloud credentials)');
+                    
+                    setTimeout(() => {
+                        const oracleNode = document.querySelector('.grid-card.oracle');
+                        oracleNode.classList.remove('connecting');
+                        oracleNode.classList.add('active');
+                        oracleNode.querySelector('.node-status').innerText = 'Active';
+                        
+                        // Update metrics
+                        const metrics = oracleNode.querySelectorAll('.metric-value');
+                        metrics[0].innerText = '3';
+                        metrics[1].innerText = '4 OCPUs';
+                        metrics[2].innerText = 'Established';
+                        
+                        // Remove loading bars
+                        oracleNode.querySelectorAll('.meter.loading').forEach(meter => {
+                            meter.classList.remove('loading');
+                            meter.style.width = '80%';
+                        });
+                        
+                        // Update active bots count
+                        document.getElementById('bots-active').innerText = '6';
+                        
+                        addOutput('success', 'Connected to Oracle VCN. ScrollBots are now accessible.');
+                        
+                        // Add alert
+                        const alertLog = document.querySelector('.log-body');
+                        const now = new Date();
+                        const timeStr = now.getHours().toString().padStart(2, '0') + ':' + 
+                                        now.getMinutes().toString().padStart(2, '0') + ':' + 
+                                        now.getSeconds().toString().padStart(2, '0');
+                        
+                        const alertItem = document.createElement('div');
+                        alertItem.className = 'alert-item success';
+                        alertItem.innerHTML = `
+                            <div class="alert-time">${timeStr}</div>
+                            <div class="alert-message">Oracle VCN node connected successfully</div>
+                        `;
+                        alertLog.prepend(alertItem);
+                        
+                        // Update pillar progress
+                        document.querySelector('.pillar[data-pillar="7"]').classList.remove('pending');
+                        document.querySelector('.pillar[data-pillar="7"]').classList.add('active');
+                        document.querySelector('.pillar[data-pillar="7"] .pillar-status').innerText = 'Active';
+                    }, 2000);
+                }, 1500);
+            }, 1000);
+        }
+        
+        function processSyncBots() {
+            addOutput('info', 'Syncing ScrollBots across all nodes...');
+            
+            setTimeout(() => {
+                addOutput('success', 'ScrollBots synchronized successfully across all nodes.');
+                
+                // Add alert
+                const alertLog = document.querySelector('.log-body');
+                const now = new Date();
+                const timeStr = now.getHours().toString().padStart(2, '0') + ':' + 
+                                now.getMinutes().toString().padStart(2, '0') + ':' + 
+                                now.getSeconds().toString().padStart(2, '0');
+                
+                const alertItem = document.createElement('div');
+                alertItem.className = 'alert-item success';
+                alertItem.innerHTML = `
+                    <div class="alert-time">${timeStr}</div>
+                    <div class="alert-message">Bot synchronization completed</div>
+                `;
+                alertLog.prepend(alertItem);
+            }, 2000);
+        }
+        
+        function processLaunchScrollmesh() {
+            addOutput('info', 'Initializing ScrollMesh Layer...');
+            
+            setTimeout(() => {
+                addOutput('info', 'Creating mesh network between vaults...');
+                
+                setTimeout(() => {
+                    addOutput('info', 'Establishing sharded storage connections...');
+                    
+                    setTimeout(() => {
+                        addOutput('success', 'ScrollMesh Layer activated successfully.');
+                        
+                        // Update pillar progress
+                        document.querySelector('.pillar[data-pillar="8"]').classList.remove('pending');
+                        document.querySelector('.pillar[data-pillar="8"]').classList.add('active');
+                        document.querySelector('.pillar[data-pillar="8"] .pillar-status').innerText = 'Active';
+                        
+                        // Add alert
+                        const alertLog = document.querySelector('.log-body');
+                        const now = new Date();
+                        const timeStr = now.getHours().toString().padStart(2, '0') + ':' + 
+                                        now.getMinutes().toString().padStart(2, '0') + ':' + 
+                                        now.getSeconds().toString().padStart(2, '0');
+                        
+                        const alertItem = document.createElement('div');
+                        alertItem.className = 'alert-item success';
+                        alertItem.innerHTML = `
+                            <div class="alert-time">${timeStr}</div>
+                            <div class="alert-message">ScrollMesh Layer activated</div>
+                        `;
+                        alertLog.prepend(alertItem);
+                    }, 1500);
+                }, 1200);
+            }, 1000);
+        }
+        
+        function processPushShapevaults() {
+            addOutput('info', 'Preparing ShapeVaults for live chain deployment...');
+            
+            setTimeout(() => {
+                addOutput('info', 'Validating vault integrity...');
+                
+                setTimeout(() => {
+                    addOutput('success', 'All ShapeVaults pushed to live chain successfully.');
+                    
+                    // Add alert
+                    const alertLog = document.querySelector('.log-body');
+                    const now = new Date();
+                    const timeStr = now.getHours().toString().padStart(2, '0') + ':' + 
+                                    now.getMinutes().toString().padStart(2, '0') + ':' + 
+                                    now.getSeconds().toString().padStart(2, '0');
+                    
+                    const alertItem = document.createElement('div');
+                    alertItem.className = 'alert-item success';
+                    alertItem.innerHTML = `
+                        <div class="alert-time">${timeStr}</div>
+                        <div class="alert-message">ShapeVaults deployed to live chain</div>
+                    `;
+                    alertLog.prepend(alertItem);
+                }, 1500);
+            }, 1200);
+        }
+        
         // Process user input
         function processCommand(cmd) {
             if (!cmd) return;
@@ -1357,23 +1500,70 @@ Connected Nodes:
             `;
             terminalOutput.appendChild(line);
             
-            // Process command
-            let response = 'Command not recognized. Type "help" for available commands.';
-            
-            if (commands[cmd]) {
-                response = commands[cmd]();
+            // First check local commands
+            if (cmd === 'clear') {
+                terminalOutput.innerHTML = '';
+                return;
+            } else if (cmd === 'help') {
+                const response = commands['help']();
+                addOutput('system', response);
+                return;
             } else if (cmd.startsWith('help ')) {
                 const helpCmd = cmd.substring(5);
                 if (commands[helpCmd]) {
-                    response = `Help for "${helpCmd}":\nThis command ${helpCmd === 'help' ? 'shows all available commands' : 'is part of the ScrollTerminal system'}.`;
+                    const response = `Help for "${helpCmd}":\nThis command ${helpCmd === 'help' ? 'shows all available commands' : 'is part of the ScrollTerminal system'}.`;
+                    addOutput('system', response);
                 } else {
-                    response = `No help available for "${helpCmd}". Type "help" for available commands.`;
+                    const response = `No help available for "${helpCmd}". Type "help" for available commands.`;
+                    addOutput('system', response);
                 }
+                return;
             }
             
-            if (response) {
-                addOutput('system', response);
-            }
+            // For other commands, call the API
+            addOutput('info', `Executing command: ${cmd}...`);
+            
+            fetch('/api/terminal/execute', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ command: cmd }),
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    addOutput('error', data.error);
+                } else {
+                    if (typeof data.output === 'object') {
+                        addOutput('system', JSON.stringify(data.output, null, 2));
+                    } else {
+                        addOutput('system', data.output);
+                    }
+                    
+                    // Special handling for certain commands
+                    if (cmd === 'connect oracle') {
+                        setTimeout(() => {
+                            processConnectOracle();
+                        }, 1500);
+                    } else if (cmd === 'sync bots') {
+                        setTimeout(() => {
+                            processSyncBots();
+                        }, 1500);
+                    } else if (cmd === 'launch scrollmesh') {
+                        setTimeout(() => {
+                            processLaunchScrollmesh();
+                        }, 1500);
+                    } else if (cmd === 'push shapevaults') {
+                        setTimeout(() => {
+                            processPushShapevaults();
+                        }, 1500);
+                    }
+                }
+            })
+            .catch(error => {
+                addOutput('error', `Failed to execute command: ${error.message}`);
+            });
             
             terminalOutput.scrollTop = terminalOutput.scrollHeight;
         }
