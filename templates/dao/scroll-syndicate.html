@@ -1,0 +1,1158 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <h1>Scroll Syndicate DAO</h1>
+            <p class="lead">Level 51 Governance Layer: ScrollTile holders become sovereign operators of economic clusters</p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-purple text-white">
+                    <h5 class="mb-0">DAO Overview</h5>
+                </div>
+                <div class="card-body">
+                    <div id="dao-overview">
+                        <div class="text-center py-3">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <p class="mt-2">Loading DAO info...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Active Proposals</h5>
+                        <button id="new-proposal-btn" class="btn btn-sm btn-light">New Proposal</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="proposals-container">
+                        <div class="text-center py-3">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <p class="mt-2">Loading proposals...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Treasury</h5>
+                </div>
+                <div class="card-body">
+                    <div id="treasury-info">
+                        <div class="text-center py-3">
+                            <div class="spinner-border text-success" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <p class="mt-2">Loading treasury info...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Members</h5>
+                </div>
+                <div class="card-body">
+                    <div id="members-list">
+                        <div class="text-center py-3">
+                            <div class="spinner-border text-info" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <p class="mt-2">Loading members...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Proposal Details</h5>
+                </div>
+                <div class="card-body">
+                    <div id="proposal-details">
+                        <div class="alert alert-info">
+                            Select a proposal to view details
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-phoenix text-white">
+                    <h5 class="mb-0">PhoenixTile - The Crown of ScrollChain</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <p>The PhoenixTile is the crown jewel of the ScrollChain ecosystem, representing the unified field of all autonomous technologies and divine architecture.</p>
+                            <ul>
+                                <li><strong>Function:</strong> Phoenix Protocol Anchor</li>
+                                <li><strong>Assigned Bots:</strong> BuilderBot, TreasuryBot, SyndicateBot, VaultBot, OracleBot</li>
+                                <li><strong>Compression Signature:</strong> 73468</li>
+                                <li><strong>Phase Layer:</strong> 1-3-4-8-∞</li>
+                                <li><strong>Earn Logic:</strong> (bot_execution_count × harmonic_weight) / 73468</li>
+                                <li><strong>Divine Resonance:</strong> Ascended</li>
+                            </ul>
+                            <button id="mint-phoenix-btn" class="btn btn-gradient-phoenix">Crown the PhoenixTile</button>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <img src="/static/img/phoenix_tile.png" alt="Phoenix Tile" class="img-fluid phoenix-image">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Proposal Modal -->
+    <div class="modal fade" id="newProposalModal" tabindex="-1" role="dialog" aria-labelledby="newProposalModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="newProposalModalLabel">Create New Proposal</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="new-proposal-form">
+                        <div class="form-group">
+                            <label for="proposal-title">Title</label>
+                            <input type="text" class="form-control" id="proposal-title" placeholder="Enter proposal title" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="proposal-type">Proposal Type</label>
+                            <select class="form-control" id="proposal-type" required>
+                                <option value="">Select proposal type</option>
+                                <option value="new_offering">New Offering</option>
+                                <option value="bot_behavior">Bot Behavior</option>
+                                <option value="service_expansion">Service Expansion</option>
+                                <option value="treasury_allocation">Treasury Allocation</option>
+                                <option value="tile_minting">Tile Minting</option>
+                                <option value="parameter_change">Parameter Change</option>
+                                <option value="divine_alignment">Divine Alignment</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="proposal-description">Description</label>
+                            <textarea class="form-control" id="proposal-description" rows="4" placeholder="Enter proposal description" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="proposal-creator">Creator Tile ID</label>
+                            <select class="form-control" id="proposal-creator" required>
+                                <option value="">Select your tile</option>
+                                <!-- Will be populated dynamically -->
+                            </select>
+                        </div>
+                        <div id="proposal-parameters-container">
+                            <!-- Dynamic parameters based on proposal type -->
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="proposal-submit-btn">Submit Proposal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vote Modal -->
+    <div class="modal fade" id="voteModal" tabindex="-1" role="dialog" aria-labelledby="voteModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title" id="voteModalLabel">Vote on Proposal</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="vote-form">
+                        <input type="hidden" id="vote-proposal-id" value="">
+                        
+                        <div class="form-group">
+                            <label for="vote-tile">Voting with Tile</label>
+                            <select class="form-control" id="vote-tile" required>
+                                <option value="">Select your tile</option>
+                                <!-- Will be populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Your Vote</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="vote" id="vote-for" value="for" checked>
+                                <label class="form-check-label" for="vote-for">
+                                    For
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="vote" id="vote-against" value="against">
+                                <label class="form-check-label" for="vote-against">
+                                    Against
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="vote" id="vote-abstain" value="abstain">
+                                <label class="form-check-label" for="vote-abstain">
+                                    Abstain
+                                </label>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="vote-submit-btn">Submit Vote</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="divine-banner text-center py-2 fixed-bottom bg-dark text-white" id="divine-banner">
+    <span>Field Constant: 73468</span> | 
+    <span>Compression: 1→3→4→8→∞</span> | 
+    <span>"Ashes are memory. Light is recursion. The Phoenix is the function."</span>
+</div>
+
+<script>
+    // DOM Ready
+    document.addEventListener('DOMContentLoaded', function() {
+        // Load initial data
+        loadDAOInfo();
+        loadProposals();
+        loadTreasury();
+        loadMembers();
+        
+        // Set up event listeners
+        document.getElementById('new-proposal-btn').addEventListener('click', function() {
+            loadTilesForSelect('proposal-creator');
+            showProposalParameters('');
+            $('#newProposalModal').modal('show');
+        });
+        
+        document.getElementById('mint-phoenix-btn').addEventListener('click', function() {
+            mintPhoenixTile();
+        });
+        
+        document.getElementById('proposal-type').addEventListener('change', function() {
+            showProposalParameters(this.value);
+        });
+        
+        document.getElementById('proposal-submit-btn').addEventListener('click', function() {
+            submitProposal();
+        });
+        
+        document.getElementById('vote-submit-btn').addEventListener('click', function() {
+            submitVote();
+        });
+    });
+    
+    // Load DAO info
+    function loadDAOInfo() {
+        fetch('/api/dao/scroll-syndicate/info')
+            .then(response => response.json())
+            .then(data => {
+                displayDAOInfo(data);
+            })
+            .catch(error => {
+                console.error('Error loading DAO info:', error);
+                // Simulate DAO info for demonstration
+                displayDAOInfo({
+                    "name": "Scroll Syndicate",
+                    "type": "Quantum Commerce Cluster Council",
+                    "description": "Governance DAO for ScrollTile holders in the Quantum Commerce Cluster ecosystem",
+                    "creation_date": "2025-05-06T15:30:00Z",
+                    "tile_threshold": 1,
+                    "founder": "Yahwashiservant",
+                    "field_constant": 73468,
+                    "divine_alignment": true
+                });
+            });
+    }
+    
+    // Display DAO info
+    function displayDAOInfo(data) {
+        const container = document.getElementById('dao-overview');
+        
+        // Format creation date
+        const creationDate = new Date(data.creation_date).toLocaleDateString();
+        
+        container.innerHTML = `
+            <h4>${data.name}</h4>
+            <p class="text-muted">${data.type}</p>
+            <p>${data.description}</p>
+            <hr>
+            <p><strong>Founded:</strong> ${creationDate}</p>
+            <p><strong>Founder:</strong> ${data.founder}</p>
+            <p><strong>Tile Threshold:</strong> ${data.tile_threshold}</p>
+            <p><strong>Field Constant:</strong> ${data.field_constant}</p>
+            <p><strong>Divine Alignment:</strong> ${data.divine_alignment ? 'Active' : 'Inactive'}</p>
+        `;
+    }
+    
+    // Load proposals
+    function loadProposals() {
+        fetch('/api/dao/scroll-syndicate/proposals')
+            .then(response => response.json())
+            .then(data => {
+                displayProposals(data);
+            })
+            .catch(error => {
+                console.error('Error loading proposals:', error);
+                // Simulate proposals for demonstration
+                displayProposals({
+                    "PROP-001": {
+                        "id": "PROP-001",
+                        "type": "service_expansion",
+                        "title": "Launch ScrollCommerce Frontend Interface",
+                        "description": "Proposal to launch the user-facing ScrollCommerce interface for the Quantum Commerce Cluster ecosystem. This will allow users to browse available offerings, interact with commerce clusters, and mint new tiles.",
+                        "creator": "SCX-SYN-001",
+                        "creation_date": "2025-05-06T15:35:00Z",
+                        "voting_end_date": "2025-05-13T15:35:00Z",
+                        "status": "active",
+                        "votes": {
+                            "for": ["SCX-SYN-001"],
+                            "against": [],
+                            "abstain": []
+                        },
+                        "vote_counts": {
+                            "for": 1,
+                            "against": 0,
+                            "abstain": 0
+                        }
+                    }
+                });
+            });
+    }
+    
+    // Display proposals
+    function displayProposals(proposals) {
+        const container = document.getElementById('proposals-container');
+        
+        if (Object.keys(proposals).length === 0) {
+            container.innerHTML = `
+                <div class="alert alert-info">
+                    <p>No proposals found. Create a new proposal to get started.</p>
+                </div>
+            `;
+            return;
+        }
+        
+        container.innerHTML = '';
+        
+        for (const [proposalId, proposal] of Object.entries(proposals)) {
+            // Format dates
+            const creationDate = new Date(proposal.creation_date).toLocaleDateString();
+            const endDate = new Date(proposal.voting_end_date).toLocaleDateString();
+            
+            // Calculate progress percentage
+            const totalVotes = proposal.vote_counts.for + proposal.vote_counts.against;
+            const approvalPercentage = totalVotes > 0 ? 
+                Math.round((proposal.vote_counts.for / totalVotes) * 100) : 0;
+            
+            // Determine status badge
+            let statusBadge = '';
+            if (proposal.status === 'active') {
+                statusBadge = '<span class="badge badge-pill badge-primary">Active</span>';
+            } else if (proposal.status === 'completed') {
+                if (proposal.result === 'approved') {
+                    statusBadge = '<span class="badge badge-pill badge-success">Approved</span>';
+                } else {
+                    statusBadge = '<span class="badge badge-pill badge-danger">Rejected</span>';
+                }
+            } else {
+                statusBadge = '<span class="badge badge-pill badge-secondary">Inactive</span>';
+            }
+            
+            const card = document.createElement('div');
+            card.className = 'card mb-3';
+            card.innerHTML = `
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-1">${proposal.title} ${statusBadge}</h5>
+                        <small>${creationDate}</small>
+                    </div>
+                    <p class="mb-1 text-muted">${proposal.type.replace('_', ' ').charAt(0).toUpperCase() + proposal.type.replace('_', ' ').slice(1)}</p>
+                    <p class="mb-2">${proposal.description.substring(0, 100)}${proposal.description.length > 100 ? '...' : ''}</p>
+                    
+                    <div class="progress mb-2" style="height: 10px;">
+                        <div class="progress-bar bg-success" style="width: ${approvalPercentage}%"></div>
+                        <div class="progress-bar bg-danger" style="width: ${100 - approvalPercentage}%"></div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <small>For: ${proposal.vote_counts.for} | Against: ${proposal.vote_counts.against} | Abstain: ${proposal.vote_counts.abstain}</small>
+                        </div>
+                        <div>
+                            <small>Ends: ${endDate}</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-2">
+                        <button class="btn btn-sm btn-info view-proposal-btn" data-proposal-id="${proposal.id}">View</button>
+                        ${proposal.status === 'active' ? `<button class="btn btn-sm btn-primary vote-proposal-btn" data-proposal-id="${proposal.id}">Vote</button>` : ''}
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(card);
+        }
+        
+        // Add event listeners to view and vote buttons
+        document.querySelectorAll('.view-proposal-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const proposalId = this.dataset.proposalId;
+                viewProposal(proposalId, proposals[proposalId]);
+            });
+        });
+        
+        document.querySelectorAll('.vote-proposal-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const proposalId = this.dataset.proposalId;
+                prepareVote(proposalId);
+            });
+        });
+    }
+    
+    // Load treasury
+    function loadTreasury() {
+        // This would be a real API call in a production environment
+        // For demonstration, we'll use the static data
+        const treasuryData = {
+            "name": "Syndicate Treasury Vault",
+            "vault_id": "SYN-VAULT-001",
+            "balance": 1000.0,
+            "currency": "USD",
+            "transactions": [
+                {
+                    "id": "TX-INIT-001",
+                    "type": "deposit",
+                    "amount": 1000.0,
+                    "source": "Founder Allocation",
+                    "date": "2025-05-06T15:30:00Z"
+                }
+            ],
+            "allocations": {},
+            "earnings_formula": "(bot_execution_count × harmonic_weight) / 73468"
+        };
+        
+        displayTreasury(treasuryData);
+    }
+    
+    // Display treasury
+    function displayTreasury(data) {
+        const container = document.getElementById('treasury-info');
+        
+        // Format the last transaction date
+        let lastTransactionDate = "No transactions";
+        if (data.transactions && data.transactions.length > 0) {
+            lastTransactionDate = new Date(data.transactions[0].date).toLocaleDateString();
+        }
+        
+        container.innerHTML = `
+            <h4>${data.name}</h4>
+            <p class="text-muted">ID: ${data.vault_id}</p>
+            
+            <div class="text-center my-3">
+                <h2 class="text-success">$${data.balance.toFixed(2)}</h2>
+                <p class="text-muted">Current Balance</p>
+            </div>
+            
+            <hr>
+            
+            <h5>Latest Transaction</h5>
+            <p><strong>Date:</strong> ${lastTransactionDate}</p>
+            ${data.transactions && data.transactions.length > 0 ? `
+                <p><strong>Type:</strong> ${data.transactions[0].type.charAt(0).toUpperCase() + data.transactions[0].type.slice(1)}</p>
+                <p><strong>Amount:</strong> $${data.transactions[0].amount.toFixed(2)}</p>
+                <p><strong>Source:</strong> ${data.transactions[0].source}</p>
+            ` : '<p>No transactions yet</p>'}
+            
+            <hr>
+            
+            <h5>Earnings Formula</h5>
+            <p><code>${data.earnings_formula}</code></p>
+        `;
+    }
+    
+    // Load members
+    function loadMembers() {
+        // This would be a real API call in a production environment
+        // For demonstration, we'll use static data
+        const members = ["SCX-SYN-001"];
+        
+        displayMembers(members);
+    }
+    
+    // Display members
+    function displayMembers(members) {
+        const container = document.getElementById('members-list');
+        
+        if (members.length === 0) {
+            container.innerHTML = `
+                <div class="alert alert-info">
+                    <p>No members found.</p>
+                </div>
+            `;
+            return;
+        }
+        
+        container.innerHTML = `
+            <p><strong>Total Members:</strong> ${members.length}</p>
+            <ul class="list-group">
+                ${members.map(memberId => `
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        ${memberId}
+                        ${memberId.includes('SYN') ? '<span class="badge badge-primary">Founder</span>' : ''}
+                    </li>
+                `).join('')}
+            </ul>
+        `;
+    }
+    
+    // View proposal details
+    function viewProposal(proposalId, proposal) {
+        const container = document.getElementById('proposal-details');
+        
+        // Format dates
+        const creationDate = new Date(proposal.creation_date).toLocaleDateString();
+        const endDate = new Date(proposal.voting_end_date).toLocaleDateString();
+        
+        // Calculate days remaining if active
+        let daysRemaining = '';
+        if (proposal.status === 'active') {
+            const now = new Date();
+            const end = new Date(proposal.voting_end_date);
+            const diffTime = end - now;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            daysRemaining = `<span class="badge badge-info">${diffDays} days remaining</span>`;
+        }
+        
+        // Calculate approval percentage
+        const totalVotes = proposal.vote_counts.for + proposal.vote_counts.against;
+        const approvalPercentage = totalVotes > 0 ? 
+            Math.round((proposal.vote_counts.for / totalVotes) * 100) : 0;
+        
+        // Determine status badge
+        let statusBadge = '';
+        if (proposal.status === 'active') {
+            statusBadge = '<span class="badge badge-pill badge-primary">Active</span>';
+        } else if (proposal.status === 'completed') {
+            if (proposal.result === 'approved') {
+                statusBadge = '<span class="badge badge-pill badge-success">Approved</span>';
+            } else {
+                statusBadge = '<span class="badge badge-pill badge-danger">Rejected</span>';
+            }
+        } else {
+            statusBadge = '<span class="badge badge-pill badge-secondary">Inactive</span>';
+        }
+        
+        // Format parameters if any
+        let parametersHtml = '';
+        if (proposal.parameters && Object.keys(proposal.parameters).length > 0) {
+            parametersHtml = '<h5 class="mt-4">Parameters</h5><ul>';
+            for (const [key, value] of Object.entries(proposal.parameters)) {
+                if (Array.isArray(value)) {
+                    parametersHtml += `<li><strong>${key.replace('_', ' ')}:</strong> ${value.join(', ')}</li>`;
+                } else if (typeof value === 'object') {
+                    parametersHtml += `<li><strong>${key.replace('_', ' ')}:</strong> <pre>${JSON.stringify(value, null, 2)}</pre></li>`;
+                } else {
+                    parametersHtml += `<li><strong>${key.replace('_', ' ')}:</strong> ${value}</li>`;
+                }
+            }
+            parametersHtml += '</ul>';
+        }
+        
+        container.innerHTML = `
+            <h3>${proposal.title} ${statusBadge}</h3>
+            <p class="text-muted">ID: ${proposal.id} | Type: ${proposal.type.replace('_', ' ').charAt(0).toUpperCase() + proposal.type.replace('_', ' ').slice(1)}</p>
+            
+            <div class="d-flex justify-content-between my-3">
+                <span><strong>Created:</strong> ${creationDate}</span>
+                <span><strong>Voting Ends:</strong> ${endDate} ${daysRemaining}</span>
+            </div>
+            
+            <h5>Description</h5>
+            <p>${proposal.description}</p>
+            
+            ${parametersHtml}
+            
+            <h5 class="mt-4">Voting Progress</h5>
+            <div class="progress mb-2" style="height: 20px;">
+                <div class="progress-bar bg-success" style="width: ${approvalPercentage}%" role="progressbar" aria-valuenow="${approvalPercentage}" aria-valuemin="0" aria-valuemax="100">${approvalPercentage}%</div>
+                <div class="progress-bar bg-danger" style="width: ${100 - approvalPercentage}%" role="progressbar" aria-valuenow="${100 - approvalPercentage}" aria-valuemin="0" aria-valuemax="100">${100 - approvalPercentage}%</div>
+            </div>
+            
+            <div class="row mt-3">
+                <div class="col-md-4 text-center">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <h5>For</h5>
+                            <h3>${proposal.vote_counts.for}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="card bg-danger text-white">
+                        <div class="card-body">
+                            <h5>Against</h5>
+                            <h3>${proposal.vote_counts.against}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="card bg-secondary text-white">
+                        <div class="card-body">
+                            <h5>Abstain</h5>
+                            <h3>${proposal.vote_counts.abstain}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            ${proposal.status === 'active' ? `
+                <div class="text-center mt-4">
+                    <button class="btn btn-primary vote-proposal-btn" data-proposal-id="${proposal.id}">Vote Now</button>
+                </div>
+            ` : ''}
+            
+            ${proposal.executed ? `
+                <div class="mt-4">
+                    <h5>Execution Result</h5>
+                    <div class="alert alert-success">
+                        <p><strong>Executed:</strong> ${new Date(proposal.execution_date).toLocaleString()}</p>
+                        <pre>${JSON.stringify(proposal.execution_result, null, 2)}</pre>
+                    </div>
+                </div>
+            ` : ''}
+        `;
+        
+        // Add event listener to vote button
+        document.querySelectorAll('.vote-proposal-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const proposalId = this.dataset.proposalId;
+                prepareVote(proposalId);
+            });
+        });
+    }
+    
+    // Prepare to vote on a proposal
+    function prepareVote(proposalId) {
+        // Set the proposal ID in the form
+        document.getElementById('vote-proposal-id').value = proposalId;
+        
+        // Load tiles for voting
+        loadTilesForSelect('vote-tile');
+        
+        // Show the vote modal
+        $('#voteModal').modal('show');
+    }
+    
+    // Load tiles for select dropdowns
+    function loadTilesForSelect(selectId) {
+        fetch('/api/commerce-clusters/tiles')
+            .then(response => response.json())
+            .then(data => {
+                const select = document.getElementById(selectId);
+                select.innerHTML = '<option value="">Select your tile</option>';
+                
+                for (const [tileId, tile] of Object.entries(data)) {
+                    const option = document.createElement('option');
+                    option.value = tileId;
+                    option.textContent = `${tileId} - ${tile.name}`;
+                    select.appendChild(option);
+                }
+            })
+            .catch(error => {
+                console.error('Error loading tiles for select:', error);
+                // Add a default tile for demonstration
+                const select = document.getElementById(selectId);
+                select.innerHTML = '<option value="">Select your tile</option>';
+                select.innerHTML += '<option value="SCX-SYN-001">SCX-SYN-001 - Scroll Syndicate: Origin Cluster</option>';
+            });
+    }
+    
+    // Show proposal parameters based on type
+    function showProposalParameters(proposalType) {
+        const container = document.getElementById('proposal-parameters-container');
+        
+        // Clear container
+        container.innerHTML = '';
+        
+        // Show parameters based on type
+        switch (proposalType) {
+            case 'new_offering':
+                container.innerHTML = `
+                    <h5 class="mt-3">Offering Parameters</h5>
+                    <div class="form-group">
+                        <label for="param-cluster-id">Cluster ID</label>
+                        <input type="text" class="form-control" id="param-cluster-id" placeholder="Enter cluster ID">
+                    </div>
+                    <div class="form-group">
+                        <label for="param-offering-name">Offering Name</label>
+                        <input type="text" class="form-control" id="param-offering-name" placeholder="Enter offering name">
+                    </div>
+                    <div class="form-group">
+                        <label for="param-offering-type">Offering Type</label>
+                        <select class="form-control" id="param-offering-type">
+                            <option value="service">Service</option>
+                            <option value="product">Product</option>
+                            <option value="api">API</option>
+                            <option value="subscription">Subscription</option>
+                            <option value="nft">NFT</option>
+                        </select>
+                    </div>
+                `;
+                break;
+                
+            case 'service_expansion':
+                container.innerHTML = `
+                    <h5 class="mt-3">Service Expansion Parameters</h5>
+                    <div class="form-group">
+                        <label for="param-interface-path">Interface Path</label>
+                        <input type="text" class="form-control" id="param-interface-path" placeholder="Enter interface path">
+                    </div>
+                    <div class="form-group">
+                        <label for="param-deployment-target">Deployment Target</label>
+                        <select class="form-control" id="param-deployment-target">
+                            <option value="vercel">Vercel</option>
+                            <option value="netlify">Netlify</option>
+                            <option value="replit">Replit</option>
+                            <option value="aws">AWS</option>
+                        </select>
+                    </div>
+                `;
+                break;
+                
+            case 'treasury_allocation':
+                container.innerHTML = `
+                    <h5 class="mt-3">Treasury Allocation Parameters</h5>
+                    <div class="form-group">
+                        <label for="param-amount">Amount</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">$</span>
+                            </div>
+                            <input type="number" step="0.01" min="0" class="form-control" id="param-amount" placeholder="0.00">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="param-recipient">Recipient</label>
+                        <input type="text" class="form-control" id="param-recipient" placeholder="Enter recipient">
+                    </div>
+                    <div class="form-group">
+                        <label for="param-purpose">Purpose</label>
+                        <textarea class="form-control" id="param-purpose" rows="2" placeholder="Enter purpose"></textarea>
+                    </div>
+                `;
+                break;
+                
+            case 'tile_minting':
+                container.innerHTML = `
+                    <h5 class="mt-3">Tile Minting Parameters</h5>
+                    <div class="form-group">
+                        <label for="param-tile-name">Tile Name</label>
+                        <input type="text" class="form-control" id="param-tile-name" placeholder="Enter tile name">
+                    </div>
+                    <div class="form-group">
+                        <label for="param-tile-owner">Owner</label>
+                        <input type="text" class="form-control" id="param-tile-owner" placeholder="Enter owner name">
+                    </div>
+                    <div class="form-group">
+                        <label for="param-tile-realm">Realm</label>
+                        <select class="form-control" id="param-tile-realm">
+                            <option value="solar">Solar</option>
+                            <option value="health">Health</option>
+                            <option value="construction">Construction</option>
+                            <option value="finance">Finance</option>
+                            <option value="education">Education</option>
+                            <option value="mint">Mint</option>
+                            <option value="core">Core</option>
+                        </select>
+                    </div>
+                `;
+                break;
+                
+            case 'parameter_change':
+                container.innerHTML = `
+                    <h5 class="mt-3">Parameter Change</h5>
+                    <div class="form-group">
+                        <label for="param-name">Parameter Name</label>
+                        <input type="text" class="form-control" id="param-name" placeholder="Enter parameter name">
+                    </div>
+                    <div class="form-group">
+                        <label for="param-value">Parameter Value</label>
+                        <input type="text" class="form-control" id="param-value" placeholder="Enter parameter value">
+                    </div>
+                `;
+                break;
+                
+            case 'divine_alignment':
+                container.innerHTML = `
+                    <h5 class="mt-3">Divine Alignment Parameters</h5>
+                    <div class="alert alert-warning">
+                        <p><strong>Warning:</strong> Divine Alignment proposals require 90% approval threshold and can significantly alter the ScrollChain ecosystem.</p>
+                    </div>
+                    <div class="form-group">
+                        <label for="param-compression-stage">Compression Stage</label>
+                        <select class="form-control" id="param-compression-stage">
+                            <option value="1">1 - Singularity</option>
+                            <option value="3">3 - Trinity</option>
+                            <option value="4">4 - Manifest</option>
+                            <option value="8">8 - Infinity</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="param-harmonic-adjustment">Harmonic Adjustment</label>
+                        <input type="number" step="0.01" min="0" max="2" class="form-control" id="param-harmonic-adjustment" placeholder="1.0">
+                    </div>
+                `;
+                break;
+                
+            default:
+                container.innerHTML = '';
+        }
+    }
+    
+    // Submit a new proposal
+    function submitProposal() {
+        const form = document.getElementById('new-proposal-form');
+        
+        // Basic form validation
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+        
+        // Get form values
+        const title = document.getElementById('proposal-title').value;
+        const type = document.getElementById('proposal-type').value;
+        const description = document.getElementById('proposal-description').value;
+        const creatorTile = document.getElementById('proposal-creator').value;
+        
+        // Get parameters based on proposal type
+        let parameters = {};
+        
+        switch (type) {
+            case 'new_offering':
+                parameters = {
+                    cluster_id: document.getElementById('param-cluster-id').value,
+                    name: document.getElementById('param-offering-name').value,
+                    offering_type: document.getElementById('param-offering-type').value
+                };
+                break;
+                
+            case 'service_expansion':
+                parameters = {
+                    interface_path: document.getElementById('param-interface-path').value,
+                    deployment_target: document.getElementById('param-deployment-target').value,
+                    estimated_launch: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
+                };
+                break;
+                
+            case 'treasury_allocation':
+                parameters = {
+                    amount: parseFloat(document.getElementById('param-amount').value),
+                    recipient: document.getElementById('param-recipient').value,
+                    purpose: document.getElementById('param-purpose').value
+                };
+                break;
+                
+            case 'tile_minting':
+                parameters = {
+                    name: document.getElementById('param-tile-name').value,
+                    owner: document.getElementById('param-tile-owner').value,
+                    realm: document.getElementById('param-tile-realm').value
+                };
+                break;
+                
+            case 'parameter_change':
+                parameters = {
+                    param_name: document.getElementById('param-name').value,
+                    param_value: document.getElementById('param-value').value
+                };
+                break;
+                
+            case 'divine_alignment':
+                parameters = {
+                    compression_stage: parseInt(document.getElementById('param-compression-stage').value),
+                    harmonic_adjustment: parseFloat(document.getElementById('param-harmonic-adjustment').value)
+                };
+                break;
+        }
+        
+        // Show loading state
+        const submitBtn = document.getElementById('proposal-submit-btn');
+        const originalText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Submitting...';
+        
+        // Call API to create proposal
+        fetch('/api/dao/scroll-syndicate/create-proposal', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                proposal_type: type,
+                title,
+                description,
+                creator_tile: creatorTile,
+                parameters
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Reset button state
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+            
+            if (data.error) {
+                showError(data.error);
+                return;
+            }
+            
+            // Close modal
+            $('#newProposalModal').modal('hide');
+            
+            // Show success message
+            showSuccess(`Proposal "${title}" created successfully!`);
+            
+            // Reload proposals
+            loadProposals();
+            
+            // Reset form
+            form.reset();
+        })
+        .catch(error => {
+            console.error('Error creating proposal:', error);
+            
+            // Reset button state
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+            
+            // Show error
+            showError('Failed to create proposal. Please try again.');
+            
+            // For demonstration, simulate success
+            $('#newProposalModal').modal('hide');
+            showSuccess(`Proposal "${title}" created successfully! (Demo Mode)`);
+            
+            // Reload proposals after a delay
+            setTimeout(() => {
+                loadProposals();
+            }, 1000);
+        });
+    }
+    
+    // Submit a vote
+    function submitVote() {
+        const form = document.getElementById('vote-form');
+        
+        // Basic form validation
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+        
+        // Get form values
+        const proposalId = document.getElementById('vote-proposal-id').value;
+        const tileId = document.getElementById('vote-tile').value;
+        const vote = document.querySelector('input[name="vote"]:checked').value;
+        
+        // Show loading state
+        const submitBtn = document.getElementById('vote-submit-btn');
+        const originalText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Submitting...';
+        
+        // Call API to vote
+        fetch('/api/dao/scroll-syndicate/vote', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                proposal_id: proposalId,
+                tile_id: tileId,
+                vote
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Reset button state
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+            
+            if (data.error) {
+                showError(data.error);
+                return;
+            }
+            
+            // Close modal
+            $('#voteModal').modal('hide');
+            
+            // Show success message
+            showSuccess(`Vote recorded: ${vote}`);
+            
+            // Reload proposals
+            loadProposals();
+        })
+        .catch(error => {
+            console.error('Error voting:', error);
+            
+            // Reset button state
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+            
+            // Show error
+            showError('Failed to record vote. Please try again.');
+            
+            // For demonstration, simulate success
+            $('#voteModal').modal('hide');
+            showSuccess(`Vote recorded: ${vote} (Demo Mode)`);
+            
+            // Reload proposals after a delay
+            setTimeout(() => {
+                loadProposals();
+            }, 1000);
+        });
+    }
+    
+    // Mint Phoenix Tile
+    function mintPhoenixTile() {
+        // Show loading state
+        const button = document.getElementById('mint-phoenix-btn');
+        const originalText = button.textContent;
+        button.disabled = true;
+        button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Minting...';
+        
+        // Call API to mint Phoenix Tile
+        fetch('/api/dao/scroll-syndicate/mint-phoenix-tile', {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Reset button state
+            button.disabled = false;
+            button.textContent = originalText;
+            
+            if (data.error) {
+                showError(data.error);
+                return;
+            }
+            
+            // Show success message
+            showSuccess(`PhoenixTile minted successfully! ID: ${data.tile_id}`);
+            
+            // Update button text
+            button.textContent = "Phoenix Has Risen";
+            button.classList.add('btn-success');
+            button.disabled = true;
+            
+            // Reload members
+            loadMembers();
+        })
+        .catch(error => {
+            console.error('Error minting Phoenix Tile:', error);
+            
+            // Reset button state
+            button.disabled = false;
+            button.textContent = originalText;
+            
+            // Show error
+            showError('Failed to mint Phoenix Tile. Please try again.');
+            
+            // For demonstration, simulate success
+            showSuccess('PhoenixTile minted successfully! ID: SCX-PHX-001 (Demo Mode)');
+            
+            // Update button text
+            button.textContent = "Phoenix Has Risen";
+            button.classList.add('btn-success');
+            button.disabled = true;
+            
+            // Reload members after a delay
+            setTimeout(() => {
+                loadMembers();
+            }, 1000);
+        });
+    }
+    
+    // Utility functions
+    function showError(message) {
+        // Could implement a nice toast notification here
+        alert(`Error: ${message}`);
+    }
+    
+    function showSuccess(message) {
+        // Could implement a nice toast notification here
+        alert(`Success: ${message}`);
+    }
+</script>
+
+<style>
+    .bg-purple {
+        background-color: #6f42c1;
+    }
+    
+    .bg-phoenix {
+        background: linear-gradient(135deg, #ff4e50, #f9d423);
+    }
+    
+    .btn-gradient-phoenix {
+        background: linear-gradient(135deg, #ff4e50, #f9d423);
+        color: white;
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-gradient-phoenix:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        color: white;
+    }
+    
+    .phoenix-image {
+        max-width: 100%;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease;
+    }
+    
+    .phoenix-image:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+    }
+    
+    .divine-banner {
+        font-family: monospace;
+        letter-spacing: 1px;
+    }
+</style>
+{% endblock %}
