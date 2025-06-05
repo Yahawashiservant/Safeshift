@@ -879,136 +879,384 @@
         }
         
         function drawNeuralNetwork3D() {
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-            ctx.lineWidth = 1;
-            
             const centerX = canvas.width / 2;
             const centerY = canvas.height / 2;
-            const layers = 5;
-            const nodesPerLayer = 8;
+            const time = Date.now() * 0.001;
             
+            // Advanced neural network with depth and perspective
+            const layers = 7;
+            const nodesPerLayer = 12;
+            const baseDepth = 100;
+            
+            // Draw network layers with enhanced 3D effects
             for (let layer = 0; layer < layers; layer++) {
-                const layerY = centerY - 150 + (layer * 75);
-                const layerDepth = Math.sin(rotationX * 0.01) * layer * 20;
+                const layerProgress = layer / (layers - 1);
+                const layerZ = Math.sin(rotationX * 0.01) * baseDepth * layerProgress;
+                const layerY = centerY - 200 + (layer * 60) + layerZ * 0.3;
+                const layerScale = 1 - (layerZ / 300); // Perspective scaling
                 
                 for (let node = 0; node < nodesPerLayer; node++) {
-                    const nodeX = centerX - 200 + (node * 50) + Math.sin(rotationY * 0.01 + node) * 30;
-                    const nodeY = layerY + layerDepth;
+                    const nodeAngle = (node / nodesPerLayer) * Math.PI * 2 + rotationY * 0.01;
+                    const nodeRadius = 180 * layerScale + Math.sin(time + layer + node) * 20;
                     
-                    // Draw node
+                    const nodeX = centerX + Math.cos(nodeAngle) * nodeRadius;
+                    const nodeY = layerY + Math.sin(nodeAngle) * nodeRadius * 0.4;
+                    const nodeSize = (3 + Math.sin(time * 2 + node) * 1) * layerScale;
+                    
+                    // Neural activation intensity
+                    const activation = 0.3 + Math.sin(time * 3 + layer * 2 + node) * 0.4;
+                    const pulseSize = nodeSize * (1 + activation * 0.5);
+                    
+                    // Draw neural pulse rings
+                    for (let ring = 0; ring < 3; ring++) {
+                        const ringSize = pulseSize + ring * 8;
+                        const ringAlpha = (0.4 - ring * 0.1) * activation;
+                        
+                        ctx.beginPath();
+                        ctx.arc(nodeX, nodeY, ringSize, 0, Math.PI * 2);
+                        ctx.strokeStyle = `rgba(0, 212, 255, ${ringAlpha})`;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                    
+                    // Draw core node with holographic effect
+                    const gradient = ctx.createRadialGradient(nodeX, nodeY, 0, nodeX, nodeY, nodeSize * 2);
+                    gradient.addColorStop(0, `rgba(0, 212, 255, ${activation})`);
+                    gradient.addColorStop(0.7, `rgba(255, 0, 255, ${activation * 0.5})`);
+                    gradient.addColorStop(1, 'transparent');
+                    
                     ctx.beginPath();
-                    ctx.arc(nodeX, nodeY, 3, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(0, 212, 255, ${0.3 + Math.sin(Date.now() * 0.003 + node) * 0.2})`;
+                    ctx.arc(nodeX, nodeY, nodeSize, 0, Math.PI * 2);
+                    ctx.fillStyle = gradient;
                     ctx.fill();
                     
-                    // Connect to next layer
+                    // Draw synaptic connections to next layer
                     if (layer < layers - 1) {
-                        const nextLayerY = layerY + 75;
-                        const nextLayerDepth = Math.sin(rotationX * 0.01) * (layer + 1) * 20;
+                        const nextLayerZ = Math.sin(rotationX * 0.01) * baseDepth * ((layer + 1) / (layers - 1));
+                        const nextLayerY = centerY - 200 + ((layer + 1) * 60) + nextLayerZ * 0.3;
+                        const nextLayerScale = 1 - (nextLayerZ / 300);
                         
-                        for (let nextNode = Math.max(0, node - 1); nextNode <= Math.min(nodesPerLayer - 1, node + 1); nextNode++) {
-                            const nextNodeX = centerX - 200 + (nextNode * 50) + Math.sin(rotationY * 0.01 + nextNode) * 30;
-                            const nextNodeY = nextLayerY + nextLayerDepth;
+                        // Connect to 2-3 nodes in next layer
+                        const connectionCount = 2 + Math.floor(Math.random() * 2);
+                        for (let conn = 0; conn < connectionCount; conn++) {
+                            const targetNode = (node + conn - 1 + nodesPerLayer) % nodesPerLayer;
+                            const targetAngle = (targetNode / nodesPerLayer) * Math.PI * 2 + rotationY * 0.01;
+                            const targetRadius = 180 * nextLayerScale + Math.sin(time + layer + 1 + targetNode) * 20;
                             
+                            const targetX = centerX + Math.cos(targetAngle) * targetRadius;
+                            const targetY = nextLayerY + Math.sin(targetAngle) * targetRadius * 0.4;
+                            
+                            // Animated synaptic transmission
+                            const signalProgress = (time * 2 + layer + node + conn) % 1;
+                            const signalX = nodeX + (targetX - nodeX) * signalProgress;
+                            const signalY = nodeY + (targetY - nodeY) * signalProgress;
+                            
+                            // Draw connection line
                             ctx.beginPath();
                             ctx.moveTo(nodeX, nodeY);
-                            ctx.lineTo(nextNodeX, nextNodeY);
-                            ctx.strokeStyle = `rgba(255, 0, 255, ${0.1 + Math.random() * 0.1})`;
+                            ctx.lineTo(targetX, targetY);
+                            ctx.strokeStyle = `rgba(255, 0, 255, ${0.1 * layerScale})`;
+                            ctx.lineWidth = 0.5;
                             ctx.stroke();
+                            
+                            // Draw signal particle
+                            ctx.beginPath();
+                            ctx.arc(signalX, signalY, 2 * layerScale, 0, Math.PI * 2);
+                            ctx.fillStyle = `rgba(255, 255, 0, ${Math.sin(signalProgress * Math.PI)})`;
+                            ctx.fill();
                         }
                     }
                 }
             }
+            
+            // Draw central processing core
+            const coreSize = 30 + Math.sin(time * 2) * 5;
+            const coreGradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, coreSize * 2);
+            coreGradient.addColorStop(0, 'rgba(255, 255, 255, 0.8)');
+            coreGradient.addColorStop(0.3, 'rgba(0, 212, 255, 0.6)');
+            coreGradient.addColorStop(0.7, 'rgba(255, 0, 255, 0.4)');
+            coreGradient.addColorStop(1, 'transparent');
+            
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, coreSize, 0, Math.PI * 2);
+            ctx.fillStyle = coreGradient;
+            ctx.fill();
         }
         
         function drawCampaignNodes3D() {
             const centerX = canvas.width / 2;
             const centerY = canvas.height / 2;
+            const time = Date.now() * 0.001;
             
             campaigns.forEach((campaign, index) => {
                 const angle = (index / campaigns.length) * Math.PI * 2 + rotationY * 0.01;
-                const radius = 200 + Math.sin(Date.now() * 0.001 + index) * 30;
-                const height = Math.sin(rotationX * 0.01 + index) * 40;
+                const orbitRadius = 250 + Math.sin(time + index) * 40;
+                const heightOffset = Math.sin(rotationX * 0.01 + index) * 60;
+                const zDepth = Math.cos(angle + rotationY * 0.01) * 100;
                 
-                const x = centerX + Math.cos(angle) * radius;
-                const y = centerY + Math.sin(angle) * radius * 0.4 + height;
-                const z = Math.sin(angle) * radius * 0.2;
+                // 3D positioning with perspective
+                const perspectiveScale = 1 - (zDepth / 400);
+                const x = centerX + Math.cos(angle) * orbitRadius * perspectiveScale;
+                const y = centerY + Math.sin(angle) * orbitRadius * 0.6 * perspectiveScale + heightOffset;
                 
-                // Node size based on performance
-                const baseSize = 20;
-                const performanceMultiplier = (campaign.roi / 200);
-                const nodeSize = baseSize + (performanceMultiplier * 15);
+                // Dynamic node sizing based on ROI and depth
+                const baseSize = 25 * perspectiveScale;
+                const performanceSize = (campaign.roi / 100) * 10 * perspectiveScale;
+                const pulseSize = Math.sin(time * 3 + index) * 5;
+                const nodeSize = baseSize + performanceSize + pulseSize;
                 
-                // Color based on status and performance
-                let color = `rgba(0, 212, 255, ${0.7 + Math.sin(Date.now() * 0.002 + index) * 0.2})`;
-                if (campaign.status === 'optimizing') color = `rgba(255, 193, 7, ${0.7 + Math.sin(Date.now() * 0.002 + index) * 0.2})`;
-                if (campaign.status === 'completed') color = `rgba(108, 117, 125, ${0.7 + Math.sin(Date.now() * 0.002 + index) * 0.2})`;
+                // Status-based holographic coloring
+                let primaryColor, secondaryColor;
+                switch (campaign.status) {
+                    case 'active':
+                        primaryColor = [0, 212, 255];
+                        secondaryColor = [0, 255, 127];
+                        break;
+                    case 'optimizing':
+                        primaryColor = [255, 193, 7];
+                        secondaryColor = [255, 152, 0];
+                        break;
+                    case 'completed':
+                        primaryColor = [108, 117, 125];
+                        secondaryColor = [134, 142, 150];
+                        break;
+                    default:
+                        primaryColor = [0, 212, 255];
+                        secondaryColor = [255, 0, 255];
+                }
                 
-                // Draw holographic node
-                for (let i = 0; i < 3; i++) {
+                const intensity = 0.6 + Math.sin(time * 2 + index) * 0.3;
+                
+                // Draw holographic aura layers
+                for (let layer = 0; layer < 5; layer++) {
+                    const auraSize = nodeSize + layer * 12;
+                    const auraAlpha = (0.4 - layer * 0.05) * intensity * perspectiveScale;
+                    
+                    const auraGradient = ctx.createRadialGradient(x, y, 0, x, y, auraSize);
+                    auraGradient.addColorStop(0, `rgba(${primaryColor.join(',')}, ${auraAlpha})`);
+                    auraGradient.addColorStop(0.7, `rgba(${secondaryColor.join(',')}, ${auraAlpha * 0.5})`);
+                    auraGradient.addColorStop(1, 'transparent');
+                    
                     ctx.beginPath();
-                    ctx.arc(x, y, nodeSize - i * 5, 0, Math.PI * 2);
-                    ctx.fillStyle = color.replace(/0\.\d+\)/, `${0.3 - i * 0.1})`);
+                    ctx.arc(x, y, auraSize, 0, Math.PI * 2);
+                    ctx.fillStyle = auraGradient;
                     ctx.fill();
                 }
                 
-                // Draw center core
+                // Draw campaign data orbital rings
+                for (let ring = 0; ring < 3; ring++) {
+                    const ringRadius = nodeSize + 20 + ring * 15;
+                    const ringRotation = time * (1 + ring * 0.5) + index;
+                    
+                    ctx.strokeStyle = `rgba(${primaryColor.join(',')}, ${0.3 * perspectiveScale})`;
+                    ctx.lineWidth = 1 + ring * 0.5;
+                    ctx.setLineDash([5, 10]);
+                    ctx.beginPath();
+                    ctx.arc(x, y, ringRadius, ringRotation, ringRotation + Math.PI * 1.5);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+                
+                // Draw core node with multiple layers
+                const coreGradient = ctx.createRadialGradient(x, y, 0, x, y, nodeSize);
+                coreGradient.addColorStop(0, `rgba(255, 255, 255, ${0.9 * perspectiveScale})`);
+                coreGradient.addColorStop(0.3, `rgba(${primaryColor.join(',')}, ${0.8 * perspectiveScale})`);
+                coreGradient.addColorStop(0.7, `rgba(${secondaryColor.join(',')}, ${0.6 * perspectiveScale})`);
+                coreGradient.addColorStop(1, `rgba(${primaryColor.join(',')}, ${0.2 * perspectiveScale})`);
+                
                 ctx.beginPath();
-                ctx.arc(x, y, nodeSize * 0.3, 0, Math.PI * 2);
-                ctx.fillStyle = color;
+                ctx.arc(x, y, nodeSize, 0, Math.PI * 2);
+                ctx.fillStyle = coreGradient;
                 ctx.fill();
                 
-                // Draw data streams
-                const streamLength = 50;
-                for (let stream = 0; stream < 3; stream++) {
-                    const streamAngle = angle + (stream * Math.PI * 2 / 3) + Date.now() * 0.005;
-                    const streamX = x + Math.cos(streamAngle) * streamLength;
-                    const streamY = y + Math.sin(streamAngle) * streamLength * 0.5;
+                // Draw performance data streams
+                const streamCount = Math.floor(campaign.roi / 100) + 3;
+                for (let stream = 0; stream < streamCount; stream++) {
+                    const streamAngle = angle + (stream * Math.PI * 2 / streamCount) + time * 2;
+                    const streamDistance = nodeSize + 30 + Math.sin(time * 4 + stream) * 15;
+                    const streamX = x + Math.cos(streamAngle) * streamDistance;
+                    const streamY = y + Math.sin(streamAngle) * streamDistance * 0.6;
+                    
+                    // Animated data particle
+                    const particleProgress = (time * 3 + stream) % 1;
+                    const particleX = x + (streamX - x) * particleProgress;
+                    const particleY = y + (streamY - y) * particleProgress;
                     
                     ctx.beginPath();
+                    ctx.arc(particleX, particleY, 3 * perspectiveScale, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 0, ${Math.sin(particleProgress * Math.PI) * perspectiveScale})`;
+                    ctx.fill();
+                    
+                    // Stream trail
+                    ctx.beginPath();
                     ctx.moveTo(x, y);
-                    ctx.lineTo(streamX, streamY);
-                    ctx.strokeStyle = color.replace(/0\.\d+\)/, '0.3)');
-                    ctx.lineWidth = 2;
+                    ctx.lineTo(particleX, particleY);
+                    ctx.strokeStyle = `rgba(${secondaryColor.join(',')}, ${0.2 * perspectiveScale})`;
+                    ctx.lineWidth = 1;
                     ctx.stroke();
                 }
                 
-                // Draw campaign metrics
-                ctx.fillStyle = '#ffffff';
-                ctx.font = '10px Inter';
-                ctx.textAlign = 'center';
-                ctx.fillText(`ROI: ${campaign.roi}%`, x, y + nodeSize + 15);
-                ctx.fillText(`CTR: ${campaign.ctr}%`, x, y + nodeSize + 28);
+                // Draw holographic campaign info
+                if (perspectiveScale > 0.7) {
+                    ctx.save();
+                    ctx.fillStyle = `rgba(255, 255, 255, ${0.8 * perspectiveScale})`;
+                    ctx.font = `${10 * perspectiveScale}px Inter`;
+                    ctx.textAlign = 'center';
+                    ctx.shadowColor = `rgba(${primaryColor.join(',')}, 0.5)`;
+                    ctx.shadowBlur = 5;
+                    
+                    const infoY = y + nodeSize + 20;
+                    ctx.fillText(campaign.name.substring(0, 15), x, infoY);
+                    ctx.fillText(`ROI: ${campaign.roi}%`, x, infoY + 12);
+                    ctx.fillText(`${(campaign.impressions / 1000000).toFixed(1)}M views`, x, infoY + 24);
+                    
+                    ctx.restore();
+                }
+                
+                // Performance indicator beams
+                if (campaign.roi > 300) {
+                    for (let beam = 0; beam < 4; beam++) {
+                        const beamAngle = (beam * Math.PI / 2) + time;
+                        const beamLength = 100 * perspectiveScale;
+                        const beamEndX = x + Math.cos(beamAngle) * beamLength;
+                        const beamEndY = y + Math.sin(beamAngle) * beamLength * 0.5;
+                        
+                        const beamGradient = ctx.createLinearGradient(x, y, beamEndX, beamEndY);
+                        beamGradient.addColorStop(0, `rgba(255, 215, 0, ${0.6 * perspectiveScale})`);
+                        beamGradient.addColorStop(1, 'transparent');
+                        
+                        ctx.beginPath();
+                        ctx.moveTo(x, y);
+                        ctx.lineTo(beamEndX, beamEndY);
+                        ctx.strokeStyle = beamGradient;
+                        ctx.lineWidth = 3 * perspectiveScale;
+                        ctx.stroke();
+                    }
+                }
             });
         }
         
         function drawDataConnections3D() {
             const centerX = canvas.width / 2;
             const centerY = canvas.height / 2;
+            const time = Date.now() * 0.001;
             
-            // Draw dynamic data flow between campaigns
+            // Enhanced quantum data flow visualization
             for (let i = 0; i < campaigns.length; i++) {
                 for (let j = i + 1; j < campaigns.length; j++) {
+                    const campaign1 = campaigns[i];
+                    const campaign2 = campaigns[j];
+                    
+                    // Calculate connection strength based on campaign similarity
+                    const connectionStrength = Math.min(
+                        (campaign1.roi + campaign2.roi) / 1000,
+                        1
+                    );
+                    
+                    if (connectionStrength < 0.3) continue; // Skip weak connections
+                    
                     const angle1 = (i / campaigns.length) * Math.PI * 2 + rotationY * 0.01;
                     const angle2 = (j / campaigns.length) * Math.PI * 2 + rotationY * 0.01;
-                    const radius = 200;
+                    const orbitRadius = 250;
                     
-                    const x1 = centerX + Math.cos(angle1) * radius;
-                    const y1 = centerY + Math.sin(angle1) * radius * 0.4;
-                    const x2 = centerX + Math.cos(angle2) * radius;
-                    const y2 = centerY + Math.sin(angle2) * radius * 0.4;
+                    const x1 = centerX + Math.cos(angle1) * orbitRadius;
+                    const y1 = centerY + Math.sin(angle1) * orbitRadius * 0.6;
+                    const x2 = centerX + Math.cos(angle2) * orbitRadius;
+                    const y2 = centerY + Math.sin(angle2) * orbitRadius * 0.6;
                     
-                    // Animated data particles
-                    const progress = (Date.now() * 0.001 + i + j) % 1;
-                    const particleX = x1 + (x2 - x1) * progress;
-                    const particleY = y1 + (y2 - y1) * progress;
+                    // Calculate control points for smooth curves
+                    const midX = (x1 + x2) / 2;
+                    const midY = (y1 + y2) / 2;
+                    const controlX = midX + Math.sin(time + i + j) * 50;
+                    const controlY = midY + Math.cos(time + i + j) * 30;
                     
+                    // Draw quantum connection beam
+                    const beamGradient = ctx.createLinearGradient(x1, y1, x2, y2);
+                    beamGradient.addColorStop(0, `rgba(0, 255, 127, ${connectionStrength * 0.4})`);
+                    beamGradient.addColorStop(0.5, `rgba(255, 0, 255, ${connectionStrength * 0.6})`);
+                    beamGradient.addColorStop(1, `rgba(0, 212, 255, ${connectionStrength * 0.4})`);
+                    
+                    ctx.strokeStyle = beamGradient;
+                    ctx.lineWidth = connectionStrength * 3;
                     ctx.beginPath();
-                    ctx.arc(particleX, particleY, 2, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(255, 255, 0, ${Math.sin(progress * Math.PI)})`;
-                    ctx.fill();
+                    ctx.moveTo(x1, y1);
+                    ctx.quadraticCurveTo(controlX, controlY, x2, y2);
+                    ctx.stroke();
+                    
+                    // Multiple data packet streams
+                    const packetCount = Math.floor(connectionStrength * 5) + 1;
+                    for (let packet = 0; packet < packetCount; packet++) {
+                        const packetProgress = (time * 2 + i + j + packet * 0.3) % 1;
+                        
+                        // Bezier curve interpolation
+                        const t = packetProgress;
+                        const invT = 1 - t;
+                        const packetX = invT * invT * x1 + 2 * invT * t * controlX + t * t * x2;
+                        const packetY = invT * invT * y1 + 2 * invT * t * controlY + t * t * y2;
+                        
+                        // Packet visualization with trail effect
+                        const packetSize = 3 + connectionStrength * 2;
+                        const packetAlpha = Math.sin(packetProgress * Math.PI) * connectionStrength;
+                        
+                        // Draw packet trail
+                        for (let trail = 0; trail < 5; trail++) {
+                            const trailProgress = Math.max(0, packetProgress - trail * 0.05);
+                            const trailT = trailProgress;
+                            const trailInvT = 1 - trailT;
+                            const trailX = trailInvT * trailInvT * x1 + 2 * trailInvT * trailT * controlX + trailT * trailT * x2;
+                            const trailY = trailInvT * trailInvT * y1 + 2 * trailInvT * trailT * controlY + trailT * trailT * y2;
+                            
+                            const trailSize = packetSize * (1 - trail * 0.2);
+                            const trailAlpha = packetAlpha * (1 - trail * 0.25);
+                            
+                            ctx.beginPath();
+                            ctx.arc(trailX, trailY, trailSize, 0, Math.PI * 2);
+                            ctx.fillStyle = `rgba(255, 255, 100, ${trailAlpha})`;
+                            ctx.fill();
+                        }
+                        
+                        // Main packet
+                        ctx.beginPath();
+                        ctx.arc(packetX, packetY, packetSize, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(255, 255, 255, ${packetAlpha})`;
+                        ctx.fill();
+                        
+                        // Packet glow
+                        const packetGlow = ctx.createRadialGradient(packetX, packetY, 0, packetX, packetY, packetSize * 3);
+                        packetGlow.addColorStop(0, `rgba(0, 255, 255, ${packetAlpha * 0.8})`);
+                        packetGlow.addColorStop(1, 'transparent');
+                        ctx.beginPath();
+                        ctx.arc(packetX, packetY, packetSize * 3, 0, Math.PI * 2);
+                        ctx.fillStyle = packetGlow;
+                        ctx.fill();
+                    }
+                    
+                    // Data transfer rate visualization
+                    if (connectionStrength > 0.7) {
+                        const pulseRadius = 20 + Math.sin(time * 4 + i + j) * 10;
+                        ctx.strokeStyle = `rgba(255, 215, 0, ${connectionStrength * 0.5})`;
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([2, 4]);
+                        ctx.beginPath();
+                        ctx.arc(midX, midY, pulseRadius, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    }
                 }
             }
+            
+            // Central data convergence point
+            const convergenceSize = 15 + Math.sin(time * 3) * 5;
+            const convergenceGradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, convergenceSize * 3);
+            convergenceGradient.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+            convergenceGradient.addColorStop(0.3, 'rgba(0, 255, 255, 0.7)');
+            convergenceGradient.addColorStop(0.7, 'rgba(255, 0, 255, 0.5)');
+            convergenceGradient.addColorStop(1, 'transparent');
+            
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, convergenceSize, 0, Math.PI * 2);
+            ctx.fillStyle = convergenceGradient;
+            ctx.fill();
         }
         
         // Mouse interaction for 3D rotation

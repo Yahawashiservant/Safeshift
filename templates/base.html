@@ -9,6 +9,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
     
     <style>
         :root {
@@ -146,19 +148,40 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item">
-                        <a class="nav-link {{ 'active' if request.path == '/' }}" href="/">Dashboard</a>
+                        <a class="nav-link {{ 'active' if request.path == '/' }}" href="/">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="scrollPlatforms" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-cube me-1"></i>Platforms
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="scrollPlatforms">
+                            <li><a class="dropdown-item" href="/adtech"><i class="fas fa-cubes me-2"></i>ScrollAd Nexus</a></li>
+                            <li><a class="dropdown-item" href="/scroll-terminal"><i class="fas fa-terminal me-2"></i>ScrollTerminal</a></li>
+                            <li><a class="dropdown-item" href="/scrollgpt"><i class="fas fa-brain me-2"></i>ScrollGPT</a></li>
+                            <li><a class="dropdown-item" href="/scroll-expanse"><i class="fas fa-expand-arrows-alt me-2"></i>ScrollExpanse</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/field73468"><i class="fas fa-atom me-2"></i>Divine Compute</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="scrollEcosystem" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-network-wired me-1"></i>Ecosystem
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="scrollEcosystem">
+                            <li><a class="dropdown-item" href="/economy"><i class="fas fa-coins me-2"></i>ScrollEconomy</a></li>
+                            <li><a class="dropdown-item" href="/commerce-clusters"><i class="fas fa-store me-2"></i>Commerce Clusters</a></li>
+                            <li><a class="dropdown-item" href="/scroll-syndicate"><i class="fas fa-users me-2"></i>Scroll Syndicate</a></li>
+                            <li><a class="dropdown-item" href="/scrollgeo"><i class="fas fa-shapes me-2"></i>ScrollGeo</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/fintech-terminal"><i class="fas fa-chart-line me-2"></i>Fintech Terminal</a></li>
+                        </ul>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {{ 'active' if '/agents' in request.path }}" href="/agents">Agents</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ 'active' if '/logs' in request.path }}" href="/logs">Logs</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ 'active' if '/deployment' in request.path }}" href="/deployment">Deployment</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ 'active' if '/scrollmind' in request.path }}" href="/scrollmind">ScrollMind.AI</a>
+                        <a class="nav-link {{ 'active' if '/agents' in request.path }}" href="/agents">
+                            <i class="fas fa-robot me-1"></i>Agents
+                        </a>
                     </li>
                 </ul>
                 <ul class="navbar-nav">
@@ -210,6 +233,10 @@
         </div>
     </footer>
     
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <!-- D3.js for advanced visualizations -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
     <!-- Bootstrap Bundle with Popper -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     
