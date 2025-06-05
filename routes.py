@@ -2348,6 +2348,184 @@ def api_adtech_activity_feed():
         logger.error(f"Error getting activity feed: {e}")
         return jsonify({"error": str(e)}), 500
 
+@app.route('/api/adtech/market-intelligence', methods=['GET'])
+def api_adtech_market_intelligence():
+    """API endpoint to get real-time market intelligence using Perplexity AI"""
+    try:
+        import requests
+        import os
+        
+        # Check if Perplexity API key is available
+        api_key = os.environ.get('PERPLEXITY_API_KEY')
+        if not api_key:
+            return jsonify({
+                "error": "Perplexity API key not configured",
+                "message": "Please provide PERPLEXITY_API_KEY to enable market intelligence"
+            }), 400
+        
+        # Query for current advertising and blockchain market trends
+        headers = {
+            'Authorization': f'Bearer {api_key}',
+            'Content-Type': 'application/json'
+        }
+        
+        payload = {
+            "model": "llama-3.1-sonar-small-128k-online",
+            "messages": [
+                {
+                    "role": "system",
+                    "content": "You are a market intelligence analyst. Provide concise, data-driven insights about current advertising technology and blockchain/DAO trends. Focus on metrics, adoption rates, and market movements."
+                },
+                {
+                    "role": "user",
+                    "content": "What are the current trends in digital advertising technology, blockchain-based advertising platforms, and DAO governance in the advertising industry? Include any relevant market data or performance metrics."
+                }
+            ],
+            "max_tokens": 500,
+            "temperature": 0.2,
+            "top_p": 0.9,
+            "return_related_questions": False,
+            "stream": False
+        }
+        
+        response = requests.post(
+            'https://api.perplexity.ai/chat/completions',
+            headers=headers,
+            json=payload,
+            timeout=30
+        )
+        
+        if response.status_code == 200:
+            data = response.json()
+            intelligence_content = data['choices'][0]['message']['content']
+            citations = data.get('citations', [])
+            
+            return jsonify({
+                "intelligence": intelligence_content,
+                "citations": citations,
+                "timestamp": datetime.now().isoformat(),
+                "source": "Perplexity AI",
+                "status": "success"
+            })
+        else:
+            return jsonify({
+                "error": f"Perplexity API error: {response.status_code}",
+                "message": response.text
+            }), response.status_code
+            
+    except requests.exceptions.RequestException as e:
+        logger.error(f"Network error in market intelligence: {e}")
+        return jsonify({
+            "error": "Network error",
+            "message": "Unable to fetch market intelligence data"
+        }), 503
+    except Exception as e:
+        logger.error(f"Error getting market intelligence: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/adtech/campaign-optimization', methods=['POST'])
+def api_adtech_campaign_optimization():
+    """API endpoint to get AI-powered campaign optimization suggestions"""
+    try:
+        import requests
+        import os
+        
+        data = request.json
+        if not data:
+            return jsonify({"error": "No campaign data provided"}), 400
+        
+        campaign_data = data.get('campaign', {})
+        if not campaign_data:
+            return jsonify({"error": "Campaign data required"}), 400
+        
+        # Check if Perplexity API key is available
+        api_key = os.environ.get('PERPLEXITY_API_KEY')
+        if not api_key:
+            return jsonify({
+                "error": "AI optimization requires API configuration",
+                "suggestions": [
+                    "Increase budget allocation to high-performing segments",
+                    "Optimize targeting based on conversion data",
+                    "A/B test creative variations",
+                    "Adjust bidding strategy for peak hours"
+                ]
+            })
+        
+        # Build optimization query
+        campaign_summary = f"""
+        Campaign: {campaign_data.get('name', 'Unnamed')}
+        Current ROI: {campaign_data.get('roi', 0)}%
+        CTR: {campaign_data.get('ctr', 0)}%
+        Budget: ${campaign_data.get('budget', 0)}
+        Target Audience: {campaign_data.get('target_audience', 'General')}
+        Status: {campaign_data.get('status', 'Unknown')}
+        """
+        
+        headers = {
+            'Authorization': f'Bearer {api_key}',
+            'Content-Type': 'application/json'
+        }
+        
+        payload = {
+            "model": "llama-3.1-sonar-small-128k-online",
+            "messages": [
+                {
+                    "role": "system",
+                    "content": "You are an expert digital marketing strategist specializing in campaign optimization. Provide actionable, specific recommendations to improve campaign performance based on current metrics."
+                },
+                {
+                    "role": "user",
+                    "content": f"Analyze this advertising campaign and provide 3-5 specific optimization recommendations:\n\n{campaign_summary}\n\nFocus on actionable strategies to improve ROI, CTR, and overall performance."
+                }
+            ],
+            "max_tokens": 400,
+            "temperature": 0.3,
+            "top_p": 0.9,
+            "return_related_questions": False,
+            "stream": False
+        }
+        
+        response = requests.post(
+            'https://api.perplexity.ai/chat/completions',
+            headers=headers,
+            json=payload,
+            timeout=30
+        )
+        
+        if response.status_code == 200:
+            data = response.json()
+            optimization_content = data['choices'][0]['message']['content']
+            
+            return jsonify({
+                "optimizations": optimization_content,
+                "timestamp": datetime.now().isoformat(),
+                "source": "AI Analysis",
+                "campaign_id": campaign_data.get('id'),
+                "status": "success"
+            })
+        else:
+            return jsonify({
+                "error": f"AI service error: {response.status_code}",
+                "suggestions": [
+                    "Increase budget allocation to high-performing segments",
+                    "Optimize targeting based on conversion data",
+                    "A/B test creative variations",
+                    "Adjust bidding strategy for peak hours"
+                ]
+            }), response.status_code
+            
+    except Exception as e:
+        logger.error(f"Error in campaign optimization: {e}")
+        return jsonify({
+            "error": str(e),
+            "suggestions": [
+                "Review campaign performance metrics",
+                "Analyze audience engagement patterns",
+                "Test different creative approaches",
+                "Optimize budget allocation"
+            ]
+        }), 500
+
 
 @app.errorhandler(404)
 def page_not_found(e):

@@ -1443,12 +1443,66 @@
         createAudienceGraph();
         animate();
         
-        // Update metrics with live data
-        setInterval(() => {
-            document.getElementById('campaign-roi').textContent = (300 + Math.random() * 50).toFixed(1) + '%';
-            document.getElementById('neural-score').textContent = (80 + Math.random() * 20).toFixed(1);
-            document.getElementById('active-campaigns').textContent = Math.floor(45 + Math.random() * 10);
-        }, 5000);
+        // Live API data integration
+        async function fetchLiveMetrics() {
+            try {
+                const response = await fetch('/api/adtech/live-metrics');
+                const metrics = await response.json();
+                
+                document.getElementById('campaign-roi').textContent = metrics.campaign_roi + '%';
+                document.getElementById('neural-score').textContent = metrics.neural_score;
+                document.getElementById('active-campaigns').textContent = metrics.active_campaigns;
+                
+                // Update treasury display
+                const treasuryElement = document.getElementById('dao-treasury');
+                if (treasuryElement) {
+                    treasuryElement.textContent = '$' + (metrics.dao_treasury / 1000000).toFixed(1) + 'M';
+                }
+            } catch (error) {
+                console.log('Metrics update pending:', error.message);
+            }
+        }
+        
+        // Real-time campaign data updates
+        async function updateCampaignData() {
+            try {
+                const response = await fetch('/api/adtech/campaigns');
+                const data = await response.json();
+                
+                if (data.campaigns && data.campaigns.length > 0) {
+                    // Update campaigns array with live data
+                    campaigns.splice(0, campaigns.length, ...data.campaigns);
+                    populateCampaignGrid();
+                }
+            } catch (error) {
+                console.log('Campaign data update pending:', error.message);
+            }
+        }
+        
+        // Activity feed updates
+        async function updateActivityFeed() {
+            try {
+                const response = await fetch('/api/adtech/activity-feed');
+                const data = await response.json();
+                
+                if (data.activities) {
+                    activities.splice(0, activities.length, ...data.activities);
+                    populateActivityFeed();
+                }
+            } catch (error) {
+                console.log('Activity feed update pending:', error.message);
+            }
+        }
+        
+        // Initialize live data feeds
+        fetchLiveMetrics();
+        updateCampaignData();
+        updateActivityFeed();
+        
+        // Update intervals for real-time data
+        setInterval(fetchLiveMetrics, 3000);
+        setInterval(updateCampaignData, 10000);
+        setInterval(updateActivityFeed, 8000);
         
         // Add real-time activity updates
         setInterval(() => {
