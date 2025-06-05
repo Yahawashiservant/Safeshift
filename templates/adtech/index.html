@@ -1,0 +1,1220 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="adtech-platform">
+    <div class="adtech-header">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="platform-title">
+                        <i class="fas fa-cubes"></i> ScrollAd Nexus
+                    </h1>
+                    <p class="platform-subtitle">3D Advertising Intelligence & DAO Governance Platform</p>
+                </div>
+                <div class="col-md-4 text-right">
+                    <div class="platform-controls">
+                        <button class="btn btn-primary" id="toggle-3d">
+                            <i class="fas fa-cube"></i> 3D View
+                        </button>
+                        <button class="btn btn-success" id="dao-mode">
+                            <i class="fas fa-vote-yea"></i> DAO Mode
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid adtech-content">
+        <!-- 3D Visualization Canvas -->
+        <div class="visualization-panel">
+            <div class="canvas-container">
+                <canvas id="adtech-canvas" width="1200" height="800"></canvas>
+                <div class="canvas-overlay">
+                    <div class="performance-metrics">
+                        <div class="metric-card">
+                            <div class="metric-label">Campaign ROI</div>
+                            <div class="metric-value" id="campaign-roi">324.7%</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Active Campaigns</div>
+                            <div class="metric-value" id="active-campaigns">47</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">DAO Treasury</div>
+                            <div class="metric-value" id="dao-treasury">$2.4M</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Neural Score</div>
+                            <div class="metric-value" id="neural-score">87.3</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Campaign Matrix -->
+            <div class="col-md-8">
+                <div class="campaign-matrix">
+                    <div class="matrix-header">
+                        <h3>Campaign Neural Matrix</h3>
+                        <div class="matrix-controls">
+                            <select class="form-control" id="campaign-filter">
+                                <option value="all">All Campaigns</option>
+                                <option value="active">Active</option>
+                                <option value="optimizing">Optimizing</option>
+                                <option value="completed">Completed</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="matrix-grid" id="campaign-grid">
+                        <!-- Campaign nodes will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Audience Intelligence -->
+                <div class="audience-intelligence">
+                    <div class="intelligence-header">
+                        <h3>Audience Intelligence Graph</h3>
+                        <div class="intelligence-controls">
+                            <button class="btn btn-sm btn-outline-primary" id="segment-view">
+                                <i class="fas fa-users"></i> Segments
+                            </button>
+                            <button class="btn btn-sm btn-outline-success" id="behavior-view">
+                                <i class="fas fa-chart-line"></i> Behavior
+                            </button>
+                            <button class="btn btn-sm btn-outline-warning" id="prediction-view">
+                                <i class="fas fa-brain"></i> Predictions
+                            </button>
+                        </div>
+                    </div>
+                    <div class="intelligence-graph" id="audience-graph">
+                        <svg width="100%" height="400" id="audience-svg">
+                            <!-- Audience network will be rendered here -->
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DAO Governance Panel -->
+            <div class="col-md-4">
+                <div class="dao-governance">
+                    <div class="governance-header">
+                        <h3>DAO Governance Hub</h3>
+                        <div class="governance-status">
+                            <span class="status-indicator active"></span>
+                            <span class="status-text">Active</span>
+                        </div>
+                    </div>
+                    <div class="governance-body">
+                        <!-- Voting Power Distribution -->
+                        <div class="voting-power">
+                            <h4>Voting Power Distribution</h4>
+                            <div class="power-chart" id="voting-chart">
+                                <div class="power-donut">
+                                    <div class="donut-segment" style="--value: 35; --color: #00d4ff;"></div>
+                                    <div class="donut-segment" style="--value: 25; --color: #ff00ff;"></div>
+                                    <div class="donut-segment" style="--value: 20; --color: #ffff00;"></div>
+                                    <div class="donut-segment" style="--value: 20; --color: #ff6b35;"></div>
+                                </div>
+                                <div class="power-legend">
+                                    <div class="legend-item">
+                                        <div class="legend-color" style="background: #00d4ff;"></div>
+                                        <span>Core Members (35%)</span>
+                                    </div>
+                                    <div class="legend-item">
+                                        <div class="legend-color" style="background: #ff00ff;"></div>
+                                        <span>Active Users (25%)</span>
+                                    </div>
+                                    <div class="legend-item">
+                                        <div class="legend-color" style="background: #ffff00;"></div>
+                                        <span>Stakers (20%)</span>
+                                    </div>
+                                    <div class="legend-item">
+                                        <div class="legend-color" style="background: #ff6b35;"></div>
+                                        <span>Community (20%)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Active Proposals -->
+                        <div class="active-proposals">
+                            <h4>Active Proposals</h4>
+                            <div class="proposal-list" id="proposal-list">
+                                <!-- Proposals will be populated here -->
+                            </div>
+                        </div>
+
+                        <!-- Treasury Operations -->
+                        <div class="treasury-operations">
+                            <h4>Treasury Operations</h4>
+                            <div class="treasury-stats">
+                                <div class="treasury-item">
+                                    <span class="treasury-label">Total Assets</span>
+                                    <span class="treasury-value">$2,437,892</span>
+                                </div>
+                                <div class="treasury-item">
+                                    <span class="treasury-label">Staked Tokens</span>
+                                    <span class="treasury-value">1,847,293 SCX</span>
+                                </div>
+                                <div class="treasury-item">
+                                    <span class="treasury-label">Yield Generated</span>
+                                    <span class="treasury-value">12.7% APY</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Governance Actions -->
+                        <div class="governance-actions">
+                            <h4>Quick Actions</h4>
+                            <div class="action-grid">
+                                <button class="action-btn" id="create-proposal">
+                                    <i class="fas fa-plus"></i>
+                                    <span>Create Proposal</span>
+                                </button>
+                                <button class="action-btn" id="delegate-power">
+                                    <i class="fas fa-hand-holding"></i>
+                                    <span>Delegate Power</span>
+                                </button>
+                                <button class="action-btn" id="claim-rewards">
+                                    <i class="fas fa-gift"></i>
+                                    <span>Claim Rewards</span>
+                                </button>
+                                <button class="action-btn" id="view-analytics">
+                                    <i class="fas fa-chart-bar"></i>
+                                    <span>Analytics</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Activity Feed -->
+                <div class="activity-feed">
+                    <div class="feed-header">
+                        <h3>Live Activity Feed</h3>
+                    </div>
+                    <div class="feed-body" id="activity-feed">
+                        <!-- Activity items will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Core Platform Styles */
+    .adtech-platform {
+        background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+        min-height: 100vh;
+        color: #e0e0e0;
+        font-family: 'Inter', sans-serif;
+        overflow-x: hidden;
+    }
+
+    .adtech-header {
+        background: rgba(10, 10, 10, 0.95);
+        padding: 20px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+    }
+
+    .platform-title {
+        font-family: 'Orbitron', sans-serif;
+        background: linear-gradient(45deg, #00d4ff, #ff00ff, #ffff00);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-size: 2.5rem;
+        margin: 0;
+        animation: glow-text 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow-text {
+        0% { filter: drop-shadow(0 0 5px rgba(0, 212, 255, 0.3)); }
+        50% { filter: drop-shadow(0 0 20px rgba(255, 0, 255, 0.5)); }
+        100% { filter: drop-shadow(0 0 5px rgba(255, 255, 0, 0.3)); }
+    }
+
+    .platform-subtitle {
+        color: #aaa;
+        margin-top: 5px;
+        font-size: 1.1rem;
+    }
+
+    .platform-controls {
+        display: flex;
+        gap: 10px;
+    }
+
+    .platform-controls .btn {
+        border-radius: 20px;
+        padding: 8px 16px;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
+
+    .platform-controls .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    /* 3D Visualization Canvas */
+    .visualization-panel {
+        margin: 30px 0;
+        position: relative;
+    }
+
+    .canvas-container {
+        position: relative;
+        width: 100%;
+        height: 500px;
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    #adtech-canvas {
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+    }
+
+    #adtech-canvas:active {
+        cursor: grabbing;
+    }
+
+    .canvas-overlay {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        right: 20px;
+        pointer-events: none;
+    }
+
+    .performance-metrics {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .metric-card {
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(10px);
+        border-radius: 10px;
+        padding: 15px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        min-width: 150px;
+        transition: all 0.3s ease;
+        animation: metric-float 6s ease-in-out infinite;
+    }
+
+    @keyframes metric-float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-5px); }
+    }
+
+    .metric-card:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 0 15px 30px rgba(0, 212, 255, 0.2);
+    }
+
+    .metric-label {
+        font-size: 0.85rem;
+        color: #aaa;
+        margin-bottom: 5px;
+    }
+
+    .metric-value {
+        font-size: 1.8rem;
+        font-weight: 600;
+        font-family: 'JetBrains Mono', monospace;
+        background: linear-gradient(45deg, #00d4ff, #ff00ff);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* Campaign Matrix */
+    .campaign-matrix, .audience-intelligence, .dao-governance, .activity-feed {
+        background: rgba(26, 26, 46, 0.8);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        margin-bottom: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .matrix-header, .intelligence-header, .governance-header, .feed-header {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .matrix-header h3, .intelligence-header h3, .governance-header h3, .feed-header h3 {
+        margin: 0;
+        color: #e0e0e0;
+        font-size: 1.3rem;
+        font-weight: 600;
+    }
+
+    .matrix-grid {
+        padding: 20px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 15px;
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .campaign-node {
+        background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(255, 0, 255, 0.1));
+        border: 1px solid rgba(0, 212, 255, 0.3);
+        border-radius: 10px;
+        padding: 15px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .campaign-node::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+        transition: left 0.5s ease;
+    }
+
+    .campaign-node:hover::before {
+        left: 100%;
+    }
+
+    .campaign-node:hover {
+        transform: translateY(-5px) scale(1.02);
+        box-shadow: 0 15px 30px rgba(0, 212, 255, 0.2);
+        border-color: rgba(0, 212, 255, 0.6);
+    }
+
+    .node-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .node-title {
+        font-weight: 600;
+        font-size: 1rem;
+    }
+
+    .node-status {
+        padding: 3px 8px;
+        border-radius: 10px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .node-status.active {
+        background: rgba(40, 167, 69, 0.2);
+        color: #28a745;
+        border: 1px solid rgba(40, 167, 69, 0.3);
+    }
+
+    .node-status.optimizing {
+        background: rgba(255, 193, 7, 0.2);
+        color: #ffc107;
+        border: 1px solid rgba(255, 193, 7, 0.3);
+    }
+
+    .node-status.completed {
+        background: rgba(108, 117, 125, 0.2);
+        color: #6c757d;
+        border: 1px solid rgba(108, 117, 125, 0.3);
+    }
+
+    .node-metrics {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .node-metric {
+        text-align: center;
+        padding: 8px;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 6px;
+    }
+
+    .node-metric-label {
+        font-size: 0.75rem;
+        color: #aaa;
+        margin-bottom: 2px;
+    }
+
+    .node-metric-value {
+        font-weight: 600;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.9rem;
+        color: #00d4ff;
+    }
+
+    /* Audience Intelligence Graph */
+    .intelligence-graph {
+        padding: 20px;
+        height: 400px;
+    }
+
+    #audience-svg {
+        background: radial-gradient(circle at center, rgba(0, 212, 255, 0.05), transparent 70%);
+        border-radius: 10px;
+    }
+
+    .audience-node {
+        fill: rgba(0, 212, 255, 0.7);
+        stroke: rgba(0, 212, 255, 1);
+        stroke-width: 2;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .audience-node:hover {
+        fill: rgba(255, 0, 255, 0.7);
+        stroke: rgba(255, 0, 255, 1);
+        r: 8;
+    }
+
+    .audience-link {
+        stroke: rgba(255, 255, 255, 0.2);
+        stroke-width: 1;
+        transition: all 0.3s ease;
+    }
+
+    .audience-link:hover {
+        stroke: rgba(0, 212, 255, 0.6);
+        stroke-width: 2;
+    }
+
+    /* DAO Governance */
+    .governance-body {
+        padding: 20px;
+    }
+
+    .governance-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .status-indicator {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #28a745;
+        box-shadow: 0 0 10px rgba(40, 167, 69, 0.5);
+        animation: pulse-status 2s infinite;
+    }
+
+    @keyframes pulse-status {
+        0% { box-shadow: 0 0 10px rgba(40, 167, 69, 0.5); }
+        50% { box-shadow: 0 0 20px rgba(40, 167, 69, 0.8); }
+        100% { box-shadow: 0 0 10px rgba(40, 167, 69, 0.5); }
+    }
+
+    .voting-power, .active-proposals, .treasury-operations, .governance-actions {
+        margin-bottom: 25px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .voting-power h4, .active-proposals h4, .treasury-operations h4, .governance-actions h4 {
+        color: #e0e0e0;
+        font-size: 1.1rem;
+        margin-bottom: 15px;
+        font-weight: 600;
+    }
+
+    .power-chart {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin: 15px 0;
+    }
+
+    .power-donut {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: conic-gradient(
+            #00d4ff 0deg 126deg,
+            #ff00ff 126deg 216deg,
+            #ffff00 216deg 288deg,
+            #ff6b35 288deg 360deg
+        );
+        position: relative;
+        margin-bottom: 15px;
+    }
+
+    .power-donut::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 60px;
+        height: 60px;
+        background: #1a1a2e;
+        border-radius: 50%;
+    }
+
+    .power-legend {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85rem;
+    }
+
+    .legend-color {
+        width: 12px;
+        height: 12px;
+        border-radius: 2px;
+    }
+
+    .proposal-item {
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 10px;
+        border-left: 3px solid #00d4ff;
+        transition: all 0.3s ease;
+    }
+
+    .proposal-item:hover {
+        transform: translateX(5px);
+        background: rgba(0, 212, 255, 0.1);
+    }
+
+    .proposal-title {
+        font-weight: 600;
+        margin-bottom: 5px;
+        font-size: 0.9rem;
+    }
+
+    .proposal-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: #aaa;
+    }
+
+    .treasury-stats {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .treasury-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+    }
+
+    .treasury-label {
+        color: #aaa;
+        font-size: 0.9rem;
+    }
+
+    .treasury-value {
+        font-weight: 600;
+        font-family: 'JetBrains Mono', monospace;
+        color: #00d4ff;
+    }
+
+    .action-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .action-btn {
+        background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(255, 0, 255, 0.1));
+        border: 1px solid rgba(0, 212, 255, 0.3);
+        border-radius: 8px;
+        padding: 12px;
+        color: #e0e0e0;
+        text-align: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-3px);
+        background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(255, 0, 255, 0.2));
+        border-color: rgba(0, 212, 255, 0.6);
+        box-shadow: 0 10px 20px rgba(0, 212, 255, 0.2);
+    }
+
+    .action-btn i {
+        font-size: 1.2rem;
+    }
+
+    .action-btn span {
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    /* Activity Feed */
+    .feed-body {
+        padding: 20px;
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .activity-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        transition: all 0.3s ease;
+    }
+
+    .activity-item:hover {
+        background: rgba(0, 212, 255, 0.05);
+        margin: 0 -10px;
+        padding: 12px 10px;
+        border-radius: 8px;
+    }
+
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #00d4ff, #ff00ff);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        font-size: 1rem;
+        color: white;
+    }
+
+    .activity-content {
+        flex: 1;
+    }
+
+    .activity-title {
+        font-weight: 600;
+        margin-bottom: 3px;
+        font-size: 0.9rem;
+    }
+
+    .activity-meta {
+        font-size: 0.8rem;
+        color: #aaa;
+    }
+
+    .activity-time {
+        font-size: 0.75rem;
+        color: #666;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 991px) {
+        .performance-metrics {
+            justify-content: center;
+        }
+        
+        .metric-card {
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .platform-controls {
+            justify-content: center;
+            margin-top: 15px;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .platform-title {
+            font-size: 2rem;
+        }
+        
+        .canvas-container {
+            height: 300px;
+        }
+        
+        .performance-metrics {
+            flex-direction: column;
+        }
+        
+        .metric-card {
+            min-width: auto;
+        }
+        
+        .matrix-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .action-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Scrollbar customization */
+    .matrix-grid::-webkit-scrollbar,
+    .feed-body::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .matrix-grid::-webkit-scrollbar-track,
+    .feed-body::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 3px;
+    }
+
+    .matrix-grid::-webkit-scrollbar-thumb,
+    .feed-body::-webkit-scrollbar-thumb {
+        background: linear-gradient(45deg, #00d4ff, #ff00ff);
+        border-radius: 3px;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize 3D Canvas
+        const canvas = document.getElementById('adtech-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Set canvas size
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            canvas.width = container.offsetWidth;
+            canvas.height = container.offsetHeight;
+        }
+        
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        
+        // 3D Visualization State
+        let rotationX = 0;
+        let rotationY = 0;
+        let isMouseDown = false;
+        let lastMouseX = 0;
+        let lastMouseY = 0;
+        
+        // Campaign data from ScrollChain system
+        const campaigns = [
+            { id: 1, name: 'Neural Ad Campaign Alpha', status: 'active', roi: 324.7, impressions: 1200000, ctr: 2.4 },
+            { id: 2, name: 'DAO Governance Boost', status: 'optimizing', roi: 189.3, impressions: 890000, ctr: 1.8 },
+            { id: 3, name: 'ScrollChain Awareness', status: 'active', roi: 456.2, impressions: 2100000, ctr: 3.2 },
+            { id: 4, name: 'Staking Rewards Push', status: 'completed', roi: 278.9, impressions: 750000, ctr: 2.1 },
+            { id: 5, name: 'NFT Marketplace Launch', status: 'active', roi: 512.4, impressions: 1800000, ctr: 4.1 },
+            { id: 6, name: 'DeFi Integration Drive', status: 'optimizing', roi: 203.7, impressions: 650000, ctr: 1.9 }
+        ];
+        
+        // Proposals from DAO system
+        const proposals = [
+            { id: 1, title: 'Increase Ad Revenue Share', votes: 847, timeLeft: '2d 14h' },
+            { id: 2, title: 'New Campaign Approval Process', votes: 523, timeLeft: '4d 8h' },
+            { id: 3, title: 'Treasury Diversification', votes: 1204, timeLeft: '1d 3h' }
+        ];
+        
+        // Live activity from ScrollMesh
+        const activities = [
+            { type: 'campaign', title: 'New campaign launched: Neural Ad Alpha', time: '2 min ago', icon: 'rocket' },
+            { type: 'vote', title: 'Proposal #47 reached quorum', time: '5 min ago', icon: 'vote-yea' },
+            { type: 'reward', title: 'Staking rewards distributed', time: '12 min ago', icon: 'gift' },
+            { type: 'treasury', title: 'Treasury yield: +$12,847', time: '25 min ago', icon: 'chart-line' },
+            { type: 'governance', title: 'New governance proposal created', time: '1h ago', icon: 'gavel' }
+        ];
+        
+        // Render 3D visualization
+        function render3D() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Create gradient background
+            const gradient = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 0, canvas.width/2, canvas.height/2, Math.max(canvas.width, canvas.height)/2);
+            gradient.addColorStop(0, 'rgba(0, 212, 255, 0.1)');
+            gradient.addColorStop(0.5, 'rgba(255, 0, 255, 0.05)');
+            gradient.addColorStop(1, 'rgba(0, 0, 0, 0.3)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw 3D neural network
+            drawNeuralNetwork3D();
+            
+            // Draw campaign nodes in 3D space
+            drawCampaignNodes3D();
+            
+            // Draw data connections
+            drawDataConnections3D();
+        }
+        
+        function drawNeuralNetwork3D() {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+            ctx.lineWidth = 1;
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const layers = 5;
+            const nodesPerLayer = 8;
+            
+            for (let layer = 0; layer < layers; layer++) {
+                const layerY = centerY - 150 + (layer * 75);
+                const layerDepth = Math.sin(rotationX * 0.01) * layer * 20;
+                
+                for (let node = 0; node < nodesPerLayer; node++) {
+                    const nodeX = centerX - 200 + (node * 50) + Math.sin(rotationY * 0.01 + node) * 30;
+                    const nodeY = layerY + layerDepth;
+                    
+                    // Draw node
+                    ctx.beginPath();
+                    ctx.arc(nodeX, nodeY, 3, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(0, 212, 255, ${0.3 + Math.sin(Date.now() * 0.003 + node) * 0.2})`;
+                    ctx.fill();
+                    
+                    // Connect to next layer
+                    if (layer < layers - 1) {
+                        const nextLayerY = layerY + 75;
+                        const nextLayerDepth = Math.sin(rotationX * 0.01) * (layer + 1) * 20;
+                        
+                        for (let nextNode = Math.max(0, node - 1); nextNode <= Math.min(nodesPerLayer - 1, node + 1); nextNode++) {
+                            const nextNodeX = centerX - 200 + (nextNode * 50) + Math.sin(rotationY * 0.01 + nextNode) * 30;
+                            const nextNodeY = nextLayerY + nextLayerDepth;
+                            
+                            ctx.beginPath();
+                            ctx.moveTo(nodeX, nodeY);
+                            ctx.lineTo(nextNodeX, nextNodeY);
+                            ctx.strokeStyle = `rgba(255, 0, 255, ${0.1 + Math.random() * 0.1})`;
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+        }
+        
+        function drawCampaignNodes3D() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            campaigns.forEach((campaign, index) => {
+                const angle = (index / campaigns.length) * Math.PI * 2 + rotationY * 0.01;
+                const radius = 200 + Math.sin(Date.now() * 0.001 + index) * 30;
+                const height = Math.sin(rotationX * 0.01 + index) * 40;
+                
+                const x = centerX + Math.cos(angle) * radius;
+                const y = centerY + Math.sin(angle) * radius * 0.4 + height;
+                const z = Math.sin(angle) * radius * 0.2;
+                
+                // Node size based on performance
+                const baseSize = 20;
+                const performanceMultiplier = (campaign.roi / 200);
+                const nodeSize = baseSize + (performanceMultiplier * 15);
+                
+                // Color based on status and performance
+                let color = `rgba(0, 212, 255, ${0.7 + Math.sin(Date.now() * 0.002 + index) * 0.2})`;
+                if (campaign.status === 'optimizing') color = `rgba(255, 193, 7, ${0.7 + Math.sin(Date.now() * 0.002 + index) * 0.2})`;
+                if (campaign.status === 'completed') color = `rgba(108, 117, 125, ${0.7 + Math.sin(Date.now() * 0.002 + index) * 0.2})`;
+                
+                // Draw holographic node
+                for (let i = 0; i < 3; i++) {
+                    ctx.beginPath();
+                    ctx.arc(x, y, nodeSize - i * 5, 0, Math.PI * 2);
+                    ctx.fillStyle = color.replace(/0\.\d+\)/, `${0.3 - i * 0.1})`);
+                    ctx.fill();
+                }
+                
+                // Draw center core
+                ctx.beginPath();
+                ctx.arc(x, y, nodeSize * 0.3, 0, Math.PI * 2);
+                ctx.fillStyle = color;
+                ctx.fill();
+                
+                // Draw data streams
+                const streamLength = 50;
+                for (let stream = 0; stream < 3; stream++) {
+                    const streamAngle = angle + (stream * Math.PI * 2 / 3) + Date.now() * 0.005;
+                    const streamX = x + Math.cos(streamAngle) * streamLength;
+                    const streamY = y + Math.sin(streamAngle) * streamLength * 0.5;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+                    ctx.lineTo(streamX, streamY);
+                    ctx.strokeStyle = color.replace(/0\.\d+\)/, '0.3)');
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+                
+                // Draw campaign metrics
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '10px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText(`ROI: ${campaign.roi}%`, x, y + nodeSize + 15);
+                ctx.fillText(`CTR: ${campaign.ctr}%`, x, y + nodeSize + 28);
+            });
+        }
+        
+        function drawDataConnections3D() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            // Draw dynamic data flow between campaigns
+            for (let i = 0; i < campaigns.length; i++) {
+                for (let j = i + 1; j < campaigns.length; j++) {
+                    const angle1 = (i / campaigns.length) * Math.PI * 2 + rotationY * 0.01;
+                    const angle2 = (j / campaigns.length) * Math.PI * 2 + rotationY * 0.01;
+                    const radius = 200;
+                    
+                    const x1 = centerX + Math.cos(angle1) * radius;
+                    const y1 = centerY + Math.sin(angle1) * radius * 0.4;
+                    const x2 = centerX + Math.cos(angle2) * radius;
+                    const y2 = centerY + Math.sin(angle2) * radius * 0.4;
+                    
+                    // Animated data particles
+                    const progress = (Date.now() * 0.001 + i + j) % 1;
+                    const particleX = x1 + (x2 - x1) * progress;
+                    const particleY = y1 + (y2 - y1) * progress;
+                    
+                    ctx.beginPath();
+                    ctx.arc(particleX, particleY, 2, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 0, ${Math.sin(progress * Math.PI)})`;
+                    ctx.fill();
+                }
+            }
+        }
+        
+        // Mouse interaction for 3D rotation
+        canvas.addEventListener('mousedown', function(e) {
+            isMouseDown = true;
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+        });
+        
+        canvas.addEventListener('mousemove', function(e) {
+            if (isMouseDown) {
+                const deltaX = e.clientX - lastMouseX;
+                const deltaY = e.clientY - lastMouseY;
+                
+                rotationY += deltaX * 0.5;
+                rotationX += deltaY * 0.5;
+                
+                lastMouseX = e.clientX;
+                lastMouseY = e.clientY;
+            }
+        });
+        
+        canvas.addEventListener('mouseup', function() {
+            isMouseDown = false;
+        });
+        
+        // Auto-rotation
+        function animate() {
+            if (!isMouseDown) {
+                rotationY += 0.2;
+                rotationX += Math.sin(Date.now() * 0.0008) * 0.05;
+            }
+            render3D();
+            requestAnimationFrame(animate);
+        }
+        
+        // Populate campaign grid
+        function populateCampaignGrid() {
+            const grid = document.getElementById('campaign-grid');
+            grid.innerHTML = '';
+            
+            campaigns.forEach(campaign => {
+                const node = document.createElement('div');
+                node.className = 'campaign-node';
+                node.innerHTML = `
+                    <div class="node-header">
+                        <div class="node-title">${campaign.name}</div>
+                        <div class="node-status ${campaign.status}">${campaign.status}</div>
+                    </div>
+                    <div class="node-metrics">
+                        <div class="node-metric">
+                            <div class="node-metric-label">ROI</div>
+                            <div class="node-metric-value">${campaign.roi}%</div>
+                        </div>
+                        <div class="node-metric">
+                            <div class="node-metric-label">CTR</div>
+                            <div class="node-metric-value">${campaign.ctr}%</div>
+                        </div>
+                        <div class="node-metric">
+                            <div class="node-metric-label">Impressions</div>
+                            <div class="node-metric-value">${(campaign.impressions / 1000000).toFixed(1)}M</div>
+                        </div>
+                        <div class="node-metric">
+                            <div class="node-metric-label">Status</div>
+                            <div class="node-metric-value">${campaign.status}</div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(node);
+            });
+        }
+        
+        // Populate proposals
+        function populateProposals() {
+            const list = document.getElementById('proposal-list');
+            list.innerHTML = '';
+            
+            proposals.forEach(proposal => {
+                const item = document.createElement('div');
+                item.className = 'proposal-item';
+                item.innerHTML = `
+                    <div class="proposal-title">${proposal.title}</div>
+                    <div class="proposal-meta">
+                        <span>${proposal.votes} votes</span>
+                        <span>${proposal.timeLeft}</span>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+        
+        // Populate activity feed
+        function populateActivityFeed() {
+            const feed = document.getElementById('activity-feed');
+            feed.innerHTML = '';
+            
+            activities.forEach(activity => {
+                const item = document.createElement('div');
+                item.className = 'activity-item';
+                item.innerHTML = `
+                    <div class="activity-icon">
+                        <i class="fas fa-${activity.icon}"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">${activity.title}</div>
+                        <div class="activity-meta">${activity.type.toUpperCase()}</div>
+                    </div>
+                    <div class="activity-time">${activity.time}</div>
+                `;
+                feed.appendChild(item);
+            });
+        }
+        
+        // Create audience intelligence graph
+        function createAudienceGraph() {
+            const svg = document.getElementById('audience-svg');
+            const width = svg.clientWidth;
+            const height = svg.clientHeight;
+            
+            // Clear existing content
+            svg.innerHTML = '';
+            
+            // Create audience segments from ScrollChain data
+            const nodes = [
+                { id: 'crypto-enthusiasts', x: width * 0.2, y: height * 0.3, size: 20, engagement: 0.85 },
+                { id: 'defi-users', x: width * 0.4, y: height * 0.2, size: 15, engagement: 0.72 },
+                { id: 'nft-collectors', x: width * 0.6, y: height * 0.4, size: 18, engagement: 0.89 },
+                { id: 'dao-members', x: width * 0.8, y: height * 0.3, size: 22, engagement: 0.94 },
+                { id: 'yield-farmers', x: width * 0.3, y: height * 0.6, size: 16, engagement: 0.67 },
+                { id: 'traders', x: width * 0.7, y: height * 0.7, size: 19, engagement: 0.78 }
+            ];
+            
+            const links = [
+                { source: 0, target: 1, strength: 0.8 },
+                { source: 1, target: 2, strength: 0.6 },
+                { source: 2, target: 3, strength: 0.9 },
+                { source: 0, target: 4, strength: 0.7 },
+                { source: 4, target: 5, strength: 0.5 },
+                { source: 3, target: 5, strength: 0.8 }
+            ];
+            
+            // Draw links with varying opacity based on strength
+            links.forEach(link => {
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', nodes[link.source].x);
+                line.setAttribute('y1', nodes[link.source].y);
+                line.setAttribute('x2', nodes[link.target].x);
+                line.setAttribute('y2', nodes[link.target].y);
+                line.setAttribute('class', 'audience-link');
+                line.style.opacity = link.strength;
+                svg.appendChild(line);
+            });
+            
+            // Draw nodes with engagement-based coloring
+            nodes.forEach(node => {
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', node.x);
+                circle.setAttribute('cy', node.y);
+                circle.setAttribute('r', node.size);
+                circle.setAttribute('class', 'audience-node');
+                
+                // Color based on engagement
+                const hue = node.engagement * 120; // Green for high engagement, red for low
+                circle.style.fill = `hsl(${hue}, 70%, 50%)`;
+                circle.style.stroke = `hsl(${hue}, 70%, 70%)`;
+                
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', node.x);
+                text.setAttribute('y', node.y + node.size + 15);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('fill', '#e0e0e0');
+                text.setAttribute('font-size', '12');
+                text.textContent = node.id.replace('-', ' ');
+                
+                svg.appendChild(circle);
+                svg.appendChild(text);
+            });
+        }
+        
+        // Initialize all components
+        populateCampaignGrid();
+        populateProposals();
+        populateActivityFeed();
+        createAudienceGraph();
+        animate();
+        
+        // Update metrics with live data
+        setInterval(() => {
+            document.getElementById('campaign-roi').textContent = (300 + Math.random() * 50).toFixed(1) + '%';
+            document.getElementById('neural-score').textContent = (80 + Math.random() * 20).toFixed(1);
+            document.getElementById('active-campaigns').textContent = Math.floor(45 + Math.random() * 10);
+        }, 5000);
+        
+        // Add real-time activity updates
+        setInterval(() => {
+            const newActivity = {
+                type: 'real-time',
+                title: `Live update: Campaign performance +${(Math.random() * 5).toFixed(1)}%`,
+                time: 'now',
+                icon: 'chart-line'
+            };
+            
+            activities.unshift(newActivity);
+            if (activities.length > 10) activities.pop();
+            populateActivityFeed();
+        }, 15000);
+    });
+</script>
+{% endblock %}

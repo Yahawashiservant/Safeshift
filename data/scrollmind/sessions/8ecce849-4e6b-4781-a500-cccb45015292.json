@@ -1,0 +1,22 @@
+{
+  "id": "8ecce849-4e6b-4781-a500-cccb45015292",
+  "created_at": "2025-05-12T08:12:36.342711",
+  "updated_at": "2025-05-12T08:12:53.602836",
+  "interactions": [
+    {
+      "id": "2c5de9a1-8196-4e46-a5a8-01d4652ed21e",
+      "timestamp": "2025-05-12T08:12:53.602836",
+      "query": "What\u2019s the most polar item in the world?",
+      "response": "",
+      "citations": [],
+      "model": "llama-3.1-sonar-small-128k-online",
+      "temperature": 0.2
+    }
+  ],
+  "context": {},
+  "settings": {
+    "model": "llama-3.1-sonar-small-128k-online",
+    "temperature": 0.2,
+    "search_recency": "month"
+  }
+}

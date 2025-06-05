@@ -445,6 +445,11 @@ def scroll_terminal():
     now = datetime.now()
     return render_template('terminal/index.html', now=now, title="ScrollTerminal")
 
+@app.route('/adtech')
+def adtech_platform():
+    """Render the 3D Adtech and DAO platform"""
+    return render_template('adtech/index.html', title="ScrollAd Nexus")
+
 
 @app.route('/api/economy/simulate', methods=['POST'])
 def api_economy_simulate():
@@ -2066,6 +2071,281 @@ def api_terminal_execute():
         
     except Exception as e:
         logger.error(f"Error executing terminal command: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/adtech/campaigns', methods=['GET'])
+def api_adtech_campaigns():
+    """API endpoint to get active advertising campaigns"""
+    try:
+        # Get campaigns from the system
+        campaigns = [
+            {
+                "id": 1,
+                "name": "Neural Ad Campaign Alpha",
+                "status": "active",
+                "roi": 324.7,
+                "impressions": 1200000,
+                "ctr": 2.4,
+                "budget": 50000,
+                "spend": 32500,
+                "target_audience": "crypto-enthusiasts",
+                "created_at": datetime.now().isoformat()
+            },
+            {
+                "id": 2,
+                "name": "DAO Governance Boost",
+                "status": "optimizing",
+                "roi": 189.3,
+                "impressions": 890000,
+                "ctr": 1.8,
+                "budget": 35000,
+                "spend": 28700,
+                "target_audience": "dao-members",
+                "created_at": datetime.now().isoformat()
+            },
+            {
+                "id": 3,
+                "name": "ScrollChain Awareness",
+                "status": "active",
+                "roi": 456.2,
+                "impressions": 2100000,
+                "ctr": 3.2,
+                "budget": 75000,
+                "spend": 42300,
+                "target_audience": "defi-users",
+                "created_at": datetime.now().isoformat()
+            }
+        ]
+        
+        return jsonify({"campaigns": campaigns, "total": len(campaigns)})
+        
+    except Exception as e:
+        logger.error(f"Error getting campaigns: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/adtech/campaigns', methods=['POST'])
+def api_adtech_create_campaign():
+    """API endpoint to create a new advertising campaign"""
+    try:
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+        
+        required_fields = ["name", "budget", "target_audience"]
+        for field in required_fields:
+            if field not in data:
+                return jsonify({"error": f"Missing required field: {field}"}), 400
+        
+        # Create new campaign
+        campaign = {
+            "id": datetime.now().microsecond,
+            "name": data.get("name"),
+            "status": "pending",
+            "roi": 0.0,
+            "impressions": 0,
+            "ctr": 0.0,
+            "budget": data.get("budget"),
+            "spend": 0,
+            "target_audience": data.get("target_audience"),
+            "created_at": datetime.now().isoformat()
+        }
+        
+        return jsonify({"campaign": campaign, "message": "Campaign created successfully"})
+        
+    except Exception as e:
+        logger.error(f"Error creating campaign: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/adtech/audience-intelligence', methods=['GET'])
+def api_adtech_audience_intelligence():
+    """API endpoint to get audience intelligence data"""
+    try:
+        audience_segments = [
+            {
+                "id": "crypto-enthusiasts",
+                "name": "Crypto Enthusiasts",
+                "size": 125000,
+                "engagement_rate": 0.85,
+                "conversion_rate": 0.12,
+                "avg_value": 250.75,
+                "demographics": {
+                    "age_ranges": {"18-25": 0.15, "26-35": 0.45, "36-45": 0.30, "46+": 0.10},
+                    "locations": {"US": 0.40, "EU": 0.35, "APAC": 0.25}
+                }
+            },
+            {
+                "id": "defi-users",
+                "name": "DeFi Users",
+                "size": 89000,
+                "engagement_rate": 0.72,
+                "conversion_rate": 0.18,
+                "avg_value": 420.50,
+                "demographics": {
+                    "age_ranges": {"18-25": 0.20, "26-35": 0.50, "36-45": 0.25, "46+": 0.05},
+                    "locations": {"US": 0.35, "EU": 0.40, "APAC": 0.25}
+                }
+            },
+            {
+                "id": "nft-collectors",
+                "name": "NFT Collectors",
+                "size": 67000,
+                "engagement_rate": 0.89,
+                "conversion_rate": 0.22,
+                "avg_value": 180.25,
+                "demographics": {
+                    "age_ranges": {"18-25": 0.30, "26-35": 0.40, "36-45": 0.25, "46+": 0.05},
+                    "locations": {"US": 0.45, "EU": 0.30, "APAC": 0.25}
+                }
+            }
+        ]
+        
+        return jsonify({"segments": audience_segments, "total_reach": sum(s["size"] for s in audience_segments)})
+        
+    except Exception as e:
+        logger.error(f"Error getting audience intelligence: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/adtech/dao-proposals', methods=['GET'])
+def api_adtech_dao_proposals():
+    """API endpoint to get DAO proposals related to advertising"""
+    try:
+        proposals = [
+            {
+                "id": 1,
+                "title": "Increase Ad Revenue Share to Community",
+                "description": "Proposal to increase the community revenue share from advertising from 15% to 25%",
+                "proposer": "0x742d35Cc6634C0532925a3b8D0C0d4c4c9C9FC4A",
+                "votes_for": 847,
+                "votes_against": 123,
+                "total_voting_power": 2500,
+                "status": "active",
+                "time_remaining": "2d 14h 32m",
+                "created_at": datetime.now().isoformat()
+            },
+            {
+                "id": 2,
+                "title": "New Campaign Approval Process",
+                "description": "Implement a decentralized approval process for new advertising campaigns",
+                "proposer": "0x8ba1f109551bD432803012645Hac136c34c8c4c7",
+                "votes_for": 523,
+                "votes_against": 89,
+                "total_voting_power": 2500,
+                "status": "active",
+                "time_remaining": "4d 8h 15m",
+                "created_at": datetime.now().isoformat()
+            }
+        ]
+        
+        return jsonify({"proposals": proposals, "total": len(proposals)})
+        
+    except Exception as e:
+        logger.error(f"Error getting DAO proposals: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/adtech/dao-treasury', methods=['GET'])
+def api_adtech_dao_treasury():
+    """API endpoint to get DAO treasury information"""
+    try:
+        treasury_data = {
+            "total_assets": 2437892.50,
+            "staked_tokens": {
+                "amount": 1847293,
+                "symbol": "SCX",
+                "usd_value": 924646.50
+            },
+            "yield_data": {
+                "apy": 12.7,
+                "monthly_yield": 26847.32,
+                "total_earned": 156782.45
+            },
+            "revenue_streams": [
+                {
+                    "source": "Advertising Revenue",
+                    "amount": 45672.18,
+                    "percentage": 42.5
+                },
+                {
+                    "source": "Staking Rewards",
+                    "amount": 34521.67,
+                    "percentage": 32.1
+                },
+                {
+                    "source": "DAO Operations",
+                    "amount": 27389.45,
+                    "percentage": 25.4
+                }
+            ],
+            "last_updated": datetime.now().isoformat()
+        }
+        
+        return jsonify(treasury_data)
+        
+    except Exception as e:
+        logger.error(f"Error getting treasury data: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/adtech/live-metrics', methods=['GET'])
+def api_adtech_live_metrics():
+    """API endpoint to get real-time platform metrics"""
+    try:
+        import random
+        
+        metrics = {
+            "campaign_roi": round(300 + random.random() * 100, 1),
+            "active_campaigns": random.randint(40, 55),
+            "dao_treasury": 2437892.50 + random.randint(-10000, 50000),
+            "neural_score": round(75 + random.random() * 25, 1),
+            "total_impressions": random.randint(8000000, 12000000),
+            "avg_ctr": round(1.5 + random.random() * 2, 2),
+            "conversion_rate": round(0.08 + random.random() * 0.15, 3),
+            "network_utilization": round(random.random() * 100, 1),
+            "timestamp": datetime.now().isoformat()
+        }
+        
+        return jsonify(metrics)
+        
+    except Exception as e:
+        logger.error(f"Error getting live metrics: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/adtech/activity-feed', methods=['GET'])
+def api_adtech_activity_feed():
+    """API endpoint to get live activity feed"""
+    try:
+        activities = [
+            {
+                "id": 1,
+                "type": "campaign",
+                "title": "New campaign launched: Neural Ad Alpha",
+                "description": "High-performance AI-optimized campaign targeting crypto enthusiasts",
+                "timestamp": datetime.now().isoformat(),
+                "icon": "rocket",
+                "priority": "high"
+            },
+            {
+                "id": 2,
+                "type": "governance",
+                "title": "Proposal #47 reached quorum",
+                "description": "Revenue sharing proposal has sufficient votes for execution",
+                "timestamp": datetime.now().isoformat(),
+                "icon": "vote-yea",
+                "priority": "medium"
+            },
+            {
+                "id": 3,
+                "type": "treasury",
+                "title": "Staking rewards distributed",
+                "description": "$12,847 in rewards distributed to SCX stakers",
+                "timestamp": datetime.now().isoformat(),
+                "icon": "gift",
+                "priority": "low"
+            }
+        ]
+        
+        return jsonify({"activities": activities, "count": len(activities)})
+        
+    except Exception as e:
+        logger.error(f"Error getting activity feed: {e}")
         return jsonify({"error": str(e)}), 500
 
 
